@@ -29,9 +29,9 @@ The goal is to support **qDonkey**, the phone app for eMuleQt (`libs/qDonkey`, s
   - `ed3k_stream_open(node_id, alpn)`
   - `ed3k_stream_read` / `ed3k_stream_write` / `ed3k_stream_close`
   - events for accepted, readable and closed
-- Dial by node ID through the existing relay, hole-punch and QUIC NAT-T path (§9.4).
-- Accept only peers whose node key is in the host's allow-list (the phones paired with this core).
-- **Purpose:** the eMuleQt core accepts its IPC byte stream over this ALPN, so a phone reaches the core with no port forward and no VPN. Pairing (the QR code) adds the core's node ID to the link: `qdonkey://pair?...&n=<node id>`.
+- Dial by node ID through the existing relay, hole-punch and QUIC NAT-T path (§9.4–9.5).
+- Accept only peers whose node key is in the host's allow-list (the phones paired with this core). An unknown key may open at most a few streams so the host can check a pairing proof on the first frame and then add the key (design: `libs/qDonkey/docs/ed3k-tunnel.md`).
+- **Purpose:** the eMuleQt core accepts its IPC byte stream over this ALPN, so a phone reaches the core with no port forward and no VPN. Pairing (the QR code) adds the core's node ID and a one-time pair secret to the link: `qdonkey://pair?...&n=<node id>&ps=<secret>`.
 - Document the ALPN in `docs/transport-bindings.md`. If the spec should name host ALPNs, write the suggestion as `docs/ed3k-spec/docs/host-alpn.local.md`.
 - **Tests:** two in-process engines, one behind a simulated NAT behind a relay; open a stream, move 10 MiB both ways, refuse a peer not in the allow-list.
 

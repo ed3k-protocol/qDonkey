@@ -114,7 +114,7 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 | Same Wi-Fi / LAN | works | set `ipc.listenAddress` (Create Connect Script › Listen on This Address) |
 | VPN: Tailscale, WireGuard, ZeroTier | works | installed separately on both devices (see below), core listens on the tailnet IP |
 | Port forward / UPnP | manual | TLS + token protect it; ToDo: opt-in UPnP mapping of the IPC port in eMuleQt |
-| **ed3k tunnel** | planned | the phone links packmule and dials the core's node ID through relays, hole punching and QUIC NAT-T; ALPN `emuleqt-ipc/1` carries the same IPC bytes. Zero config, shares code with chat-only mode. packmule step 2 in [packmule-prompt.md](packmule-prompt.md) |
+| **ed3k tunnel** | planned | the phone links packmule and dials the core's node ID through relays, hole punching and QUIC NAT-T; ALPN `emuleqt-ipc/1` carries the same IPC bytes. Zero config, same QR pairing (`n=` node ID, `ps=` pair secret), shares code with chat-only mode. Design: [ed3k-tunnel.md](ed3k-tunnel.md); packmule step 2 in [packmule-prompt.md](packmule-prompt.md) |
 | Cloudflare Tunnel / ngrok | doc only | third party sees metadata |
 
 **Why not bundle Tailscale?**

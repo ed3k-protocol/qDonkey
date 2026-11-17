@@ -2,7 +2,9 @@
 /// @brief The backend against a running core: connect, shared files, stream proxy with Range,
 ///        text loading, rooms post + push, ed3k downloads, stats. Skipped unless
 ///        QDONKEY_TEST_CORE=host:port:token is set; QDONKEY_TEST_SHARED=<dir> names the core's
-///        shared folder holding clip.mp4 and readme.nfo (byte compare).
+///        shared folder holding clip.mp4 and readme.nfo (byte compare). QDONKEY_TEST_TEMP=<dir>
+///        (the core's temp dir) adds the in-progress ed3k download stream: bytes compared with
+///        <root>.ed3k.part; QDONKEY_TEST_RESUME=1 resumes a paused one for it.
 
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -11,12 +13,17 @@
 #include "controllers/TransfersController.h"
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
+#include "core/Log.h"
 #include "models/RowModel.h"
 #include "stream/FileOpener.h"
 #include "stream/StreamProxy.h"
 
+#include "IpcProtocol.h"
+
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QScopeGuard>
 #include <QFile>
 #include <QGuiApplication>
 #include <QNetworkAccessManager>
@@ -27,6 +34,8 @@
 #include <QTest>
 
 using namespace qdonkey;
+using eMule::Ipc::IpcMessage;
+using eMule::Ipc::IpcMsgType;
 
 class tst_Live : public QObject {
     Q_OBJECT
@@ -40,11 +49,13 @@ private slots:
     void textLoads();
     void roomPostRoundTrip();
     void ed3kDownloadsList();
+    void ed3kDownloadStreams();
     void statsArrive();
     void cleanupTestCase();
 
 private:
     QString idOf(const QString& name) const;
+    QByteArray fetchRange(const QString& url, qint64 from, qint64 to, int timeoutMs, int* status) const;
 
     CoreProfiles* m_profiles = nullptr;
     CoreClient* m_client = nullptr;
@@ -180,6 +191,104 @@ void tst_Live::ed3kDownloadsList()
     QVERIFY(transfers.error().isEmpty());
 }
 
+void tst_Live::ed3kDownloadStreams()
+{
+    const QString tempDir = qEnvironmentVariable("QDONKEY_TEST_TEMP");
+    if (tempDir.isEmpty())
+        QSKIP("QDONKEY_TEST_TEMP not set");
+    TransfersController transfers(m_client);
+    transfers.setActive(true);
+    QTRY_VERIFY_WITH_TIMEOUT(transfers.ed3kRunning(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(transfers.downloads()->count() > 0, 10000);
+
+    // unfinished, streamable, with bytes held; running ones first, then most held
+    QVariantMap pick;
+    for (int i = 0; i < transfers.downloads()->count(); ++i) {
+        const QVariantMap row = transfers.downloads()->get(i);
+        const double progress = row.value(QStringLiteral("progress")).toDouble();
+        logInfo(QStringLiteral("download %1 state %2 %3/%4 rate %5")
+                    .arg(row.value(QStringLiteral("name")).toString())
+                    .arg(row.value(QStringLiteral("state")).toInt())
+                    .arg(row.value(QStringLiteral("done")).toLongLong())
+                    .arg(row.value(QStringLiteral("size")).toLongLong())
+                    .arg(row.value(QStringLiteral("rate")).toDouble()));
+        if (row.value(QStringLiteral("streamId")).toString().isEmpty() || progress <= 0 || progress >= 1)
+            continue;
+        const auto rank = [](const QVariantMap& r) {
+            return std::pair(r.value(QStringLiteral("state")).toInt() == 0,
+                             r.value(QStringLiteral("done")).toLongLong());
+        };
+        if (pick.isEmpty() || rank(row) > rank(pick))
+            pick = row;
+    }
+    if (pick.isEmpty())
+        QSKIP("no unfinished ed3k download with bytes held");
+    const QString root = pick.value(QStringLiteral("root")).toString();
+    const QString name = pick.value(QStringLiteral("name")).toString();
+    // a paused one is resumed for the test and paused again after it
+    bool running = pick.value(QStringLiteral("state")).toInt() == 0;
+    const bool resumed = !running && qEnvironmentVariableIntValue("QDONKEY_TEST_RESUME");
+    const auto repause = qScopeGuard([&] {
+        if (!resumed)
+            return;
+        transfers.control(root, TransfersController::Pause);
+        QTest::qWait(1000);   // the request out before the controller goes
+    });
+    if (resumed) {
+        transfers.control(root, TransfersController::Resume);
+        running = true;
+    }
+
+    // StatStream: seekable while unfinished (core pref downloadSeeking)
+    QVariantMap stat;
+    IpcMessage msg(IpcMsgType::StatStream);
+    msg.append(root);
+    m_client->request(std::move(msg), [&stat](const IpcMessage& r) {
+        stat = CoreClient::data(r).toMap().toVariantMap();
+        stat.insert(QStringLiteral("ok"), CoreClient::ok(r));
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(!stat.isEmpty(), 10000);
+    QVERIFY(stat.value(QStringLiteral("ok")).toBool());
+    QVERIFY(!stat.value(QStringLiteral("complete")).toBool());
+    const qint64 size = stat.value(QStringLiteral("size")).toLongLong();
+    QCOMPARE(size, pick.value(QStringLiteral("size")).toLongLong());
+    const bool seekable = stat.value(QStringLiteral("seekable")).toBool();
+    logInfo(QStringLiteral("streaming %1 (%2 bytes, seekable %3)").arg(name).arg(size).arg(seekable));
+
+    QFile part(QDir(tempDir).filePath(root.toLower() + QStringLiteral(".ed3k.part")));
+    if (!part.exists())
+        part.setFileName(QDir(tempDir).filePath(root.toUpper() + QStringLiteral(".ed3k.part")));
+    QVERIFY2(part.open(QIODevice::ReadOnly), qPrintable(part.fileName()));
+
+    const QString url = m_proxy->urlFor(root, name);
+    // the head: a player's first request
+    const qint64 headLen = std::min<qint64>(256 * 1024, size);
+    int status = 0;
+    QElapsedTimer clock;
+    clock.start();
+    const QByteArray head = fetchRange(url, 0, headLen - 1, 120000, &status);
+    QCOMPARE(status, 206);
+    QCOMPARE(head.size(), headLen);
+    QVERIFY(part.seek(0));
+    QCOMPARE(head, part.read(headLen));
+    logInfo(QStringLiteral("head %1 bytes in %2 ms").arg(headLen).arg(clock.elapsed()));
+
+    // a seek into the middle: the core fetches those bytes first (playFrom)
+    if (!seekable || !running) {
+        logInfo(QStringLiteral("middle seek skipped: not seekable or not running"));
+        return;
+    }
+    const qint64 mid = (size / 2) & ~qint64(0xFFFF);
+    const qint64 midLen = std::min<qint64>(64 * 1024, size - mid);
+    clock.restart();
+    const QByteArray middle = fetchRange(url, mid, mid + midLen - 1, 180000, &status);
+    QCOMPARE(status, 206);
+    QCOMPARE(middle.size(), midLen);
+    QVERIFY(part.seek(mid));
+    QCOMPARE(middle, part.read(midLen));
+    logInfo(QStringLiteral("middle seek at %1: %2 bytes in %3 ms").arg(mid).arg(midLen).arg(clock.elapsed()));
+}
+
 void tst_Live::statsArrive()
 {
     StatusController status(m_client);
@@ -208,6 +317,23 @@ QString tst_Live::idOf(const QString& name) const
             return row.value(QStringLiteral("hash")).toString();
     }
     return {};
+}
+
+QByteArray tst_Live::fetchRange(const QString& url, qint64 from, qint64 to, int timeoutMs, int* status) const
+{
+    QNetworkAccessManager nam;
+    QNetworkRequest req{QUrl(url)};
+    req.setRawHeader("Range", "bytes=" + QByteArray::number(from) + '-' + QByteArray::number(to));
+    req.setTransferTimeout(timeoutMs);
+    QNetworkReply* reply = nam.get(req);
+    QElapsedTimer clock;
+    clock.start();
+    while (!reply->isFinished() && clock.elapsed() < timeoutMs)
+        QTest::qWait(50);
+    *status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QByteArray data = reply->readAll();
+    reply->deleteLater();
+    return data;
 }
 
 QTEST_MAIN(tst_Live)
