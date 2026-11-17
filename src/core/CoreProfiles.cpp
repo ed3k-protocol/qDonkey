@@ -1,0 +1,151 @@
+#include "core/CoreProfiles.h"
+
+#include <QSettings>
+
+namespace qdonkey {
+
+QString CoreProfile::key() const
+{
+    return host.toLower() + u':' + QString::number(port);
+}
+
+QVariantMap CoreProfile::toVariant() const
+{
+    return {
+        {QStringLiteral("name"), name.isEmpty() ? host : name},
+        {QStringLiteral("host"), host},
+        {QStringLiteral("port"), port},
+        {QStringLiteral("hasToken"), !token.isEmpty()},
+        {QStringLiteral("pinned"), !fingerprint.isEmpty()},
+    };
+}
+
+CoreProfiles::CoreProfiles(QObject* parent)
+    : QObject(parent)
+{
+    load();
+}
+
+QVariantList CoreProfiles::profilesVariant() const
+{
+    QVariantList out;
+    for (const CoreProfile& p : m_profiles)
+        out.append(p.toVariant());
+    return out;
+}
+
+std::optional<CoreProfile> CoreProfiles::last() const
+{
+    if (m_last < 0 || m_last >= m_profiles.size())
+        return std::nullopt;
+    return m_profiles.at(m_last);
+}
+
+std::optional<CoreProfile> CoreProfiles::find(const QString& host, uint16_t port) const
+{
+    const QString key = CoreProfile{.host = host, .port = port}.key();
+    for (const CoreProfile& p : m_profiles)
+        if (p.key() == key)
+            return p;
+    return std::nullopt;
+}
+
+void CoreProfiles::upsert(const CoreProfile& profile)
+{
+    const QString key = profile.key();
+    qsizetype at = -1;
+    for (qsizetype i = 0; i < m_profiles.size(); ++i)
+        if (m_profiles.at(i).key() == key)
+            at = i;
+    if (at < 0) {
+        m_profiles.append(profile);
+        at = m_profiles.size() - 1;
+    } else {
+        CoreProfile& p = m_profiles[at];
+        if (!profile.name.isEmpty())
+            p.name = profile.name;
+        p.token = profile.token;
+        if (!profile.fingerprint.isEmpty())
+            p.fingerprint = profile.fingerprint;
+    }
+    m_last = static_cast<int>(at);
+    save();
+    emit changed();
+}
+
+void CoreProfiles::setPin(const QString& host, uint16_t port, const QString& fingerprint)
+{
+    const QString key = CoreProfile{.host = host, .port = port}.key();
+    for (CoreProfile& p : m_profiles) {
+        if (p.key() == key) {
+            p.fingerprint = fingerprint;
+            save();
+            emit changed();
+            return;
+        }
+    }
+}
+
+void CoreProfiles::remove(int index)
+{
+    if (index < 0 || index >= m_profiles.size())
+        return;
+    m_profiles.removeAt(index);
+    if (m_last == index)
+        m_last = -1;
+    else if (m_last > index)
+        --m_last;
+    save();
+    emit changed();
+}
+
+void CoreProfiles::rename(int index, const QString& name)
+{
+    if (index < 0 || index >= m_profiles.size())
+        return;
+    m_profiles[index].name = name.trimmed();
+    save();
+    emit changed();
+}
+
+// ---------------------------------------------------------------------------
+// Private
+// ---------------------------------------------------------------------------
+
+void CoreProfiles::load()
+{
+    QSettings s;
+    const int n = s.beginReadArray(QStringLiteral("cores"));
+    for (int i = 0; i < n; ++i) {
+        s.setArrayIndex(i);
+        CoreProfile p;
+        p.name = s.value(QStringLiteral("name")).toString();
+        p.host = s.value(QStringLiteral("host")).toString();
+        p.port = static_cast<uint16_t>(s.value(QStringLiteral("port"), 4712).toUInt());
+        p.token = s.value(QStringLiteral("token")).toString();
+        p.fingerprint = s.value(QStringLiteral("fingerprint")).toString();
+        if (!p.host.isEmpty())
+            m_profiles.append(p);
+    }
+    s.endArray();
+    m_last = s.value(QStringLiteral("lastCore"), -1).toInt();
+}
+
+void CoreProfiles::save() const
+{
+    QSettings s;
+    s.beginWriteArray(QStringLiteral("cores"), static_cast<int>(m_profiles.size()));
+    for (int i = 0; i < m_profiles.size(); ++i) {
+        s.setArrayIndex(i);
+        const CoreProfile& p = m_profiles.at(i);
+        s.setValue(QStringLiteral("name"), p.name);
+        s.setValue(QStringLiteral("host"), p.host);
+        s.setValue(QStringLiteral("port"), p.port);
+        s.setValue(QStringLiteral("token"), p.token);
+        s.setValue(QStringLiteral("fingerprint"), p.fingerprint);
+    }
+    s.endArray();
+    s.setValue(QStringLiteral("lastCore"), m_last);
+}
+
+} // namespace qdonkey

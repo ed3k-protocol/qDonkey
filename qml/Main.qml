@@ -1,0 +1,161 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qDonkey
+
+ApplicationWindow {
+    id: window
+    width: 420
+    height: 820
+    visible: true
+    title: "qDonkey"
+
+    // a page asks the window to open a file: player, viewer or hand-off
+    function openFile(id, name) {
+        if (!id || id.length === 0) {
+            toast.show(qsTr("This file cannot be opened from here"))
+            return
+        }
+        const kind = Opener.kind(name)
+        const stack = tabs.currentStack()
+        if (kind === "video" || kind === "audio")
+            stack.push(Qt.resolvedUrl("PlayerPage.qml"), { source: Streams.urlFor(id, name), fileName: name, audioOnly: kind === "audio" })
+        else if (kind === "image")
+            stack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { source: Streams.urlFor(id, name), fileName: name })
+        else if (kind === "text")
+            stack.push(Qt.resolvedUrl("TextViewerPage.qml"), { fileId: id, fileName: name })
+        else
+            Opener.saveAndOpen(id, name)
+    }
+
+    // ed3k link from another app: a room joins, a file downloads
+    function handleLink(link) {
+        if (link.startsWith("ed3k:room")) {
+            tabs.currentIndex = 2
+            roomsPage.askJoin(link)
+        } else {
+            Transfers.addLink(link)
+            tabs.currentIndex = 0
+        }
+    }
+
+    Connections {
+        target: Core
+        function onExternalLink(link) { window.handleLink(link) }
+    }
+    Connections {
+        target: Opener
+        function onFailed(text) { toast.show(text) }
+    }
+    Connections {
+        target: Search
+        function onDownloadStarted(name) { toast.show(qsTr("Downloading %1").arg(name)) }
+    }
+    Connections {
+        target: Rooms
+        function onPostElsewhere(roomTitle, nick, text) {
+            if (tabs.currentIndex !== 2)
+                toast.show(qsTr("%1 in %2: %3").arg(nick).arg(roomTitle).arg(text))
+        }
+    }
+
+    header: ToolBar {
+        visible: Core.connected
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            Label {
+                text: Core.host
+                elide: Text.ElideRight
+                font.bold: true
+                Layout.fillWidth: true
+            }
+            SpeedBadge { down: Status.downRate; up: Status.upRate }
+        }
+    }
+
+    // not connected (or refused): the connect page covers everything
+    ConnectPage {
+        id: connectPage
+        anchors.fill: parent
+        z: 2
+        visible: !Core.connected && !chatOnly.visible
+        onChatOnlyRequested: chatOnly.visible = true
+    }
+    ChatOnlyPage {
+        id: chatOnly
+        anchors.fill: parent
+        z: 3
+        visible: false
+        onCloseRequested: visible = false
+    }
+
+    StackLayout {
+        id: tabs
+        anchors.fill: parent
+        currentIndex: bar.currentIndex
+
+        function currentStack() { return children[currentIndex] }
+
+        StackView {
+            initialItem: TransfersPage { onOpenRequested: (id, name) => window.openFile(id, name) }
+        }
+        StackView {
+            initialItem: SearchPage {}
+        }
+        StackView {
+            id: roomsStack
+            initialItem: RoomsPage {
+                id: roomsPage
+                onRoomOpened: roomsStack.push(Qt.resolvedUrl("RoomPage.qml"))
+            }
+        }
+        StackView {
+            initialItem: SharedPage { onOpenRequested: (id, name) => window.openFile(id, name) }
+        }
+        StackView {
+            initialItem: CorePage {}
+        }
+    }
+
+    footer: TabBar {
+        id: bar
+        visible: Core.connected
+        TabButton { text: qsTr("Transfers") }
+        TabButton { text: qsTr("Search") }
+        TabButton { text: Rooms.totalUnread > 0 ? qsTr("Rooms (%1)").arg(Rooms.totalUnread) : qsTr("Rooms") }
+        TabButton { text: qsTr("Shared") }
+        TabButton { text: qsTr("Core") }
+    }
+
+    // Android back: pop the tab's stack first
+    onClosing: (close) => {
+        const stack = tabs.currentStack()
+        if (stack && stack.depth > 1) {
+            close.accepted = false
+            stack.pop()
+        }
+    }
+
+    // a busy hand-off (download to cache before opening)
+    Popup {
+        anchors.centerIn: parent
+        modal: true
+        visible: Opener.busy
+        closePolicy: Popup.NoAutoClose
+        ColumnLayout {
+            Label { text: qsTr("Fetching file...") }
+            ProgressBar { value: Opener.progress; Layout.preferredWidth: 220 }
+            Button { text: qsTr("Cancel"); onClicked: Opener.cancel() }
+        }
+    }
+
+    ToolTip {
+        id: toast
+        function show(text) { toast.text = text; toast.open() }
+        timeout: 3000
+        x: (window.width - width) / 2
+        y: window.height - height - 96
+    }
+}

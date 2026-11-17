@@ -1,0 +1,34 @@
+#pragma once
+
+/// @file Format.h
+/// @brief Sizes, speeds and times for QML (singleton "Fmt").
+
+#include <QObject>
+#include <QString>
+#include <QtQmlIntegration/qqmlintegration.h>
+
+namespace qdonkey {
+
+class Format : public QObject {
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Fmt)
+    QML_SINGLETON
+
+public:
+    using QObject::QObject;
+
+    /// 1.2 MiB, 512 B
+    Q_INVOKABLE static QString size(double bytes);
+    /// 1.2 MiB/s; 0 = "" so idle rows stay quiet
+    Q_INVOKABLE static QString speed(double bytesPerSec);
+    /// 3 h 12 min, 45 s; negative = ""
+    Q_INVOKABLE static QString duration(double seconds);
+    /// Remaining time at @p rate; "" when unknown
+    Q_INVOKABLE static QString eta(double remainingBytes, double rate);
+    /// Unix seconds or ms to a short local time ("14:03" today, else date)
+    Q_INVOKABLE static QString time(double unixTime);
+    /// The system's fixed-width font family (logs, .nfo)
+    Q_INVOKABLE static QString monoFont();
+};
+
+} // namespace qdonkey

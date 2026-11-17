@@ -1,0 +1,239 @@
+#include "controllers/RoomsController.h"
+
+#include "core/CoreClient.h"
+#include "models/RowModel.h"
+
+#include "IpcProtocol.h"
+
+#include <QCborArray>
+#include <QCborMap>
+
+namespace qdonkey {
+
+using eMule::Ipc::IpcMessage;
+using eMule::Ipc::IpcMsgType;
+
+namespace {
+
+/// presence and state pushes come in bursts: one reload
+constexpr int kDebounceMs = 400;
+
+} // namespace
+
+RoomsController::RoomsController(CoreClient* client, QObject* parent)
+    : PollingController(client, 0, parent)
+    , m_rooms(new RowModel(QStringLiteral("room"),
+                           {QStringLiteral("room"), QStringLiteral("title"), QStringLiteral("about"),
+                            QStringLiteral("nick"), QStringLiteral("owner"), QStringLiteral("moderator"),
+                            QStringLiteral("private"), QStringLiteral("closed"), QStringLiteral("moderated"),
+                            QStringLiteral("joined"), QStringLiteral("neighbours"), QStringLiteral("memberCount"),
+                            QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing")},
+                           this))
+    , m_posts(new RowModel(QStringLiteral("id"),
+                           {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
+                            QStringLiteral("nick"), QStringLiteral("moderator"), QStringLiteral("sent"),
+                            QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine")},
+                           this))
+    , m_members(new RowModel(QStringLiteral("key"),
+                             {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator")}, this))
+{
+    m_reloadDebounce.setSingleShot(true);
+    m_reloadDebounce.setInterval(kDebounceMs);
+    connect(&m_reloadDebounce, &QTimer::timeout, this, &RoomsController::refresh);
+    m_rooms->setDecorator([this](QVariantMap& row) {
+        row.insert(QStringLiteral("memberCount"), row.value(QStringLiteral("members")).toList().size());
+        row.insert(QStringLiteral("unread"), m_unread.value(row.value(QStringLiteral("room")).toString()));
+        if (row.value(QStringLiteral("title")).toString().isEmpty())
+            row.insert(QStringLiteral("title"), tr("Unnamed room"));
+    });
+    m_posts->setDecorator([this](QVariantMap& row) {
+        row.insert(QStringLiteral("mine"), row.value(QStringLiteral("author")).toString() == myMemberKey());
+    });
+}
+
+QVariantMap RoomsController::current() const
+{
+    return m_rooms->byKey(m_current);
+}
+
+int RoomsController::totalUnread() const
+{
+    int n = 0;
+    for (const int u : m_unread)
+        n += u;
+    return n;
+}
+
+void RoomsController::open(const QString& room)
+{
+    m_current = room;
+    m_posts->clear();
+    if (!room.isEmpty() && m_unread.remove(room) > 0)
+        refresh();   // unread column
+    applyMembers();
+    emit currentChanged();
+    emit roomsChanged();
+    loadPosts();
+}
+
+void RoomsController::send(const QString& text, const QString& replyTo)
+{
+    const QString t = text.trimmed();
+    if (m_current.isEmpty() || t.isEmpty())
+        return;
+    IpcMessage msg(IpcMsgType::PostEd3kRoom);
+    msg.append(m_current);
+    msg.append(t);
+    msg.append(replyTo);
+    call(std::move(msg));   // the post comes back as PushEd3kRoomPost
+}
+
+void RoomsController::join(const QString& link, const QString& nick)
+{
+    IpcMessage msg(IpcMsgType::JoinEd3kRoom);
+    msg.append(link.trimmed());
+    msg.append(nick.trimmed());
+    call(std::move(msg), [this](const QCborValue& v) {
+        const QString room = v.toMap().value(QStringLiteral("room")).toString();
+        refresh();
+        emit joined(room);
+    });
+}
+
+void RoomsController::createRoom(const QString& title, const QString& about, int flags, const QString& nick)
+{
+    IpcMessage msg(IpcMsgType::CreateEd3kRoom);
+    msg.append(title.trimmed());
+    msg.append(about.trimmed());
+    msg.append(qint64(flags));
+    msg.append(nick.trimmed());
+    call(std::move(msg), [this](const QCborValue& v) {
+        const QString room = v.toMap().value(QStringLiteral("room")).toString();
+        refresh();
+        emit joined(room);
+    });
+}
+
+void RoomsController::leave(const QString& room)
+{
+    IpcMessage msg(IpcMsgType::LeaveEd3kRoom);
+    msg.append(room);
+    msg.append(false);   // an owner keeps the room key
+    call(std::move(msg), [this, room](const QCborValue&) {
+        if (room == m_current)
+            open({});
+        refresh();
+    });
+}
+
+void RoomsController::setNick(const QString& room, const QString& nick)
+{
+    IpcMessage msg(IpcMsgType::SetEd3kRoomNick);
+    msg.append(room);
+    msg.append(nick.trimmed());
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
+}
+
+void RoomsController::mute(const QString& room, const QString& memberId, bool on)
+{
+    IpcMessage msg(IpcMsgType::MuteEd3kRoomMember);
+    msg.append(room);
+    msg.append(memberId);
+    msg.append(on);
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
+}
+
+// ---------------------------------------------------------------------------
+// Protected
+// ---------------------------------------------------------------------------
+
+void RoomsController::reload()
+{
+    call(IpcMessage(IpcMsgType::GetEd3kRooms), [this](const QCborValue& v) { applyRooms(v); });
+    if (!m_current.isEmpty() && m_posts->count() == 0)
+        loadPosts();
+}
+
+void RoomsController::onPush(const IpcMessage& msg)
+{
+    switch (msg.type()) {
+    case IpcMsgType::PushEd3kRoomsChanged:
+    case IpcMsgType::PushEd3kRoomPresence:
+        m_reloadDebounce.start();
+        break;
+    case IpcMsgType::PushEd3kRoomPost: {
+        const QString room = msg.fieldString(0);
+        const QCborMap post = msg.fieldMap(1);
+        if (room == m_current) {
+            m_posts->appendRow(post);
+        } else {
+            ++m_unread[room];
+            const QVariantMap r = m_rooms->byKey(room);
+            emit postElsewhere(r.value(QStringLiteral("title")).toString(),
+                               post.value(QStringLiteral("nick")).toString(),
+                               post.value(QStringLiteral("text")).toString());
+            m_reloadDebounce.start();
+        }
+        break;
+    }
+    case IpcMsgType::PushEd3kRoomPostsRemoved:
+        if (msg.fieldString(0) == m_current)
+            for (const QCborValue& id : msg.fieldArray(1))
+                m_posts->removeKey(id.toString());
+        break;
+    case IpcMsgType::PushEd3kRoomNotice:
+        // ToDo: word each Ed3kRooms::Notice kind as the desktop does; for now a generic text
+        if (msg.fieldString(0) == m_current)
+            emit notice(tr("Room state changed"));
+        m_reloadDebounce.start();
+        break;
+    default:
+        break;
+    }
+}
+
+void RoomsController::onDisconnected()
+{
+    m_reloadDebounce.stop();
+}
+
+// ---------------------------------------------------------------------------
+// Private
+// ---------------------------------------------------------------------------
+
+void RoomsController::loadPosts()
+{
+    if (m_current.isEmpty())
+        return;
+    IpcMessage msg(IpcMsgType::GetEd3kRoomPosts);
+    msg.append(m_current);
+    const QString room = m_current;
+    // [ok, posts: array] — the array straight in field 1
+    call(std::move(msg), [this, room](const QCborValue& v) {
+        if (room == m_current)
+            m_posts->setRows(v.toArray());
+    });
+}
+
+void RoomsController::applyRooms(const QCborValue& v)
+{
+    const QCborMap m = v.toMap();
+    m_running = m.value(QStringLiteral("running")).toBool();
+    m_rooms->setRows(m.value(QStringLiteral("rooms")).toArray());
+    applyMembers();
+    emit roomsChanged();
+    emit currentChanged();
+}
+
+void RoomsController::applyMembers()
+{
+    const QVariantList members = current().value(QStringLiteral("members")).toList();
+    m_members->setRows(QCborArray::fromVariantList(members));
+}
+
+QString RoomsController::myMemberKey() const
+{
+    return current().value(QStringLiteral("memberKey")).toString();
+}
+
+} // namespace qdonkey

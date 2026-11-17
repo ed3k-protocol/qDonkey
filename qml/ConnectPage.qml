@@ -1,0 +1,220 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qDonkey
+
+// pick or add a core; shows why a connect failed
+Page {
+    id: page
+    signal chatOnlyRequested()
+
+    title: qsTr("Connect to eMule Qt")
+
+    ScrollView {
+        anchors.fill: parent
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 14
+
+            Item { Layout.preferredHeight: 24 }
+
+            Label {
+                text: "qDonkey"
+                font.pixelSize: 30
+                font.bold: true
+                Layout.alignment: Qt.AlignHCenter
+            }
+            Label {
+                text: qsTr("Remote for your eMule Qt core")
+                opacity: 0.7
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            // state of the last try
+            Frame {
+                visible: Core.state !== Core.Disconnected || Core.stateText !== qsTr("Not connected")
+                Layout.fillWidth: true
+                Layout.margins: 16
+                ColumnLayout {
+                    anchors.fill: parent
+                    RowLayout {
+                        BusyIndicator {
+                            running: Core.state === Core.Connecting || Core.state === Core.Handshaking
+                            visible: running
+                            Layout.preferredHeight: 32
+                            Layout.preferredWidth: 32
+                        }
+                        Label {
+                            text: Core.stateText
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                    Label {
+                        visible: Core.state === Core.CertMismatch
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        text: qsTr("The certificate of %1 is not the one this phone knows. "
+                                   + "If you reinstalled or moved the core, trust the new one. "
+                                   + "Otherwise someone may be in between.").arg(Core.host)
+                    }
+                    Label {
+                        visible: Core.state === Core.CertMismatch
+                        text: Core.pendingFingerprint
+                        font.family: Fmt.monoFont()
+                        font.pixelSize: 11
+                        wrapMode: Text.WrapAnywhere
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        visible: Core.state === Core.CertMismatch
+                        text: qsTr("Trust New Certificate")
+                        onClicked: Core.trustNewCertificate()
+                    }
+                    Label {
+                        visible: Core.state === Core.AuthFailed
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        text: qsTr("Check the token: eMule Qt › Options › General › Core.")
+                    }
+                    Button {
+                        visible: Core.state === Core.Connecting || Core.state === Core.Disconnected
+                        text: qsTr("Stop")
+                        onClicked: Core.disconnectFromCore()
+                    }
+                }
+            }
+
+            Label {
+                text: qsTr("Saved cores")
+                font.bold: true
+                visible: Profiles.profiles.length > 0
+                Layout.leftMargin: 16
+            }
+            Repeater {
+                model: Profiles.profiles
+                delegate: ItemDelegate {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    text: modelData.name + "  —  " + modelData.host + ":" + modelData.port
+                    onClicked: Core.connectProfile(index)
+                    onPressAndHold: removeDialog.ask(index, modelData.name)
+                }
+            }
+
+            Label {
+                text: qsTr("Add a core")
+                font.bold: true
+                Layout.leftMargin: 16
+                Layout.topMargin: 8
+            }
+            Label {
+                text: qsTr("On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. "
+                           + "Copy the link and paste it here, or enter the address by hand.")
+                wrapMode: Text.WordWrap
+                opacity: 0.75
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                TextField {
+                    id: pairField
+                    placeholderText: "qdonkey://pair?..."
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
+                    Layout.fillWidth: true
+                }
+                Button {
+                    text: qsTr("Paste")
+                    onClicked: { pairField.clear(); pairField.paste() }
+                }
+                Button {
+                    text: qsTr("Pair")
+                    enabled: pairField.text.length > 0
+                    onClicked: {
+                        if (!Core.connectPairLink(pairField.text))
+                            pairError.visible = true
+                    }
+                }
+            }
+            Label {
+                id: pairError
+                visible: false
+                text: qsTr("That is not a qDonkey pair link.")
+                color: "tomato"
+                Layout.leftMargin: 16
+            }
+            // ToDo: scan the QR code with the camera (ZXing-C++ or QtMultimedia + a decoder)
+
+            GridLayout {
+                columns: 2
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Label { text: qsTr("Address") }
+                TextField {
+                    id: hostField
+                    placeholderText: qsTr("IP address or name")
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
+                    Layout.fillWidth: true
+                }
+                Label { text: qsTr("Port") }
+                TextField {
+                    id: portField
+                    text: "4712"
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: IntValidator { bottom: 1; top: 65535 }
+                    Layout.fillWidth: true
+                }
+                Label { text: qsTr("Token") }
+                TextField {
+                    id: tokenField
+                    echoMode: TextInput.Password
+                    placeholderText: qsTr("core token")
+                    Layout.fillWidth: true
+                }
+            }
+            Button {
+                text: qsTr("Connect")
+                highlighted: true
+                enabled: hostField.text.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                onClicked: Core.connectTo(hostField.text, parseInt(portField.text), tokenField.text)
+            }
+
+            Label {
+                text: qsTr("Not at home? The core must be reachable: same Wi-Fi, a VPN such as "
+                           + "Tailscale or WireGuard on both devices, or a forwarded port.")
+                wrapMode: Text.WordWrap
+                opacity: 0.6
+                font.pixelSize: 12
+                Layout.fillWidth: true
+                Layout.margins: 16
+            }
+
+            MenuSeparator { Layout.fillWidth: true }
+            Button {
+                text: qsTr("Chat Only (no own core)")
+                flat: true
+                Layout.alignment: Qt.AlignHCenter
+                onClicked: page.chatOnlyRequested()
+            }
+            Item { Layout.preferredHeight: 24 }
+        }
+    }
+
+    Dialog {
+        id: removeDialog
+        property int index: -1
+        function ask(i, name) { index = i; title = qsTr("Forget %1?").arg(name); open() }
+        anchors.centerIn: parent
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: Profiles.remove(index)
+    }
+}

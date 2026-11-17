@@ -1,0 +1,144 @@
+#pragma once
+
+/// @file CoreClient.h
+/// @brief The link to one eMuleQt core over its IPC (src/ipc): TLS with a pinned self-signed
+///        certificate, token handshake, request/reply by seqId, pushes, keepalive, reconnect.
+///        A slim cousin of the desktop GUI's IpcClient (no prefs, no core launching).
+
+#include "core/QmlInstance.h"
+#include "IpcMessage.h"
+
+#include <QCborValue>
+#include <QHash>
+#include <QObject>
+#include <QPointer>
+#include <QTimer>
+#include <QUrl>
+#include <QtQmlIntegration/qqmlintegration.h>
+
+#include <functional>
+#include <memory>
+
+class QSslSocket;
+
+namespace eMule::Ipc {
+class IpcConnection;
+}
+
+namespace qdonkey {
+
+class CoreProfiles;
+
+class CoreClient : public QObject, public QmlInstance<CoreClient> {
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Core)
+    QML_SINGLETON
+    Q_PROPERTY(State state READ state NOTIFY stateChanged)
+    Q_PROPERTY(bool connected READ isConnected NOTIFY stateChanged)
+    Q_PROPERTY(QString stateText READ stateText NOTIFY stateChanged)
+    Q_PROPERTY(QString host READ host NOTIFY stateChanged)
+    Q_PROPERTY(int port READ port NOTIFY stateChanged)
+    Q_PROPERTY(QString coreVersion READ coreVersion NOTIFY stateChanged)
+    Q_PROPERTY(bool coreLoading READ coreLoading NOTIFY coreLoadingChanged)
+    Q_PROPERTY(QString pendingFingerprint READ pendingFingerprint NOTIFY stateChanged)
+
+public:
+    enum class State { Disconnected, Connecting, Handshaking, Connected, CertMismatch, AuthFailed };
+    Q_ENUM(State)
+
+    using Callback = std::function<void(const eMule::Ipc::IpcMessage&)>;
+
+    explicit CoreClient(CoreProfiles* profiles, QObject* parent = nullptr);
+    ~CoreClient() override;
+
+    [[nodiscard]] State state() const { return m_state; }
+    [[nodiscard]] bool isConnected() const { return m_state == State::Connected; }
+    [[nodiscard]] QString stateText() const;
+    [[nodiscard]] QString host() const { return m_host; }
+    [[nodiscard]] int port() const { return m_port; }
+    [[nodiscard]] QString coreVersion() const { return m_coreVersion; }
+    [[nodiscard]] bool coreLoading() const { return m_coreLoading; }
+    [[nodiscard]] QString pendingFingerprint() const { return m_pendingFingerprint; }
+
+    /// @p fingerprint: expected pin from a pair link (overrides the stored one); empty =
+    /// the stored pin, or trust on first use
+    Q_INVOKABLE void connectTo(const QString& host, int port, const QString& token,
+                               const QString& fingerprint = {});
+    /// Last core used, if any. False: none saved.
+    Q_INVOKABLE bool connectLast();
+    /// Saved core @p index with its stored token (tokens never go to QML)
+    Q_INVOKABLE void connectProfile(int index);
+    /// qdonkey://pair?... link (QR code, share sheet). False: not a pair link.
+    Q_INVOKABLE bool connectPairLink(const QString& link);
+    Q_INVOKABLE void disconnectFromCore();
+    /// CertMismatch: pin the new certificate and connect again
+    Q_INVOKABLE void trustNewCertificate();
+
+    /// Sends @p msg with a fresh seqId; @p cb gets the Result/Error, or an invalid message when
+    /// the link drops first. Returns the seqId, 0 when not connected (cb is called, queued).
+    int request(eMule::Ipc::IpcMessage msg, Callback cb = nullptr);
+    /// PushGroup bits (IpcProtocol.h); sent now and after every reconnect
+    void setSubscription(int mask);
+
+    /// Result true? (Error and Result false: no)
+    [[nodiscard]] static bool ok(const eMule::Ipc::IpcMessage& reply);
+    /// Result data (field 1)
+    [[nodiscard]] static QCborValue data(const eMule::Ipc::IpcMessage& reply);
+    /// Human text of a failed reply
+    [[nodiscard]] static QString errorText(const eMule::Ipc::IpcMessage& reply);
+
+public slots:
+    /// QDesktopServices handler: qdonkey://pair connects, ed3k: goes to externalLink
+    void openUrl(const QUrl& url);
+
+signals:
+    /// an ed3k: link opened from another app (room or file)
+    void externalLink(const QString& link);
+    void stateChanged();
+    void coreLoadingChanged();
+    /// Handshake done: (re)load lists now
+    void sessionStarted();
+    void push(const eMule::Ipc::IpcMessage& msg);
+    /// A request failed with this text (for a toast)
+    void requestFailed(const QString& text);
+
+private:
+    void openSocket();
+    void onSocketConnected();
+    void onSocketEncrypted();
+    void startSession();
+    void onMessage(const eMule::Ipc::IpcMessage& msg);
+    void onLinkLost(const QString& why);
+    void setState(State s);
+    void scheduleReconnect();
+    void failPending();
+    void dropSocket();
+    void onAppStateChanged(Qt::ApplicationState s);
+
+    CoreProfiles* m_profiles = nullptr;
+    QString m_host;
+    int m_port = 0;
+    QString m_token;
+    QString m_expectedFingerprint;
+    QString m_pendingFingerprint;
+    QString m_coreVersion;
+    QString m_lastError;
+    bool m_coreLoading = false;
+    bool m_wanted = false;     ///< user wants the link: reconnect after a drop
+    bool m_suspended = false;  ///< app in background: no reconnects
+    State m_state = State::Disconnected;
+    int m_subscription = 0xFFFF;
+    int m_nextSeq = 1;
+    int m_handshakeSeq = 0;
+    int m_backoffMs = 1000;
+
+    QPointer<QSslSocket> m_socket;
+    std::unique_ptr<eMule::Ipc::IpcConnection> m_conn;
+    QHash<int, Callback> m_pending;
+    QTimer m_reconnectTimer;
+    QTimer m_pingTimer;
+    QTimer m_silenceTimer;
+    QTimer m_handshakeTimer;
+};
+
+} // namespace qdonkey

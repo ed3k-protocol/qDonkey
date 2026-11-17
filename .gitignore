@@ -1,0 +1,8 @@
+/build*/
+/cmake-build-*/
+*.user
+*.qm
+.DS_Store
+.claude/settings.local.json
+lang/missing.json
+.cache/

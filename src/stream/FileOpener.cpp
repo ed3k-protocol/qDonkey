@@ -1,0 +1,205 @@
+#include "stream/FileOpener.h"
+
+#include "core/CoreClient.h"
+#include "core/Log.h"
+
+#include "IpcProtocol.h"
+
+#include <QCborMap>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMimeDatabase>
+#include <QPointer>
+#include <QStandardPaths>
+#include <QStringDecoder>
+#include <QUrl>
+
+#include <memory>
+
+namespace qdonkey {
+
+using eMule::Ipc::IpcMessage;
+using eMule::Ipc::IpcMsgType;
+
+namespace {
+
+constexpr qint64 kTextMax = 2 * 1024 * 1024;
+constexpr qint64 kChunk = 1024 * 1024;
+/// a part not downloaded yet: this many empty answers, then give up
+constexpr int kMaxWaits = 8;
+
+} // namespace
+
+FileOpener::FileOpener(CoreClient* client, QObject* parent)
+    : QObject(parent)
+    , m_client(client)
+{
+}
+
+QString FileOpener::kind(const QString& fileName)
+{
+    const QMimeType mime = QMimeDatabase().mimeTypeForFile(fileName, QMimeDatabase::MatchExtension);
+    const QString name = mime.name();
+    if (name.startsWith(u"video/"))
+        return QStringLiteral("video");
+    if (name.startsWith(u"audio/"))
+        return QStringLiteral("audio");
+    if (name.startsWith(u"image/") && name != u"image/svg+xml")
+        return QStringLiteral("image");
+    static const QStringList textExt{QStringLiteral("nfo"), QStringLiteral("srt"), QStringLiteral("sub"),
+                                     QStringLiteral("log"), QStringLiteral("md"), QStringLiteral("ini"),
+                                     QStringLiteral("cue"), QStringLiteral("m3u"), QStringLiteral("sfv")};
+    if (mime.inherits(QStringLiteral("text/plain"))
+        || textExt.contains(QFileInfo(fileName).suffix().toLower()))
+        return QStringLiteral("text");
+    return QStringLiteral("other");
+}
+
+void FileOpener::loadText(const QString& id, const QString& name)
+{
+    auto buffer = std::make_shared<QByteArray>();
+    readAll(id, kTextMax,
+            [buffer](const QByteArray& chunk) {
+                buffer->append(chunk);
+                return true;
+            },
+            [this, buffer, name](bool ok, qint64 size) {
+                if (!ok)
+                    return;
+                QStringDecoder utf8(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+                QString text = utf8.decode(*buffer);
+                if (utf8.hasError())
+                    text = QString::fromLatin1(*buffer);   // .nfo and old .txt files
+                emit textReady(name, text, size > buffer->size());
+            });
+}
+
+void FileOpener::saveAndOpen(const QString& id, const QString& name)
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+                      + QStringLiteral("/open");
+    QDir().mkpath(dir);
+    const QString safe = QString(name).replace(u'/', u'_').replace(u'\\', u'_');
+    const QString path = QDir(dir).filePath(safe.isEmpty() ? id : safe);
+    auto file = std::make_shared<QFile>(path);
+    if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        emit failed(tr("Cannot write %1").arg(path));
+        return;
+    }
+    readAll(id, -1,
+            [file](const QByteArray& chunk) { return file->write(chunk) == chunk.size(); },
+            [this, file, path](bool ok, qint64) {
+                file->close();
+                if (!ok) {
+                    QFile::remove(path);
+                    return;
+                }
+                // ToDo: Android needs a FileProvider (manifest) and iOS a document interaction
+                // controller for a nice "Open in" sheet; openUrl covers the basics
+                if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+                    emit failed(tr("No app on this device opens this file type"));
+                else
+                    emit opened(path);
+            });
+}
+
+void FileOpener::cancel()
+{
+    ++m_job;
+    setBusy(false);
+}
+
+// ---------------------------------------------------------------------------
+// Private
+// ---------------------------------------------------------------------------
+
+void FileOpener::readAll(const QString& id, qint64 limit, std::function<bool(const QByteArray&)> sink,
+                         std::function<void(bool ok, qint64 size)> done)
+{
+    const int job = ++m_job;
+    setBusy(true);
+    setProgress(0);
+
+    struct State {
+        QString id;
+        qint64 limit = -1;
+        qint64 offset = 0;
+        qint64 size = -1;
+        int waits = 0;
+        std::function<bool(const QByteArray&)> sink;
+        std::function<void(bool, qint64)> done;
+    };
+    auto st = std::make_shared<State>(State{id, limit, 0, -1, 0, std::move(sink), std::move(done)});
+    auto step = std::make_shared<std::function<void()>>();
+    *step = [self = QPointer(this), st, job, weak = std::weak_ptr(step)] {
+        if (!self || job != self->m_job)
+            return;
+        qint64 want = kChunk;
+        if (st->limit >= 0)
+            want = std::min(want, st->limit - st->offset);
+        IpcMessage msg(IpcMsgType::ReadStream);
+        msg.append(st->id);
+        msg.append(st->offset);
+        msg.append(want);
+        self->m_client->request(std::move(msg), [self, st, job, step = weak.lock()](const IpcMessage& r) {
+            if (!self || job != self->m_job || !step)
+                return;
+            if (!CoreClient::ok(r)) {
+                self->setBusy(false);
+                emit self->failed(CoreClient::errorText(r));
+                st->done(false, st->size);
+                return;
+            }
+            const QCborMap m = CoreClient::data(r).toMap();
+            st->size = m.value(QStringLiteral("size")).toInteger();
+            const QByteArray data = m.value(QStringLiteral("data")).toByteArray();
+            if (data.isEmpty() && st->offset < st->size) {
+                if (++st->waits > kMaxWaits) {
+                    self->setBusy(false);
+                    emit self->failed(tr("That part of the file is not downloaded yet"));
+                    st->done(false, st->size);
+                    return;
+                }
+                (*step)();
+                return;
+            }
+            st->waits = 0;
+            if (!data.isEmpty() && !st->sink(data)) {
+                self->setBusy(false);
+                emit self->failed(tr("Cannot store the file"));
+                st->done(false, st->size);
+                return;
+            }
+            st->offset += data.size();
+            if (st->size > 0)
+                self->setProgress(double(st->offset) / double(st->size));
+            const bool atLimit = st->limit >= 0 && st->offset >= st->limit;
+            if (data.isEmpty() || st->offset >= st->size || atLimit) {
+                self->setBusy(false);
+                st->done(true, st->size);
+                return;
+            }
+            (*step)();
+        });
+    };
+    // each request callback holds the step: the chain lives exactly as long as it runs
+    (*step)();
+}
+
+void FileOpener::setBusy(bool on)
+{
+    if (on == m_busy)
+        return;
+    m_busy = on;
+    emit busyChanged();
+}
+
+void FileOpener::setProgress(double p)
+{
+    m_progress = p;
+    emit progressChanged();
+}
+
+} // namespace qdonkey
