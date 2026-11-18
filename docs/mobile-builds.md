@@ -43,8 +43,6 @@ $SDK/platform-tools/adb shell am start -n org.emuleqt.qdonkey/org.qtproject.qt.a
 The emulator reaches the Mac as `10.0.2.2` (a core listening on `0.0.0.0` or that address).
 
 Traps:
-- **`gnu++23` defines `unix`** on Linux/Android, a field name in packmule's `ed3k.h`: the project
-  builds with `CMAKE_CXX_EXTENSIONS OFF`.
 - **Compile SDK:** Qt takes the highest-sorting platform folder, here
   `android-UpsideDownCakePrivacySandbox`, and `androidx.core` 1.16 refuses it:
   `QT_ANDROID_COMPILE_SDK_VERSION 36` is set.
