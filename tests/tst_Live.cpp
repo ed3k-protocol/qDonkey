@@ -5,6 +5,8 @@
 ///        shared folder holding clip.mp4 and readme.nfo (byte compare). QDONKEY_TEST_TEMP=<dir>
 ///        (the core's temp dir) adds the in-progress ed3k download stream: bytes compared with
 ///        <root>.ed3k.part; QDONKEY_TEST_RESUME=1 resumes a paused one for it.
+///        QDONKEY_TEST_TUNNEL=1: pair over the ed3k tunnel (a pair secret from GetIpcIdentity,
+///        the core's ed3k node at host:udpPort), then connect again as a paired phone.
 
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -14,9 +16,14 @@
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
+#include "core/PairLink.h"
 #include "models/RowModel.h"
 #include "stream/FileOpener.h"
 #include "stream/StreamProxy.h"
+
+#ifdef QDONKEY_HAVE_PACKMULE
+#include "tunnel/LeafNode.h"
+#endif
 
 #include "IpcProtocol.h"
 
@@ -51,6 +58,7 @@ private slots:
     void ed3kDownloadsList();
     void ed3kDownloadStreams();
     void statsArrive();
+    void tunnelConnects();
     void cleanupTestCase();
 
 private:
@@ -301,6 +309,117 @@ void tst_Live::statsArrive()
     QTRY_VERIFY_WITH_TIMEOUT(prefs.size() > 0, 10000);
     QVERIFY(status.capUpKb() > 0);
     QTRY_VERIFY_WITH_TIMEOUT(status.ed3kAvailable(), 10000);
+}
+
+void tst_Live::tunnelConnects()
+{
+#ifndef QDONKEY_HAVE_PACKMULE
+    QSKIP("built without packmule");
+#else
+    if (qEnvironmentVariableIntValue("QDONKEY_TEST_TUNNEL") != 1)
+        QSKIP("QDONKEY_TEST_TUNNEL=1 not set");
+    QVERIFY(m_client->isConnected());
+    // the ed3k node runs once ed3k is "connected" (a scratch core has no auto-connect)
+    IpcMessage on(IpcMsgType::SetEd3kConnected);
+    on.append(true);
+    m_client->request(std::move(on));
+    // what PhonePairDialog asks for: the tunnel data and a pair secret
+    QCborMap id;
+    bool done = false;
+    QElapsedTimer wait;
+    wait.start();
+    while (wait.elapsed() < 20000) {
+        IpcMessage ask(IpcMsgType::GetIpcIdentity);
+        ask.append(false);
+        done = false;
+        m_client->request(std::move(ask), [&](const IpcMessage& r) {
+            id = CoreClient::data(r).toMap();
+            done = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+        if (id.value(QStringLiteral("tunnel")).toBool())
+            break;
+        QTest::qWait(500);
+    }
+    if (!id.value(QStringLiteral("tunnel")).toBool())
+        QSKIP("the core has no ed3k tunnel (ed3k off or ipc.tunnel off)");
+    IpcMessage ask(IpcMsgType::GetIpcIdentity);
+    ask.append(true);
+    done = false;
+    m_client->request(std::move(ask), [&](const IpcMessage& r) {
+        QVERIFY(CoreClient::ok(r));
+        id = CoreClient::data(r).toMap();
+        done = true;
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+    const QString node = id.value(QStringLiteral("nodeId")).toString();
+    const QString secret = id.value(QStringLiteral("pairSecret")).toString();
+    const qint64 udp = id.value(QStringLiteral("udpPort")).toInteger();
+    QCOMPARE(node.size(), 32);
+    QCOMPARE(secret.size(), 32);
+    QVERIFY(udp > 0);
+    // no public endpoints in the link: the LAN way (host:udpPort) only
+    const QString host = qEnvironmentVariable("QDONKEY_TEST_TUNNEL_HOST", m_host);
+    const QString link = QStringLiteral("qdonkey://pair?h=%1&p=%2&t=%3&n=%4&ps=%5&u=%6")
+                             .arg(host).arg(m_port).arg(QString::fromLatin1(QUrl::toPercentEncoding(m_token)), node, secret)
+                             .arg(udp);
+    const auto pair = PairLink::parse(link);
+    QVERIFY(pair && pair->nodeId == node && pair->pairSecret == secret && pair->udpPort == udp);
+
+    // a second client, tunnel only: pairs with the proof
+    auto* phone = new CoreClient(m_profiles, this);
+    phone->setTunnelOnly(true);
+    QElapsedTimer t;
+    t.start();
+    QVERIFY(phone->connectPairLink(link));
+    QTRY_VERIFY_WITH_TIMEOUT(phone->isConnected(), 60000);
+    QVERIFY(phone->viaTunnel());
+    logInfo(QStringLiteral("tunnel: connected and paired in %1 ms").arg(t.elapsed()));
+    // the core lists this phone now; the profile says paired
+    QStringList peers;
+    done = false;
+    phone->request(IpcMessage(IpcMsgType::GetTunnelPeers), [&](const IpcMessage& r) {
+        for (const QCborValue& v : CoreClient::data(r).toArray())
+            peers << v.toMap().value(QStringLiteral("nodeId")).toString();
+        done = true;
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+    const QString mine = QString::fromLatin1(LeafNode::instance().nodeId().toHex());
+    QVERIFY2(peers.contains(mine), qPrintable(peers.join(u',')));
+    QTRY_VERIFY_WITH_TIMEOUT(m_profiles->find(host, uint16_t(m_port))->tunnelPaired, 10000);
+    QVERIFY(m_profiles->find(host, uint16_t(m_port))->pairSecret.isEmpty());
+
+    // a stats request through the tunnel
+    done = false;
+    phone->request(IpcMessage(IpcMsgType::GetStats), [&](const IpcMessage& r) {
+        QVERIFY(CoreClient::ok(r));
+        done = true;
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+
+    // again as a paired phone: no proof, no secret
+    phone->disconnectFromCore();
+    t.restart();
+    phone->connectProfile(m_profiles->lastIndex());
+    QTRY_VERIFY_WITH_TIMEOUT(phone->isConnected(), 60000);
+    QVERIFY(phone->viaTunnel());
+    logInfo(QStringLiteral("tunnel: connected again as a paired phone in %1 ms").arg(t.elapsed()));
+
+    // unpaired by the core: the tunnel closes and stays refused
+    done = false;
+    m_client->request([&] {
+        IpcMessage rm(IpcMsgType::RemoveTunnelPeer);
+        rm.append(mine);
+        return rm;
+    }(), [&](const IpcMessage& r) {
+        QVERIFY(CoreClient::ok(r));
+        done = true;
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(!phone->isConnected(), 30000);
+    phone->disconnectFromCore();
+    delete phone;
+#endif
 }
 
 void tst_Live::cleanupTestCase()

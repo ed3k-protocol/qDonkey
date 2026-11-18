@@ -28,6 +28,7 @@ class IpcConnection;
 namespace qdonkey {
 
 class CoreProfiles;
+class TunnelLink;
 
 class CoreClient : public QObject, public QmlInstance<CoreClient> {
     Q_OBJECT
@@ -41,6 +42,8 @@ class CoreClient : public QObject, public QmlInstance<CoreClient> {
     Q_PROPERTY(QString coreVersion READ coreVersion NOTIFY stateChanged)
     Q_PROPERTY(bool coreLoading READ coreLoading NOTIFY coreLoadingChanged)
     Q_PROPERTY(QString pendingFingerprint READ pendingFingerprint NOTIFY stateChanged)
+    /// the link goes over the ed3k tunnel (docs/ed3k-tunnel.md): may be slower
+    Q_PROPERTY(bool viaTunnel READ viaTunnel NOTIFY stateChanged)
 
 public:
     enum class State { Disconnected, Connecting, Handshaking, Connected, CertMismatch, AuthFailed };
@@ -59,6 +62,9 @@ public:
     [[nodiscard]] QString coreVersion() const { return m_coreVersion; }
     [[nodiscard]] bool coreLoading() const { return m_coreLoading; }
     [[nodiscard]] QString pendingFingerprint() const { return m_pendingFingerprint; }
+    [[nodiscard]] bool viaTunnel() const { return m_viaTunnel; }
+    /// Tests: skip the direct dial, use the ed3k tunnel at once
+    void setTunnelOnly(bool on) { m_tunnelOnly = on; }
 
     /// @p fingerprint: expected pin from a pair link (overrides the stored one); empty =
     /// the stored pin, or trust on first use
@@ -114,6 +120,10 @@ private:
     void failPending();
     void dropSocket();
     void onAppStateChanged(Qt::ApplicationState s);
+    /// The direct dial did not get through: the ed3k tunnel, when the core has one
+    bool startTunnel(const QString& why);
+    /// After the handshake: the core's tunnel data into the profile; LAN pairing
+    void refreshTunnel();
 
     CoreProfiles* m_profiles = nullptr;
     QString m_host;
@@ -132,6 +142,10 @@ private:
     int m_handshakeSeq = 0;
     int m_backoffMs = 1000;
 
+    bool m_viaTunnel = false;  ///< this attempt goes over the tunnel
+    bool m_tunnelOnly = false;
+    std::unique_ptr<TunnelLink> m_tunnel;
+    QTimer m_directTimer;      ///< the direct TCP connect gets this long before the tunnel starts
     QPointer<QSslSocket> m_socket;
     std::unique_ptr<eMule::Ipc::IpcConnection> m_conn;
     QHash<int, Callback> m_pending;

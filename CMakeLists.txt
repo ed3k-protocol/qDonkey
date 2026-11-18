@@ -26,9 +26,24 @@ endif()
 find_package(OpenSSL REQUIRED)
 add_subdirectory("${QDONKEY_EMULEQT_DIR}/src/ipc" "${CMAKE_CURRENT_BINARY_DIR}/emuleipc")
 
-# packmule (ed3k core) for chat-only mode: off until its mobile builds exist (docs/packmule-prompt.md)
-option(QDONKEY_WITH_PACKMULE "Link packmule-ffi for chat-only mode" OFF)
+# packmule (ed3k core): the ed3k tunnel (docs/ed3k-tunnel.md) and later chat-only mode. On by
+# default on desktop when cargo is there; phones need its mobile builds (docs/packmule-prompt.md)
 set(QDONKEY_PACKMULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../packmule" CACHE PATH "packmule source tree")
+find_program(QDONKEY_CARGO cargo)
+if(NOT ANDROID AND NOT IOS AND QDONKEY_CARGO AND EXISTS "${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi/CMakeLists.txt")
+    set(_qdonkey_packmule_default ON)
+else()
+    set(_qdonkey_packmule_default OFF)
+endif()
+option(QDONKEY_WITH_PACKMULE "Link packmule-ffi: ed3k tunnel, chat-only mode" ${_qdonkey_packmule_default})
+if(QDONKEY_WITH_PACKMULE)
+    if(ANDROID OR IOS)
+        # ToDo: link packmule-ffi staticlib per target (scripts/build-mobile.sh in packmule)
+        message(FATAL_ERROR "QDONKEY_WITH_PACKMULE: no mobile packmule build yet (docs/packmule-prompt.md step 1)")
+    endif()
+    set(CARGO "${QDONKEY_CARGO}" CACHE FILEPATH "cargo for packmule-ffi")
+    add_subdirectory("${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi" "${CMAKE_CURRENT_BINARY_DIR}/packmule-ffi")
+endif()
 
 # backend (no QML files): the app and the live test build it
 set(QDONKEY_BACKEND_SOURCES
@@ -47,7 +62,11 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/SharedController.cpp src/controllers/SharedController.h
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
+    src/tunnel/TunnelLink.cpp src/tunnel/TunnelLink.h
 )
+if(QDONKEY_WITH_PACKMULE)
+    list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h)
+endif()
 
 qt_add_executable(qdonkey src/main.cpp ${QDONKEY_BACKEND_SOURCES})
 
@@ -73,7 +92,7 @@ qt_add_qml_module(qdonkey
 )
 
 # subdirs too: the generated QML type registrations include headers by bare name
-target_include_directories(qdonkey PRIVATE src src/core src/models src/controllers src/stream)
+target_include_directories(qdonkey PRIVATE src src/core src/models src/controllers src/stream src/tunnel)
 target_compile_definitions(qdonkey PRIVATE QDONKEY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(qdonkey PRIVATE
     eMule::Ipc
@@ -84,8 +103,8 @@ target_link_libraries(qdonkey PRIVATE
 )
 
 if(QDONKEY_WITH_PACKMULE)
-    # ToDo: link packmule-ffi staticlib per target (scripts/build-mobile.sh in packmule)
     target_compile_definitions(qdonkey PRIVATE QDONKEY_HAVE_PACKMULE)
+    target_link_libraries(qdonkey PRIVATE packmule::ffi)
 endif()
 
 # Translations: lang/qdonkey_<lang>.ts, same languages as eMuleQt
@@ -121,8 +140,12 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     foreach(_t tst_PairLink tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
-        target_include_directories(${_t} PRIVATE src src/core src/models src/controllers src/stream)
+        target_include_directories(${_t} PRIVATE src src/core src/models src/controllers src/stream src/tunnel)
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test)
+        if(QDONKEY_WITH_PACKMULE)
+            target_compile_definitions(${_t} PRIVATE QDONKEY_HAVE_PACKMULE)
+            target_link_libraries(${_t} PRIVATE packmule::ffi)
+        endif()
         add_test(NAME ${_t} COMMAND ${_t})
     endforeach()
     set_tests_properties(tst_Live PROPERTIES LABELS live)

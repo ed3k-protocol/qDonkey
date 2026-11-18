@@ -17,6 +17,7 @@ QVariantMap CoreProfile::toVariant() const
         {QStringLiteral("port"), port},
         {QStringLiteral("hasToken"), !token.isEmpty()},
         {QStringLiteral("pinned"), !fingerprint.isEmpty()},
+        {QStringLiteral("tunnel"), !nodeId.isEmpty()},
     };
 }
 
@@ -67,6 +68,15 @@ void CoreProfiles::upsert(const CoreProfile& profile)
         p.token = profile.token;
         if (!profile.fingerprint.isEmpty())
             p.fingerprint = profile.fingerprint;
+        if (!profile.nodeId.isEmpty()) {
+            if (p.nodeId != profile.nodeId)
+                p.tunnelPaired = false;
+            p.nodeId = profile.nodeId;
+            p.pairSecret = profile.pairSecret;
+            p.udpPort = profile.udpPort;
+            p.endpoints = profile.endpoints;
+            p.relays = profile.relays;
+        }
     }
     m_last = static_cast<int>(at);
     save();
@@ -79,6 +89,24 @@ void CoreProfiles::setPin(const QString& host, uint16_t port, const QString& fin
     for (CoreProfile& p : m_profiles) {
         if (p.key() == key) {
             p.fingerprint = fingerprint;
+            save();
+            emit changed();
+            return;
+        }
+    }
+}
+
+void CoreProfiles::setTunnel(const CoreProfile& profile)
+{
+    const QString key = profile.key();
+    for (CoreProfile& p : m_profiles) {
+        if (p.key() == key) {
+            p.nodeId = profile.nodeId;
+            p.pairSecret = profile.pairSecret;
+            p.udpPort = profile.udpPort;
+            p.endpoints = profile.endpoints;
+            p.relays = profile.relays;
+            p.tunnelPaired = profile.tunnelPaired;
             save();
             emit changed();
             return;
@@ -124,6 +152,12 @@ void CoreProfiles::load()
         p.port = static_cast<uint16_t>(s.value(QStringLiteral("port"), 4712).toUInt());
         p.token = s.value(QStringLiteral("token")).toString();
         p.fingerprint = s.value(QStringLiteral("fingerprint")).toString();
+        p.nodeId = s.value(QStringLiteral("nodeId")).toString();
+        p.pairSecret = s.value(QStringLiteral("pairSecret")).toString();
+        p.udpPort = static_cast<uint16_t>(s.value(QStringLiteral("udpPort"), 0).toUInt());
+        p.endpoints = s.value(QStringLiteral("endpoints")).toStringList();
+        p.relays = s.value(QStringLiteral("relays")).toStringList();
+        p.tunnelPaired = s.value(QStringLiteral("tunnelPaired"), false).toBool();
         if (!p.host.isEmpty())
             m_profiles.append(p);
     }
@@ -143,6 +177,12 @@ void CoreProfiles::save() const
         s.setValue(QStringLiteral("port"), p.port);
         s.setValue(QStringLiteral("token"), p.token);
         s.setValue(QStringLiteral("fingerprint"), p.fingerprint);
+        s.setValue(QStringLiteral("nodeId"), p.nodeId);
+        s.setValue(QStringLiteral("pairSecret"), p.pairSecret);
+        s.setValue(QStringLiteral("udpPort"), p.udpPort);
+        s.setValue(QStringLiteral("endpoints"), p.endpoints);
+        s.setValue(QStringLiteral("relays"), p.relays);
+        s.setValue(QStringLiteral("tunnelPaired"), p.tunnelPaired);
     }
     s.endArray();
     s.setValue(QStringLiteral("lastCore"), m_last);

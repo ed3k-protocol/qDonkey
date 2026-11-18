@@ -22,6 +22,13 @@ struct CoreProfile {
     uint16_t port = 4712;
     QString token;
     QString fingerprint;   ///< pinned, 64 hex lower case; empty = not yet
+    // ed3k tunnel (docs/ed3k-tunnel.md); empty nodeId = none
+    QString nodeId;        ///< core's node ID, 32 hex
+    QString pairSecret;    ///< from the pair link until the tunnel used it
+    uint16_t udpPort = 0;  ///< core's ed3k port at host
+    QStringList endpoints; ///< public "ip:port", refreshed on every connect
+    QStringList relays;    ///< "<node hex>@ip:port", refreshed on every connect
+    bool tunnelPaired = false;   ///< the core knows this phone's node ID
 
     [[nodiscard]] QString key() const;   ///< "host:port"
     [[nodiscard]] QVariantMap toVariant() const;
@@ -46,6 +53,8 @@ public:
     /// Adds or updates by host:port and makes it the last one used
     void upsert(const CoreProfile& profile);
     void setPin(const QString& host, uint16_t port, const QString& fingerprint);
+    /// The tunnel fields of host:port (all but name, token and pin)
+    void setTunnel(const CoreProfile& profile);
     Q_INVOKABLE void remove(int index);
     Q_INVOKABLE void rename(int index, const QString& name);
 

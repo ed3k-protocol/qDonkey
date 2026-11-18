@@ -28,6 +28,25 @@ std::optional<PairLink> PairLink::parse(const QString& text)
         link.port = static_cast<uint16_t>(port);
     link.fingerprint = normalizeFingerprint(value(QStringLiteral("fp")));
     link.token = value(QStringLiteral("t"));
+    static const QRegularExpression hex32(QStringLiteral("^[0-9a-f]{32}$"));
+    const QString node = value(QStringLiteral("n")).trimmed().toLower();
+    if (hex32.match(node).hasMatch()) {
+        link.nodeId = node;
+        const QString ps = value(QStringLiteral("ps")).trimmed().toLower();
+        if (hex32.match(ps).hasMatch())
+            link.pairSecret = ps;
+        const int u = value(QStringLiteral("u")).toInt(&ok);
+        if (ok && u > 0 && u < 65536)
+            link.udpPort = static_cast<uint16_t>(u);
+        const auto list = [&value](const QString& key) {
+            QStringList out = value(key).split(u',', Qt::SkipEmptyParts);
+            for (QString& s : out)
+                s = s.trimmed();
+            return out;
+        };
+        link.endpoints = list(QStringLiteral("e"));
+        link.relays = list(QStringLiteral("r"));
+    }
     return link;
 }
 
