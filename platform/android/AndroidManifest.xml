@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<!-- Qt 6 template + qdonkey/ed3k links, cleartext for the 127.0.0.1 stream proxy.
-     ToDo: verify against the Qt 6.10 Android template once the Android kit is installed. -->
+<!-- Qt 6 template + qdonkey/ed3k links, cleartext for the 127.0.0.1 stream proxy; checked
+     against the Qt 6.10.2 Android template. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.emuleqt.qdonkey"
     android:installLocation="auto"

@@ -1,0 +1,80 @@
+# Building qDonkey for Android and iOS
+
+Checked 2026-11-18 on macOS 27.2 (Apple silicon), Qt 6.10.2, Xcode 27.2, Rust 1.98.
+packmule (the ed3k tunnel) is linked on every platform; its CMake picks the Rust target from the
+Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`). Without CMake:
+`libs/packmule/scripts/build-mobile.sh [android|ios]`.
+
+## Toolchain
+
+| Piece | Version | Where / how |
+|---|---|---|
+| Qt kits | 6.10.2 `android_arm64_v8a`, `android_x86_64`, `ios`, `macos` | `~/Qt/6.10.2` (MaintenanceTool) |
+| Android NDK | r27c `27.2.12479018`: the one Qt 6.10.2 was built with (`modules/Core.json`) | `sdkmanager "ndk;27.2.12479018"` |
+| Android SDK | platform 36 (compile + target), build-tools 36.1.0, cmdline-tools latest, emulator, platform-tools | `sdkmanager` |
+| OpenSSL for Android | KDAB `android_openssl` (OpenSSL 3), cloned into `$ANDROID_SDK_ROOT/android_openssl` | `git clone https://github.com/KDAB/android_openssl` |
+| JDK | 22 (Gradle 8.14.3 of the Qt template runs on it) | `/Library/Java/JavaVirtualMachines/jdk-22.jdk` |
+| Rust targets | `aarch64-linux-android`, `x86_64-linux-android`, `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `x86_64-apple-ios` | `rustup target add ...` |
+| Ninja | Qt's | `~/Qt/Tools/Ninja/ninja` |
+
+Emulators:
+- Android: AVD `qDonkey_API_37` (Pixel 9, `system-images;android-37.0;google_apis;arm64-v8a`).
+- iOS: the Xcode simulators (iPhone 18 Pro, iOS 27.2). See the iOS trap below.
+
+## Android
+
+```sh
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home
+SDK=~/Library/Android/sdk
+~/Qt/6.10.2/android_arm64_v8a/bin/qt-cmake -S . -B build-android -G Ninja \
+  -DCMAKE_MAKE_PROGRAM=$HOME/Qt/Tools/Ninja/ninja -DCMAKE_BUILD_TYPE=Release \
+  -DANDROID_SDK_ROOT=$SDK -DANDROID_NDK_ROOT=$SDK/ndk/27.2.12479018 \
+  -DQT_HOST_PATH=$HOME/Qt/6.10.2/macos
+cmake --build build-android
+# release APK is unsigned: sign with the debug key for the emulator
+BT=$SDK/build-tools/36.1.0; APK=build-android/android-build/build/outputs/apk/release/android-build-release-unsigned.apk
+$BT/zipalign -f -p 4 $APK /tmp/q.apk && $BT/apksigner sign --ks ~/.android/debug.keystore \
+  --ks-pass pass:android --key-pass pass:android --out qdonkey.apk /tmp/q.apk
+$SDK/emulator/emulator -avd qDonkey_API_37 &
+$SDK/platform-tools/adb install -r qdonkey.apk
+$SDK/platform-tools/adb shell am start -n org.emuleqt.qdonkey/org.qtproject.qt.android.bindings.QtActivity
+```
+
+The emulator reaches the Mac as `10.0.2.2` (a core listening on `0.0.0.0` or that address).
+
+Traps:
+- **`gnu++23` defines `unix`** on Linux/Android, a field name in packmule's `ed3k.h`: the project
+  builds with `CMAKE_CXX_EXTENSIONS OFF`.
+- **Compile SDK:** Qt takes the highest-sorting platform folder, here
+  `android-UpsideDownCakePrivacySandbox`, and `androidx.core` 1.16 refuses it:
+  `QT_ANDROID_COMPILE_SDK_VERSION 36` is set.
+- **OpenSSL:** emuleipc links `OpenSSL::Crypto`; on Android `android_openssl.cmake` provides it
+  and `add_android_openssl_libraries` packs `libssl_3.so` / `libcrypto_3.so` for Qt's TLS.
+
+## iOS
+
+```sh
+# device (sign in Xcode, or CODE_SIGNING_ALLOWED=NO to check the build)
+~/Qt/6.10.2/ios/bin/qt-cmake -S . -B build-ios -G Xcode -DQT_HOST_PATH=$HOME/Qt/6.10.2/macos \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
+xcodebuild -project build-ios/qDonkey.xcodeproj -scheme qdonkey -sdk iphoneos -configuration Release build
+```
+
+- On iOS emuleipc's `OpenSSL::Crypto` is an empty stand-in (Qt uses its own TLS backend there).
+- `qt_add_ios_ffmpeg_libraries(qdonkey)` embeds the FFmpeg frameworks of the kit for the player.
+- packmule: the device library is `aarch64-apple-ios`; the simulator library is fat
+  (`aarch64-apple-ios-sim` + `x86_64-apple-ios`). With the Xcode generator the link path follows
+  `$(EFFECTIVE_PLATFORM_NAME)`.
+
+**Trap: no simulator run with Qt 6.10.2.** The kit's simulator slices are x86_64 only (`lipo
+-info ~/Qt/6.10.2/ios/lib/QtCore.framework/QtCore`: `x86_64 arm64`, the arm64 one is the device),
+and the iOS 27 simulator runs arm64 only. The x86_64 simulator build links
+(`-DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=x86_64`) but won't install
+("does not contain code for any platform ... runnable on this device"). Running on a simulator
+needs a Qt kit with arm64 simulator slices, or a real device.
+
+## Tests
+
+`tst_PairLink` and `tst_Live` are desktop only. On a device, connect to a core and check
+Transfers, a room and the tunnel by hand: turn Wi-Fi off and on, so the race and the tunnel are
+both exercised.

@@ -71,6 +71,16 @@ ApplicationWindow {
                 font.bold: true
                 Layout.fillWidth: true
             }
+            // the link runs over the ed3k tunnel: may be slower than a direct one
+            Label {
+                visible: Core.viaTunnel
+                text: qsTr("via ed3k")
+                font.pixelSize: 12
+                opacity: 0.7
+                ToolTip.visible: tunnelHover.hovered
+                ToolTip.text: qsTr("Connected over the ed3k tunnel (no direct link to the core)")
+                HoverHandler { id: tunnelHover }
+            }
             SpeedBadge { down: Status.downRate; up: Status.upRate }
         }
     }

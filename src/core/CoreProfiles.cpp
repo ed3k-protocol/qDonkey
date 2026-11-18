@@ -106,6 +106,8 @@ void CoreProfiles::setTunnel(const CoreProfile& profile)
             p.udpPort = profile.udpPort;
             p.endpoints = profile.endpoints;
             p.relays = profile.relays;
+            p.friendLink = profile.friendLink;
+            p.seeds = profile.seeds;
             p.tunnelPaired = profile.tunnelPaired;
             save();
             emit changed();
@@ -157,6 +159,8 @@ void CoreProfiles::load()
         p.udpPort = static_cast<uint16_t>(s.value(QStringLiteral("udpPort"), 0).toUInt());
         p.endpoints = s.value(QStringLiteral("endpoints")).toStringList();
         p.relays = s.value(QStringLiteral("relays")).toStringList();
+        p.friendLink = s.value(QStringLiteral("friendLink")).toString();
+        p.seeds = s.value(QStringLiteral("seeds")).toStringList();
         p.tunnelPaired = s.value(QStringLiteral("tunnelPaired"), false).toBool();
         if (!p.host.isEmpty())
             m_profiles.append(p);
@@ -182,6 +186,8 @@ void CoreProfiles::save() const
         s.setValue(QStringLiteral("udpPort"), p.udpPort);
         s.setValue(QStringLiteral("endpoints"), p.endpoints);
         s.setValue(QStringLiteral("relays"), p.relays);
+        s.setValue(QStringLiteral("friendLink"), p.friendLink);
+        s.setValue(QStringLiteral("seeds"), p.seeds);
         s.setValue(QStringLiteral("tunnelPaired"), p.tunnelPaired);
     }
     s.endArray();

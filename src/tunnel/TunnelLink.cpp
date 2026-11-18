@@ -16,33 +16,19 @@ namespace qdonkey {
 
 namespace {
 
+constexpr int kKadWaitMs = 8000;   ///< Kad bootstrap of the leaf before the look starts anyway
+constexpr int kLookSoonMs = 4000;  ///< not open by then: the look by key runs next to the dials
+
 #ifdef QDONKEY_HAVE_PACKMULE
 namespace ffi = ::ed3k;
 
-/// "ip:port" or "[v6]:port"
-std::optional<ffi::Address> parseEndpoint(const QString& text)
+QHostAddress ed3kToQHost(const ffi::Address& a)
 {
-    const qsizetype colon = text.lastIndexOf(u':');
-    if (colon <= 0)
-        return std::nullopt;
-    QString host = text.left(colon);
-    if (host.startsWith(u'[') && host.endsWith(u']'))
-        host = host.mid(1, host.size() - 2);
-    bool ok = false;
-    const int port = text.mid(colon + 1).toInt(&ok);
-    QHostAddress ip;
-    if (!ok || port <= 0 || port > 65535 || !ip.setAddress(host))
-        return std::nullopt;
-    bool v4 = false;
-    const quint32 a = ip.toIPv4Address(&v4);
-    if (v4)
-        return ffi::Address::v4(std::uint8_t(a >> 24), std::uint8_t(a >> 16), std::uint8_t(a >> 8), std::uint8_t(a),
-                                std::uint16_t(port));
-    ffi::Address out;
-    const Q_IPV6ADDR b = ip.toIPv6Address();
-    std::copy(std::begin(b.c), std::end(b.c), out.ip.begin());
-    out.port = std::uint16_t(port);
-    return out;
+    if (a.isV4())
+        return QHostAddress(quint32(a.ip[12]) << 24 | quint32(a.ip[13]) << 16 | quint32(a.ip[14]) << 8 | quint32(a.ip[15]));
+    Q_IPV6ADDR b;
+    std::copy(a.ip.begin(), a.ip.end(), std::begin(b.c));
+    return QHostAddress(b);
 }
 
 std::optional<ffi::NodeId> parseNode(const QString& hex)
@@ -60,6 +46,7 @@ QString closeText(std::uint32_t code)
 {
     switch (code) {
     case 1: return TunnelLink::tr("The core's ed3k node could not be reached");
+    case 100: return TunnelLink::tr("The core could not be found by its key");
     case 2: return TunnelLink::tr("The core refused the tunnel (not paired?)");
     case 3: return TunnelLink::tr("The tunnel was reset");
     case 4: return TunnelLink::tr("The tunnel was lost");
@@ -73,6 +60,15 @@ TunnelLink::TunnelLink(const CoreProfile& core, QObject* parent)
     : QObject(parent)
     , m_core(core)
 {
+    m_kadWait.setSingleShot(true);
+    m_kadWait.setInterval(kKadWaitMs);
+    connect(&m_kadWait, &QTimer::timeout, this, [this] { lookUp(); });
+    m_lookSoon.setSingleShot(true);
+    m_lookSoon.setInterval(kLookSoonMs);
+    connect(&m_lookSoon, &QTimer::timeout, this, [this] {
+        if (!m_open && m_look == Look::None)
+            findCore();
+    });
 }
 
 TunnelLink::~TunnelLink()
@@ -109,6 +105,8 @@ void TunnelLink::start()
         return;
     }
     connect(&LeafNode::instance(), &LeafNode::event, this, [this](const ffi::Event& ev) { onEvent(&ev); });
+    if (!m_core.friendLink.isEmpty())
+        m_lookSoon.start();
     dial();
 #else
     fail(tr("This build has no ed3k tunnel"));
@@ -131,28 +129,36 @@ void TunnelLink::dial()
     std::vector<ffi::Node> relays;
     if (m_attempt == 0) {
         for (const QString& e : m_core.endpoints)
-            if (auto a = parseEndpoint(e))
+            if (auto a = LeafNode::parseEndpoint(e))
                 eps.push_back(*a);
-        for (const QString& r : m_core.relays) {
-            const qsizetype at = r.indexOf(u'@');
-            const auto id = parseNode(r.left(at));
-            const auto a = parseEndpoint(r.mid(at + 1));
-            if (at > 0 && id && a)
-                relays.push_back(ffi::Node{*id, *a});
-        }
+        for (const QString& r : m_core.relays)
+            if (auto n = LeafNode::parseNode(r))
+                relays.push_back(*n);
         if (eps.empty() && relays.empty()) {
             m_attempt = 1;   // nothing public: the LAN address only
         }
     }
-    if (m_attempt == 1) {
-        if (m_core.udpPort == 0) {
-            fail(tr("The core's ed3k address is unknown"));
+    if (m_attempt == 1 && m_core.udpPort == 0)
+        m_attempt = 2;   // no LAN port known: the look
+    if (m_attempt == 2) {
+        // the dials failed: the look decides (it may run already)
+        if (m_look == Look::None)
+            findCore();
+        else if (m_look == Look::Found)
+            m_attempt = 3;
+        else if (m_look == Look::Failed)
+            fail(closeText(m_coreKey.isEmpty() ? 1 : 100));
+        if (m_attempt != 3)
             return;
-        }
+    }
+    if (m_attempt == 3) {
+        if (m_found)
+            eps.push_back(*m_found);
+    } else if (m_attempt == 1) {
         QString host = m_core.host;
         if (host.contains(u':') && !host.startsWith(u'['))
             host = u'[' + host + u']';
-        if (auto a = parseEndpoint(host + u':' + QString::number(m_core.udpPort)))
+        if (auto a = LeafNode::parseEndpoint(host + u':' + QString::number(m_core.udpPort)))
             eps.push_back(*a);
         else {
             fail(tr("The core's ed3k address is unknown"));
@@ -165,8 +171,8 @@ void TunnelLink::dial()
         auto id = e.tunnelOpen(now, n, kAlpn, eps, relays);
         if (!id) {
             QMetaObject::invokeMethod(this, [this, err = int(id.error())] {
-                if (m_attempt == 0 && m_core.udpPort != 0) {
-                    m_attempt = 1;
+                if (m_attempt < 3) {
+                    ++m_attempt;   // the LAN address, then the look by key
                     dial();
                 } else {
                     fail(tr("Tunnel not opened (error %1)").arg(err));
@@ -177,6 +183,53 @@ void TunnelLink::dial()
         m_tunnel = *id;
     });
 #endif
+}
+
+void TunnelLink::findCore()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    m_coreKey = LeafNode::keyOfFriendLink(m_core.friendLink);
+    if (m_coreKey.isEmpty()) {
+        m_look = Look::Failed;
+        if (m_attempt >= 2)
+            fail(closeText(1));
+        return;
+    }
+    m_look = Look::Running;
+    logInfo(QStringLiteral("ed3k tunnel: no answer at the stored addresses yet, looking the core up by its key"));
+    const QByteArray link = m_core.friendLink.toUtf8();
+    // a friend of the leaf: the look opens the core's sealed record for this phone
+    LeafNode::instance().post([link](ffi::Engine& e, ffi::Now now) {
+        (void)e.friendAdd(now, std::string_view(link.constData(), std::size_t(link.size())));
+    });
+    QStringList nodes = m_core.seeds;
+    nodes += m_core.relays;
+    LeafNode::instance().bootstrapKad(nodes);
+    m_kadWait.start();
+#endif
+}
+
+void TunnelLink::lookUp()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (m_look != Look::Running || m_coreKey.size() != 32)
+        return;
+    ffi::Key32 key{};
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(m_coreKey.constData()), 32, key.begin());
+    LeafNode::instance().post([this, key](ffi::Engine& e, ffi::Now now) {
+        if (auto ok = e.friendFind(now, key); !ok)
+            QMetaObject::invokeMethod(this, [this] { onLookFailed(); }, Qt::QueuedConnection);
+    });
+#endif
+}
+
+void TunnelLink::onLookFailed()
+{
+    m_look = Look::Failed;
+    logInfo(QStringLiteral("ed3k tunnel: the look by key found no record of the core"));
+    // the dials still going decide; past them nothing is left
+    if (!m_open && m_attempt >= 2 && m_tunnel == 0)
+        fail(closeText(100));
 }
 
 void TunnelLink::onEvent(const void* raw)
@@ -204,17 +257,46 @@ void TunnelLink::onEvent(const void* raw)
     } else if (const auto* f = std::get_if<e::TunnelFinished>(&ev)) {
         if (f->tunnel == m_tunnel && m_client)
             m_client->disconnectFromHost();
+    } else if (const auto* b = std::get_if<e::KadBootstrapped>(&ev)) {
+        if (m_look == Look::Running && m_kadWait.isActive()) {
+            logInfo(QStringLiteral("ed3k tunnel: Kad up (%1 contacts)").arg(b->contacts));
+            m_kadWait.stop();
+            lookUp();
+        }
+    } else if (const auto* fo = std::get_if<e::FriendFound>(&ev)) {
+        if (m_look != Look::Running || QByteArray(reinterpret_cast<const char*>(fo->key.data()), 32) != m_coreKey)
+            return;
+        // connected: the handshake proved the key; the tunnel goes to that address
+        const QHostAddress ip = ed3kToQHost(fo->addr);
+        logInfo(QStringLiteral("ed3k tunnel: core found by its key at %1:%2").arg(ip.toString()).arg(fo->addr.port));
+        m_look = Look::Found;
+        m_found = fo->addr;
+        emit found(ip.toString(), fo->addr.port);
+        if (m_open)
+            return;
+        // a dial of a stale address still going: dropped for the found one
+        if (m_tunnel != 0) {
+            LeafNode::instance().post([id = std::exchange(m_tunnel, 0)](ffi::Engine& en, ffi::Now now) { (void)en.tunnelClose(now, id); });
+        }
+        m_attempt = 3;
+        dial();
+    } else if (const auto* nf = std::get_if<e::FriendNotFound>(&ev)) {
+        if (m_look != Look::Running || QByteArray(reinterpret_cast<const char*>(nf->key.data()), 32) != m_coreKey)
+            return;
+        onLookFailed();
     } else if (const auto* c = std::get_if<e::TunnelClosed>(&ev)) {
         if (c->tunnel != m_tunnel)
             return;
         m_tunnel = 0;
         logInfo(QStringLiteral("ed3k tunnel: closed (%1, open %2)").arg(c->code).arg(c->opened));
-        // never opened, public way: the LAN address next
-        if (!c->opened && m_attempt == 0 && m_core.udpPort != 0) {
-            m_attempt = 1;
+        // never opened: the LAN address next, then the look by key
+        if (!c->opened && m_attempt < 2) {
+            ++m_attempt;
             dial();
             return;
         }
+        if (!c->opened && m_attempt == 2 && m_look == Look::Running)
+            return;   // the look decides
         if (m_client)
             m_client->disconnectFromHost();
         fail(closeText(c->code));
@@ -238,6 +320,7 @@ void TunnelLink::onOpen()
     } else {
         pre += QByteArray(32, '\0');
     }
+    logInfo(QStringLiteral("ed3k tunnel: preamble %1").arg(m_sentProof ? QStringLiteral("with pair proof") : QStringLiteral("as a paired phone")));
     m_toTunnel = pre + m_toTunnel;
     flush();
     m_server = new QTcpServer(this);

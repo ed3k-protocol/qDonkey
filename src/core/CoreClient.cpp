@@ -35,7 +35,7 @@ constexpr int kPingMs = 15000;
 constexpr int kSilenceMs = 45000;      ///< nothing from the core this long: link is dead
 constexpr int kHandshakeMs = 20000;
 constexpr int kMaxBackoffMs = 30000;
-constexpr int kDirectFirstMs = 1500;   ///< direct TCP connect before the ed3k tunnel starts
+constexpr int kDirectFirstMs = 300;    ///< head start of the direct link before the tunnel races it
 
 } // namespace
 
@@ -57,8 +57,8 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
     m_directTimer.setSingleShot(true);
     m_directTimer.setInterval(kDirectFirstMs);
     connect(&m_directTimer, &QTimer::timeout, this, [this] {
-        if (m_socket && !m_viaTunnel && m_socket->state() != QAbstractSocket::ConnectedState)
-            startTunnel(tr("No direct answer"));
+        if (m_socket && !m_conn)
+            startTunnel(QStringLiteral("no direct answer yet"));
     });
 
     m_handshakeTimer.setSingleShot(true);
@@ -81,7 +81,9 @@ QString CoreClient::stateText() const
     case State::Disconnected:
         return m_lastError.isEmpty() ? tr("Not connected") : m_lastError;
     case State::Connecting:
-        return m_viaTunnel ? tr("Connecting to %1 via ed3k...").arg(m_host) : tr("Connecting to %1...").arg(m_host);
+        if (m_tunnel && m_socket)
+            return tr("Connecting to %1 (direct and via ed3k)...").arg(m_host);
+        return m_tunnel ? tr("Connecting to %1 via ed3k...").arg(m_host) : tr("Connecting to %1...").arg(m_host);
     case State::Handshaking:  return tr("Logging in...");
     case State::Connected:
         return m_viaTunnel ? tr("Connected to %1 via ed3k").arg(m_host) : tr("Connected to %1").arg(m_host);
@@ -244,60 +246,64 @@ void CoreClient::openSocket()
         return;
     dropSocket();
     setState(State::Connecting);
-    m_socket = new QSslSocket(this);
-    connect(m_socket, &QSslSocket::connected, this, &CoreClient::onSocketConnected);
-    connect(m_socket, &QSslSocket::encrypted, this, &CoreClient::onSocketEncrypted);
-    connect(m_socket, &QAbstractSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
-        if (!m_conn && m_socket && (m_viaTunnel || !startTunnel(m_socket->errorString())))
-            onLinkLost(m_socket->errorString());
-    });
     m_viaTunnel = false;
     const auto profile = m_profiles->find(m_host, static_cast<uint16_t>(m_port));
-    if (m_tunnelOnly && profile && TunnelLink::possible(*profile)) {
+    const bool tunnel = profile && TunnelLink::possible(*profile);
+    if (m_tunnelOnly && tunnel) {
         startTunnel(tr("tunnel only"));
         return;
     }
     logInfo(QStringLiteral("Connecting to %1:%2").arg(m_host).arg(m_port));
+    m_socket = newSocket();
     m_socket->connectToHost(m_host, static_cast<quint16>(m_port));
-    if (profile && TunnelLink::possible(*profile))
+    // happy eyeballs: the direct link gets a head start, then the tunnel races it
+    if (tunnel)
         m_directTimer.start();
 }
 
-void CoreClient::onSocketConnected()
+QSslSocket* CoreClient::newSocket()
 {
-    if (!m_socket)
+    auto* s = new QSslSocket(this);
+    connect(s, &QSslSocket::connected, this, [this, s] { onSocketConnected(s); });
+    connect(s, &QSslSocket::encrypted, this, [this, s] { onSocketEncrypted(s); });
+    connect(s, &QAbstractSocket::errorOccurred, this,
+            [this, s](QAbstractSocket::SocketError) { onDialFailed(s, s->errorString()); });
+    return s;
+}
+
+void CoreClient::onSocketConnected(QSslSocket* socket)
+{
+    const bool tunnel = socket == m_tunnelSocket;
+    if (!tunnel && socket != m_socket)
         return;
-    m_directTimer.stop();
     // Darwin 27: a refused connect is reported as connected(), with no peer port
-    const int want = m_viaTunnel ? m_socket->property("tunnelPort").toInt() : m_port;
-    if (m_socket->peerPort() != want) {
-        if (!m_viaTunnel && startTunnel(tr("Connection refused")))
-            return;
-        onLinkLost(tr("Connection refused"));
+    const int want = tunnel ? socket->property("tunnelPort").toInt() : m_port;
+    if (socket->peerPort() != want) {
+        onDialFailed(socket, tr("Connection refused"));
         return;
     }
     // the tunnel: QUIC encrypts, the node ID of the pair link pins the core
-    if (m_viaTunnel) {
-        startSession();
+    if (tunnel) {
+        win(socket, true);
         return;
     }
     // TLS for a remote core and whenever a token goes out (the core requires it remote)
-    if (!m_socket->peerAddress().isLoopback() || !m_token.isEmpty()) {
-        QSslConfiguration cfg = m_socket->sslConfiguration();
+    if (!socket->peerAddress().isLoopback() || !m_token.isEmpty()) {
+        QSslConfiguration cfg = socket->sslConfiguration();
         cfg.setProtocol(QSsl::TlsV1_2OrLater);
         cfg.setPeerVerifyMode(QSslSocket::VerifyNone);   // self-signed: pinned in onSocketEncrypted
-        m_socket->setSslConfiguration(cfg);
-        m_socket->startClientEncryption();
+        socket->setSslConfiguration(cfg);
+        socket->startClientEncryption();
         return;
     }
-    startSession();
+    win(socket, false);
 }
 
-void CoreClient::onSocketEncrypted()
+void CoreClient::onSocketEncrypted(QSslSocket* socket)
 {
-    if (!m_socket)
+    if (socket != m_socket)
         return;
-    const QString got = PairLink::normalizeFingerprint(eMule::Ipc::certFingerprint(m_socket->peerCertificate()));
+    const QString got = PairLink::normalizeFingerprint(eMule::Ipc::certFingerprint(socket->peerCertificate()));
     QString pinned = m_expectedFingerprint;
     if (pinned.isEmpty())
         if (const auto p = m_profiles->find(m_host, static_cast<uint16_t>(m_port)))
@@ -314,14 +320,70 @@ void CoreClient::onSocketEncrypted()
         setState(State::CertMismatch);
         return;
     }
-    startSession();
+    win(socket, false);
 }
 
-void CoreClient::startSession()
+void CoreClient::onDialFailed(QSslSocket* socket, const QString& why)
 {
-    QSslSocket* socket = m_socket;
+    if (m_conn || !socket)
+        return;
+    if (socket == m_socket) {
+        logInfo(QStringLiteral("Direct link to %1 failed: %2").arg(m_host, why));
+        disconnect(socket, nullptr, this, nullptr);
+        socket->abort();
+        socket->deleteLater();
+        m_socket = nullptr;
+        m_directTimer.stop();
+        // the tunnel goes on alone, or starts now
+        if (m_tunnel || startTunnel(why)) {
+            emit stateChanged();
+            return;
+        }
+    } else if (socket == m_tunnelSocket) {
+        disconnect(socket, nullptr, this, nullptr);
+        socket->abort();
+        socket->deleteLater();
+        m_tunnelSocket = nullptr;
+        m_tunnel.reset();
+        if (m_socket) {
+            emit stateChanged();
+            return;
+        }
+    } else {
+        return;
+    }
+    onLinkLost(why);
+}
+
+void CoreClient::win(QSslSocket* socket, bool viaTunnel)
+{
+    m_directTimer.stop();
+    m_viaTunnel = viaTunnel;
+    // the other way loses: its socket (and tunnel) closed
+    QPointer<QSslSocket>& loser = viaTunnel ? m_socket : m_tunnelSocket;
+    if (loser) {
+        disconnect(loser, nullptr, this, nullptr);
+        loser->abort();
+        loser->deleteLater();
+        loser = nullptr;
+    }
+    if (viaTunnel)
+        m_socket = nullptr;
+    else {
+        m_tunnelSocket = nullptr;
+        m_tunnel.reset();
+    }
+    logInfo(QStringLiteral("Link to %1: %2").arg(m_host, viaTunnel ? QStringLiteral("ed3k tunnel") : QStringLiteral("direct")));
+    startSession(socket);
+}
+
+void CoreClient::startSession(QSslSocket* socket)
+{
     disconnect(socket, nullptr, this, nullptr);
-    m_socket = nullptr;
+    if (m_socket == socket)
+        m_socket = nullptr;
+    if (m_tunnelSocket == socket)
+        m_tunnelSocket = nullptr;
     m_conn = std::make_unique<IpcConnection>(socket, this);
     connect(m_conn.get(), &IpcConnection::messageReceived, this, &CoreClient::onMessage);
     connect(m_conn.get(), &IpcConnection::disconnected, this,
@@ -441,11 +503,13 @@ void CoreClient::dropSocket()
         m_conn->abort();
         m_conn.release()->deleteLater();
     }
-    if (m_socket) {
-        disconnect(m_socket, nullptr, this, nullptr);
-        m_socket->abort();
-        m_socket->deleteLater();
-        m_socket = nullptr;
+    for (QPointer<QSslSocket>* s : {&m_socket, &m_tunnelSocket}) {
+        if (*s) {
+            disconnect(*s, nullptr, this, nullptr);
+            (*s)->abort();
+            (*s)->deleteLater();
+            *s = nullptr;
+        }
     }
     failPending();
 }
@@ -472,35 +536,56 @@ void CoreClient::onAppStateChanged(Qt::ApplicationState s)
 bool CoreClient::startTunnel(const QString& why)
 {
     const auto profile = m_profiles->find(m_host, static_cast<uint16_t>(m_port));
-    if (m_viaTunnel || !profile || !TunnelLink::possible(*profile))
+    if (m_tunnel || m_conn || !profile || !TunnelLink::possible(*profile))
         return false;
-    logInfo(QStringLiteral("Direct link to %1 failed (%2): trying the ed3k tunnel").arg(m_host, why));
-    if (m_socket) {
-        disconnect(m_socket, nullptr, this, nullptr);
-        m_socket->abort();
-        m_socket->deleteLater();
-        m_socket = nullptr;
-    }
+    logInfo(QStringLiteral("ed3k tunnel to %1 starts (%2)%3")
+                .arg(m_host, why, m_socket ? QStringLiteral(", racing the direct link") : QString()));
     m_directTimer.stop();
-    m_viaTunnel = true;
-    setState(State::Connecting);
-    emit stateChanged();
     m_tunnel = std::make_unique<TunnelLink>(*profile);
     connect(m_tunnel.get(), &TunnelLink::failed, this, [this](const QString& reason) {
-        // a later reconnect tries the direct way first again
-        QMetaObject::invokeMethod(this, [this, reason] { onLinkLost(reason); }, Qt::QueuedConnection);
+        // out of the signal first: m_tunnel is the sender
+        QMetaObject::invokeMethod(this, [this, reason] {
+            if (m_conn) {
+                if (m_viaTunnel)
+                    onLinkLost(reason);
+                return;
+            }
+            m_tunnel.reset();
+            if (m_tunnelSocket) {
+                disconnect(m_tunnelSocket, nullptr, this, nullptr);
+                m_tunnelSocket->abort();
+                m_tunnelSocket->deleteLater();
+                m_tunnelSocket = nullptr;
+            }
+            if (m_socket) {
+                logInfo(QStringLiteral("ed3k tunnel to %1 failed (%2): the direct link goes on").arg(m_host, reason));
+                emit stateChanged();
+                return;
+            }
+            // a later reconnect races both again
+            onLinkLost(reason);
+        }, Qt::QueuedConnection);
+    });
+    connect(m_tunnel.get(), &TunnelLink::found, this, [this](const QString& ip, quint16 udp) {
+        // the stored addresses were stale: the found one first (login refreshes all)
+        if (auto p = m_profiles->find(m_host, static_cast<uint16_t>(m_port))) {
+            const QHostAddress a(ip);
+            const QString ep = a.protocol() == QAbstractSocket::IPv6Protocol ? u'[' + ip + QStringLiteral("]:") + QString::number(udp)
+                                                                            : ip + u':' + QString::number(udp);
+            p->endpoints.removeAll(ep);
+            p->endpoints.prepend(ep);
+            m_profiles->setTunnel(*p);
+        }
     });
     connect(m_tunnel.get(), &TunnelLink::ready, this, [this](quint16 port) {
-        m_socket = new QSslSocket(this);
-        m_socket->setProperty("tunnelPort", int(port));
-        connect(m_socket, &QSslSocket::connected, this, &CoreClient::onSocketConnected);
-        connect(m_socket, &QAbstractSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
-            if (!m_conn && m_socket)
-                onLinkLost(m_socket->errorString());
-        });
-        m_socket->connectToHost(QHostAddress::LocalHost, port);
+        if (m_conn)
+            return;
+        m_tunnelSocket = newSocket();
+        m_tunnelSocket->setProperty("tunnelPort", int(port));
+        m_tunnelSocket->connectToHost(QHostAddress::LocalHost, port);
     });
     m_tunnel->start();
+    emit stateChanged();
     return true;
 }
 
@@ -531,6 +616,14 @@ void CoreClient::refreshTunnel()
         p->relays.clear();
         for (const QCborValue& v : m.value(QStringLiteral("relays")).toArray())
             p->relays.append(v.toString());
+        // kept when the core sends none (ed3k friends off, empty table): older ones may still help
+        if (const QString link = m.value(QStringLiteral("friendLink")).toString(); !link.isEmpty())
+            p->friendLink = link;
+        QStringList seeds;
+        for (const QCborValue& v : m.value(QStringLiteral("seeds")).toArray())
+            seeds.append(v.toString());
+        if (!seeds.isEmpty())
+            p->seeds = seeds;
         if (usedProof) {
             // the core took the proof: paired, the secret is used up
             p->tunnelPaired = true;
@@ -538,13 +631,16 @@ void CoreClient::refreshTunnel()
         }
         m_profiles->setTunnel(*p);
 #ifdef QDONKEY_HAVE_PACKMULE
-        // a direct link and not paired yet: tell the core this phone's node ID (the token proves it may)
-        if (!m_viaTunnel && !p->tunnelPaired) {
+        // a direct link: tell the core this phone's node ID and key (the token proves it may);
+        // again when paired, so a core that lacks the key (ed3k friend) gets it
+        if (!m_viaTunnel) {
             IpcMessage reg(IpcMsgType::RegisterTunnelPeer);
             reg.append(QString::fromLatin1(LeafNode::instance().nodeId().toHex()));
             reg.append(QString());
-            request(std::move(reg), [this, host, port](const IpcMessage& r) {
-                if (!ok(r))
+            reg.append(QString::fromLatin1(LeafNode::instance().nodeKey().toHex()));
+            const bool wasPaired = p->tunnelPaired;
+            request(std::move(reg), [this, host, port, wasPaired](const IpcMessage& r) {
+                if (!ok(r) || wasPaired)
                     return;
                 if (auto q = m_profiles->find(host, static_cast<uint16_t>(port))) {
                     q->tunnelPaired = true;

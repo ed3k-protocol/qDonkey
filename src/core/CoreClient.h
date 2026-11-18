@@ -110,9 +110,15 @@ signals:
 
 private:
     void openSocket();
-    void onSocketConnected();
-    void onSocketEncrypted();
-    void startSession();
+    /// A socket to the core or the tunnel's loopback port, wired to the handlers below
+    QSslSocket* newSocket();
+    void onSocketConnected(QSslSocket* socket);
+    void onSocketEncrypted(QSslSocket* socket);
+    /// One way failed: the other goes on, else the link is lost
+    void onDialFailed(QSslSocket* socket, const QString& why);
+    /// @p socket got through first (direct: TLS pinned): the other way is dropped
+    void win(QSslSocket* socket, bool viaTunnel);
+    void startSession(QSslSocket* socket);
     void onMessage(const eMule::Ipc::IpcMessage& msg);
     void onLinkLost(const QString& why);
     void setState(State s);
@@ -120,7 +126,8 @@ private:
     void failPending();
     void dropSocket();
     void onAppStateChanged(Qt::ApplicationState s);
-    /// The direct dial did not get through: the ed3k tunnel, when the core has one
+    /// The ed3k tunnel, when the core has one: next to a direct dial still going (happy
+    /// eyeballs) or alone. False: no tunnel possible or one runs.
     bool startTunnel(const QString& why);
     /// After the handshake: the core's tunnel data into the profile; LAN pairing
     void refreshTunnel();
@@ -142,11 +149,12 @@ private:
     int m_handshakeSeq = 0;
     int m_backoffMs = 1000;
 
-    bool m_viaTunnel = false;  ///< this attempt goes over the tunnel
+    bool m_viaTunnel = false;  ///< the link won over the tunnel
     bool m_tunnelOnly = false;
     std::unique_ptr<TunnelLink> m_tunnel;
-    QTimer m_directTimer;      ///< the direct TCP connect gets this long before the tunnel starts
-    QPointer<QSslSocket> m_socket;
+    QTimer m_directTimer;      ///< head start of the direct link before the tunnel races it
+    QPointer<QSslSocket> m_socket;         ///< the direct dial
+    QPointer<QSslSocket> m_tunnelSocket;   ///< to the tunnel's loopback port
     std::unique_ptr<eMule::Ipc::IpcConnection> m_conn;
     QHash<int, Callback> m_pending;
     QTimer m_reconnectTimer;

@@ -7,6 +7,8 @@
 ///        <root>.ed3k.part; QDONKEY_TEST_RESUME=1 resumes a paused one for it.
 ///        QDONKEY_TEST_TUNNEL=1: pair over the ed3k tunnel (a pair secret from GetIpcIdentity,
 ///        the core's ed3k node at host:udpPort), then connect again as a paired phone.
+///        QDONKEY_TEST_DEVICE_LINK=host[:port]: prints a fresh pair link (secret included) for a
+///        phone or emulator to open (adb shell am start -a android.intent.action.VIEW -d '<link>').
 
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -28,6 +30,7 @@
 #include "IpcProtocol.h"
 
 #include <QCoreApplication>
+#include <cstdio>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QScopeGuard>
@@ -59,6 +62,7 @@ private slots:
     void ed3kDownloadStreams();
     void statsArrive();
     void tunnelConnects();
+    void deviceLink();
     void cleanupTestCase();
 
 private:
@@ -366,6 +370,17 @@ void tst_Live::tunnelConnects()
     const auto pair = PairLink::parse(link);
     QVERIFY(pair && pair->nodeId == node && pair->pairSecret == secret && pair->udpPort == udp);
 
+    // connects() paired this phone on the LAN already (RegisterTunnelPeer): undo that, so the
+    // proof is what pairs it now
+    const QString mine = QString::fromLatin1(LeafNode::instance().nodeId().toHex());
+    done = false;
+    m_client->request([&] {
+        IpcMessage rm(IpcMsgType::RemoveTunnelPeer);
+        rm.append(mine);
+        return rm;
+    }(), [&](const IpcMessage&) { done = true; });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+
     // a second client, tunnel only: pairs with the proof
     auto* phone = new CoreClient(m_profiles, this);
     phone->setTunnelOnly(true);
@@ -384,7 +399,6 @@ void tst_Live::tunnelConnects()
         done = true;
     });
     QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
-    const QString mine = QString::fromLatin1(LeafNode::instance().nodeId().toHex());
     QVERIFY2(peers.contains(mine), qPrintable(peers.join(u',')));
     QTRY_VERIFY_WITH_TIMEOUT(m_profiles->find(host, uint16_t(m_port))->tunnelPaired, 10000);
     QVERIFY(m_profiles->find(host, uint16_t(m_port))->pairSecret.isEmpty());
@@ -405,6 +419,30 @@ void tst_Live::tunnelConnects()
     QVERIFY(phone->viaTunnel());
     logInfo(QStringLiteral("tunnel: connected again as a paired phone in %1 ms").arg(t.elapsed()));
 
+    // home IP and relays changed while away: stale endpoints, no relays, no LAN port. Only the
+    // look by key (friend.md: the core keeps a sealed record for this phone) finds it.
+    QTRY_VERIFY_WITH_TIMEOUT(!m_profiles->find(host, uint16_t(m_port))->friendLink.isEmpty(), 10000);
+    const CoreProfile good = *m_profiles->find(host, uint16_t(m_port));
+    if (good.seeds.isEmpty() && good.relays.isEmpty()) {
+        logWarning(QStringLiteral("tunnel: the core has no Kad contacts, look by key not tested"));
+    } else {
+        CoreProfile stale = good;
+        stale.endpoints = {QStringLiteral("192.0.2.1:4662")};   // TEST-NET: never answers
+        stale.relays.clear();
+        stale.udpPort = 0;
+        m_profiles->setTunnel(stale);
+        phone->disconnectFromCore();
+        // as after an app restart: no ed3k connection to the core held
+        LeafNode::instance().stop();
+        t.restart();
+        phone->connectProfile(m_profiles->lastIndex());
+        QTRY_VERIFY_WITH_TIMEOUT(phone->isConnected(), 180000);
+        QVERIFY(phone->viaTunnel());
+        logInfo(QStringLiteral("tunnel: core found by its key and connected in %1 ms").arg(t.elapsed()));
+        // the address found went into the profile; the login refreshed the rest
+        QTRY_VERIFY_WITH_TIMEOUT(m_profiles->find(host, uint16_t(m_port))->udpPort == good.udpPort, 10000);
+    }
+
     // unpaired by the core: the tunnel closes and stays refused
     done = false;
     m_client->request([&] {
@@ -420,6 +458,48 @@ void tst_Live::tunnelConnects()
     phone->disconnectFromCore();
     delete phone;
 #endif
+}
+
+void tst_Live::deviceLink()
+{
+    const QString where = qEnvironmentVariable("QDONKEY_TEST_DEVICE_LINK");
+    if (where.isEmpty())
+        QSKIP("QDONKEY_TEST_DEVICE_LINK=host[:port] not set");
+    QVERIFY(m_client->isConnected());
+    IpcMessage on(IpcMsgType::SetEd3kConnected);
+    on.append(true);
+    m_client->request(std::move(on));
+    QCborMap id;
+    QElapsedTimer wait;
+    wait.start();
+    while (wait.elapsed() < 20000 && id.value(QStringLiteral("pairSecret")).toString().isEmpty()) {
+        bool done = false;
+        IpcMessage ask(IpcMsgType::GetIpcIdentity);
+        ask.append(true);
+        m_client->request(std::move(ask), [&](const IpcMessage& r) {
+            id = CoreClient::data(r).toMap();
+            done = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+        if (id.value(QStringLiteral("pairSecret")).toString().isEmpty())
+            QTest::qWait(500);
+    }
+    if (id.value(QStringLiteral("pairSecret")).toString().isEmpty())
+        QSKIP("the core has no ed3k tunnel");
+    const QStringList hp = where.split(u':');
+    const QString port = hp.size() > 1 ? hp.at(1) : QString::number(m_port);
+    QStringList eps;
+    for (const QCborValue& v : id.value(QStringLiteral("endpoints")).toArray())
+        eps << v.toString();
+    QString link = QStringLiteral("qdonkey://pair?h=%1&p=%2&t=%3&n=%4&ps=%5&u=%6")
+                       .arg(hp.first(), port, QString::fromLatin1(QUrl::toPercentEncoding(m_token)),
+                            id.value(QStringLiteral("nodeId")).toString(), id.value(QStringLiteral("pairSecret")).toString())
+                       .arg(id.value(QStringLiteral("udpPort")).toInteger());
+    if (!eps.isEmpty())
+        link += QStringLiteral("&e=") + QString::fromLatin1(QUrl::toPercentEncoding(eps.join(u',')));
+    // a test aid: the link is a credential of a scratch core only
+    std::fprintf(stdout, "PAIR LINK: %s\n", qPrintable(link));
+    std::fflush(stdout);
 }
 
 void tst_Live::cleanupTestCase()

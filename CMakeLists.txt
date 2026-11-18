@@ -4,6 +4,8 @@ project(qDonkey VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# plain c++23: gnu++ predefines `unix` on Linux/Android, a field name in packmule's ed3k.h
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Quick QuickControls2 Multimedia LinguistTools)
@@ -23,24 +25,35 @@ if(APPLE AND NOT IOS AND NOT OPENSSL_ROOT_DIR)
         endif()
     endforeach()
 endif()
-find_package(OpenSSL REQUIRED)
+if(ANDROID)
+    # Qt Network's TLS (direct links to the core) loads libssl/libcrypto 3 at run time: KDAB's
+    # prebuilt ones from the SDK, which also give OpenSSL::Crypto to emuleipc
+    set(_ssl_cmake "${ANDROID_SDK_ROOT}/android_openssl/android_openssl.cmake")
+    if(NOT EXISTS "${_ssl_cmake}")
+        message(FATAL_ERROR "no android_openssl in the SDK: git clone https://github.com/KDAB/android_openssl ${ANDROID_SDK_ROOT}/android_openssl")
+    endif()
+    include("${_ssl_cmake}")
+elseif(IOS)
+    # emuleipc links OpenSSL::Crypto but calls nothing of it; iOS has Qt's own TLS backend
+    if(NOT TARGET OpenSSL::Crypto)
+        add_library(OpenSSL::Crypto INTERFACE IMPORTED)
+    endif()
+else()
+    find_package(OpenSSL REQUIRED)
+endif()
 add_subdirectory("${QDONKEY_EMULEQT_DIR}/src/ipc" "${CMAKE_CURRENT_BINARY_DIR}/emuleipc")
 
 # packmule (ed3k core): the ed3k tunnel (docs/ed3k-tunnel.md) and later chat-only mode. On by
-# default on desktop when cargo is there; phones need its mobile builds (docs/packmule-prompt.md)
+# default when cargo is there; phones need the rustup targets (docs/mobile-builds.md)
 set(QDONKEY_PACKMULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../packmule" CACHE PATH "packmule source tree")
 find_program(QDONKEY_CARGO cargo)
-if(NOT ANDROID AND NOT IOS AND QDONKEY_CARGO AND EXISTS "${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi/CMakeLists.txt")
+if(QDONKEY_CARGO AND EXISTS "${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi/CMakeLists.txt")
     set(_qdonkey_packmule_default ON)
 else()
     set(_qdonkey_packmule_default OFF)
 endif()
 option(QDONKEY_WITH_PACKMULE "Link packmule-ffi: ed3k tunnel, chat-only mode" ${_qdonkey_packmule_default})
 if(QDONKEY_WITH_PACKMULE)
-    if(ANDROID OR IOS)
-        # ToDo: link packmule-ffi staticlib per target (scripts/build-mobile.sh in packmule)
-        message(FATAL_ERROR "QDONKEY_WITH_PACKMULE: no mobile packmule build yet (docs/packmule-prompt.md step 1)")
-    endif()
     set(CARGO "${QDONKEY_CARGO}" CACHE FILEPATH "cargo for packmule-ffi")
     add_subdirectory("${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi" "${CMAKE_CURRENT_BINARY_DIR}/packmule-ffi")
 endif()
@@ -125,12 +138,16 @@ set_target_properties(qdonkey PROPERTIES
 if(IOS)
     set_target_properties(qdonkey PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist.in")
+    # the player: Qt Multimedia's FFmpeg plugin needs the FFmpeg frameworks of the kit embedded
+    qt_add_ios_ffmpeg_libraries(qdonkey)
 endif()
 if(ANDROID)
     set_target_properties(qdonkey PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/platform/android"
-        QT_ANDROID_TARGET_SDK_VERSION 35
+        QT_ANDROID_TARGET_SDK_VERSION 36
+        QT_ANDROID_COMPILE_SDK_VERSION 36
         QT_ANDROID_MIN_SDK_VERSION 28)
+    add_android_openssl_libraries(qdonkey)
 endif()
 
 # Tests: tst_PairLink always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)

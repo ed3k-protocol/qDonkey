@@ -1,7 +1,7 @@
 # ed3k tunnel: reach the core with no port forward and no VPN
 
-**Status:** built 2026-11-18, desktop (macOS) only. Phones need packmule's mobile builds (step 1 of
-[packmule-prompt.md](packmule-prompt.md)). packmule side: `libs/packmule/docs/tunnel.md`.
+**Status:** built 2026-11-18: desktop, Android and iOS (packmule links on all three; how to build:
+[mobile-builds.md](mobile-builds.md)). packmule side: `libs/packmule/docs/tunnel.md`.
 **ALPN:** `emuleqt-ipc/1`, on ed3k's own QUIC transport (`Protocol.md` §4). No new ed3k wire messages.
 
 ## Idea
@@ -13,9 +13,8 @@ and dials the **core's node ID** at those endpoints and relays instead of `host:
 
 ed3k has no lookup by node ID (a node's Kad position follows its address, §6.3). So the pair
 link carries the core's endpoints and relays, and the phone refreshes them from
-`GetIpcIdentity` on every connect. ToDo: when both changed while the phone was away (new home
-IP and new relays), only a direct connection (LAN, VPN) heals it; a friend place record
-(`friend.md` §4) could find the core then. The QUIC connection carries the same IPC bytes
+`GetIpcIdentity` on every connect. When both changed while the phone was away (new home IP and
+new relays), the phone **looks the core up by its key** (next section). The QUIC connection carries the same IPC bytes
 (length + CBOR frames) the TCP socket carries today. Everything above the socket stays as it is:
 `CoreClient`, `StreamProxy`, rooms, search.
 
@@ -27,6 +26,28 @@ phone (packmule leaf)                relay R (any ed3k ROUTER)          core (eM
   ══ QUIC, ALPN emuleqt-ipc/1, server key = core node key ══════════════════►
      one bidi stream: IPC Handshake(token) … ReadStream … pushes
 ```
+
+## Finding the core after its address changed
+
+Uses the ed3k `friend` extension (`extensions/friend.md` §1, §4) unchanged:
+
+- A paired phone whose node key the core knows becomes an **ed3k friend** of the core's node
+  (named "qDonkey Phone N" in the friend list). The core learns the key from QUIC when the phone
+  opens a tunnel, or from `RegisterTunnelPeer`'s third field after a LAN login.
+- So the core stores a sealed record of its endpoints and relays for that phone in Kad, at a
+  place that only the two of them can compute and that changes daily (re-stored every 4 h and on
+  every address change).
+- `GetIpcIdentity` also answers `friendLink` (the core's `ed3k:friend` link, i.e. its key) and
+  `seeds` (up to 8 of its Kad contacts). The phone keeps both in the profile.
+- `TunnelLink`: not open after 4 s *(initial)* → the leaf adds the core's link as a friend,
+  bootstraps Kad from `seeds` + relays (`KadBootstrapped`, or 8 s), and runs `friendFind`.
+  `FriendFound` means a connection whose handshake proved the key; the tunnel then dials that
+  address, and the stale dial still running is dropped. The found address goes into the profile
+  first.
+- Unpairing (`RemoveTunnelPeer`, Options Remove) drops the friend, so the core stops storing its
+  record for that phone.
+- Live: a cold leaf with only a TEST-NET endpoint found the core over the real ed3k Kad and
+  connected in 10.5 s.
 
 ## Pairing: the same QR code
 
@@ -57,23 +78,29 @@ qdonkey://pair?h=<host>&p=<port>&fp=<cert sha256>&t=<token>
   `ed3k_stream_listen(alpn, allow)`).
 - **Unknown keys** with no valid proof: the stream is closed after the first frame. At most 4 *(initial)*
   unpaired streams at a time, so nobody can make the core do the HMAC check at will.
-- **Pairing on the LAN first:** after a direct login the phone sends its node ID with IPC
-  `RegisterTunnelPeer` (1233). No `ps` needed, because the token already proves the phone may
-  connect.
-- **Revoke:** IPC `GetTunnelPeers` (1234) / `RemoveTunnelPeer` (1235); removing one closes its
-  open tunnel. ToDo: a list with a Remove button in Options › General › Core.
+- **Pairing on the LAN first:** after every direct login the phone sends its node ID and node
+  key with IPC `RegisterTunnelPeer` (1233). No `ps` needed, because the token already proves the
+  phone may connect. A repeat keeps the name.
+- **Revoke:** Options › General › Core › Paired phones, Remove (applies on Apply); IPC
+  `GetTunnelPeers` (1234) / `RemoveTunnelPeer` (1235). Removing one closes its open tunnel and
+  drops it as an ed3k friend.
 
 ## Connect order on the phone
 
+Happy eyeballs (RFC 8305 style):
+
 1. Dial `h:p` straight away. This is the LAN or VPN case, and it's fastest.
-2. No TCP connect within 1.5 s *(initial)*, or refused: drop it and start the tunnel (public
-   endpoints and relays first, then `h:u`).
-3. A later reconnect starts with step 1 again.
+2. After a 300 ms *(initial)* head start, or at once when the direct dial fails, the tunnel
+   starts **next to it** (public endpoints and relays first, then `h:u`, the look by key from
+   4 s on).
+3. The first way through wins: direct after its TLS pin check, the tunnel when its loopback
+   port connects. The other is dropped (its tunnel closed).
+4. Only when both failed is the link lost; a reconnect races both again.
 
-ToDo: both at once (true happy eyeballs) and Wi-Fi awareness.
+ToDo: Wi-Fi awareness (skip the direct dial on mobile data when `h` is a LAN address).
 
-The connect page shows "via ed3k" while the tunnel is in use, as a reminder that the path may be
-slower.
+The connect page says "(direct and via ed3k)" while both race; the header shows "via ed3k"
+while the tunnel carries the link, as a reminder that the path may be slower.
 
 ## Security inside the tunnel
 
@@ -107,31 +134,35 @@ work in §16). So the tunnel works when:
 **eMuleQt core:**
 - `src/daemon/Ed3kTunnelBridge`: listens on `emuleqt-ipc/1`, allow-list from `ipc.tunnelPeers`,
   preamble and proof check, pair secrets (10 min, at most 4, in memory), the loopback pipe into
-  `IpcServer::adoptTunnel`.
+  `IpcServer::adoptTunnel`; paired phones with a known key are ed3k friends (`Ed3kFriends`).
 - IPC: `GetIpcIdentity` 1232 takes `[pair]` and answers `tunnel`, `nodeId`, `endpoints`, `relays`,
-  `udpPort`, `pairSecret`; `RegisterTunnelPeer` 1233, `GetTunnelPeers` 1234, `RemoveTunnelPeer` 1235.
-- prefs `ipc.tunnel`, `ipc.tunnelPeers`.
+  `udpPort`, `friendLink`, `seeds`, `pairSecret`; `RegisterTunnelPeer` 1233 `[id, name, key?]`,
+  `GetTunnelPeers` 1234, `RemoveTunnelPeer` 1235.
+- prefs `ipc.tunnel`, `ipc.tunnelPeers` (`<id hex>[/<key hex>] <name>` per line).
 
 **eMuleQt GUI:** `PhonePairDialog` asks for a pair secret and adds `n`, `ps`, `u`, `e`, `r`.
-ToDo: the list of paired phones with Remove.
+Options › General › Core › Paired phones: the list with Remove.
 
 **qDonkey:**
-- `QDONKEY_WITH_PACKMULE` (default on for desktop when cargo is there; a phone build fails with
-  it until packmule's mobile builds exist).
-- `src/tunnel/LeafNode`: the phone's node (leaf, no Kad bootstrap, extensions off), key in
-  QSettings (ToDo: Keychain/Keystore).
-- `src/tunnel/TunnelLink`: dial, preamble, loopback port for `CoreClient` (plain there).
-- `CoreClient`: direct first, tunnel after 1.5 s or a refusal; `viaTunnel`; after login
-  refreshes the tunnel data and registers the phone on the LAN.
-- `PairLink` parses `n`/`ps`/`u`/`e`/`r`; `CoreProfiles` keeps them.
+- `QDONKEY_WITH_PACKMULE` (default on when cargo is there, phones included; packmule's CMake
+  picks the Rust target from the Android ABI / iOS SDK).
+- `src/tunnel/LeafNode`: the phone's node (leaf, extensions off but friend and flood
+  protection, Kad only for a look), key in QSettings (ToDo: Keychain/Keystore); down when the
+  app is suspended, up again with the next tunnel.
+- `src/tunnel/TunnelLink`: dial, look by key, preamble, loopback port for `CoreClient` (plain
+  there).
+- `CoreClient`: direct and tunnel race (happy eyeballs); `viaTunnel`; after login refreshes the
+  tunnel data and registers the phone (ID and key) on the LAN.
+- `PairLink` parses `n`/`ps`/`u`/`e`/`r`; `CoreProfiles` keeps them plus `friendLink`, `seeds`.
 - `tst_Live::tunnelConnects` (`QDONKEY_TEST_TUNNEL=1`): pair with the proof, a request through
-  the tunnel, again as a paired phone, unpaired by the core.
-- ToDo: suspend/resume the leaf with the app (packmule's mobile power profile), "via ed3k" on the
-  connect page.
+  the tunnel, again as a paired phone, then a cold leaf with stale addresses that finds the core
+  by key, unpaired by the core.
+- Header label "via ed3k".
 
 ## Open points
 
-- The phone's leaf node publishes nothing and does no Kad lookups (none needed so far).
+- The phone's leaf stores its own friend records for the core while it runs (friend.md stores
+  one per friend both ways); they are never read. packmule has no "look only" friend form.
 - Battery cost of keeping the leaf up in the background: none planned. The tunnel is only up
   while the app is in the foreground, and pushes while it's closed go through the gateway (chat
   only).

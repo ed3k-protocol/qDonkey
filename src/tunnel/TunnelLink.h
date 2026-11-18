@@ -3,7 +3,7 @@
 /// @file TunnelLink.h
 /// @brief One IPC link to a core over the ed3k tunnel (docs/ed3k-tunnel.md): dials the core's
 ///        node ID on ALPN emuleqt-ipc/1 (its public endpoints and relays first, then its LAN
-///        address), sends the 48-byte preamble with the pair proof, and serves the bytes on a
+///        address, then where a Kad look by its key finds it: friend.md), sends the 48-byte preamble with the pair proof, and serves the bytes on a
 ///        loopback port that CoreClient connects to as to any core (plain: QUIC encrypts and
 ///        the node ID pins the core).
 
@@ -12,9 +12,17 @@
 #include <QByteArray>
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 
 #include <cstdint>
 #include <optional>
+
+#ifdef QDONKEY_HAVE_PACKMULE
+#pragma push_macro("emit")
+#undef emit
+#include "ed3k.hpp"
+#pragma pop_macro("emit")
+#endif
 
 class QTcpServer;
 class QTcpSocket;
@@ -47,9 +55,15 @@ signals:
     void ready(quint16 port);
     /// The tunnel could not be opened, or closed; nothing more follows
     void failed(const QString& why);
+    /// The look by key found the core at this address (the stored ones were stale)
+    void found(const QString& ip, quint16 port);
 
 private:
     void dial();
+    /// Stored addresses failed: Kad from the core's seeds, then friendFind by its key
+    void findCore();
+    void lookUp();
+    void onLookFailed();
     void onEvent(const void* ev);
     void onOpen();
     void onAccepted();
@@ -58,7 +72,15 @@ private:
 
     CoreProfile m_core;
     std::uint64_t m_tunnel = 0;
-    int m_attempt = 0;               ///< 0: public endpoints + relays, 1: LAN
+    int m_attempt = 0;               ///< 0: public endpoints + relays, 1: LAN, 2: look by key, 3: found address
+    enum class Look { None, Running, Found, Failed };
+    Look m_look = Look::None;        ///< the look by key, next to the dials after kLookSoonMs
+    QTimer m_lookSoon;
+    QByteArray m_coreKey;            ///< 32 bytes, from friendLink
+#ifdef QDONKEY_HAVE_PACKMULE
+    std::optional<::ed3k::Address> m_found;
+#endif
+    QTimer m_kadWait;
     bool m_open = false;
     bool m_sentProof = false;
     bool m_done = false;

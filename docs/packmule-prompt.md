@@ -10,6 +10,12 @@ The goal is to support **qDonkey**, the phone app for eMuleQt (`libs/qDonkey`, s
 
 ## Step 1: mobile builds
 
+> **Status 2026-11-18:** builds done without code changes (the crates build for Android and iOS
+> as they are): CMake per target, `scripts/build-mobile.sh`, notes in packmule `docs/tunnel.md`
+> "Phones". The host stops the leaf on app suspend and starts it again (qDonkey `LeafNode`), so
+> the power profile and `ed3k_node_suspend/resume` below are still open (ToDo), as is the
+> suspend/resume test.
+
 - `packmule-ffi` as a staticlib for these targets:
   - `aarch64-linux-android` (cargo-ndk, API 28+)
   - `aarch64-apple-ios`
@@ -23,6 +29,8 @@ The goal is to support **qDonkey**, the phone app for eMuleQt (`libs/qDonkey`, s
 - **Tests:** existing tests unchanged; a test that runs a node through suspend and resume and still answers.
 
 ## Step 2: tunnel ALPN `emuleqt-ipc/1` (no new wire messages)
+
+> **Status 2026-11-18:** built as `ed3k_tunnel_*` (packmule `docs/tunnel.md`).
 
 - Let a host register extra ALPNs on the existing QUIC transport. Expose bidirectional byte streams for them:
   - `ed3k_stream_listen(alpn, allow: [node_id])`

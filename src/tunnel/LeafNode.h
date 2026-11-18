@@ -1,10 +1,12 @@
 #pragma once
 
 /// @file LeafNode.h
-/// @brief The phone's own ed3k node (packmule): a leaf, never ROUTER, no Kad bootstrap, all
-///        optional extensions off. It only dials the core's tunnel (docs/ed3k-tunnel.md), up
-///        while a tunnel is wanted. The node key is kept in QSettings (ToDo: Keychain /
-///        Keystore), so the core recognises the phone after pairing.
+/// @brief The phone's own ed3k node (packmule): a leaf, never ROUTER, optional extensions
+///        off but friend (finding the core by key) and flood protection. It dials the core's
+///        tunnel (docs/ed3k-tunnel.md), up while a tunnel is wanted, stopped when the app is
+///        suspended. Kad only when the core must be looked up (seeds from the core). The node
+///        key is kept in QSettings (ToDo: Keychain / Keystore), so the core recognises the
+///        phone after pairing.
 
 #include <QByteArray>
 #include <QElapsedTimer>
@@ -13,6 +15,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #pragma push_macro("emit")
@@ -39,6 +42,16 @@ public:
 
     /// This phone's node ID (16 bytes); creates the key on first use, node running or not
     [[nodiscard]] QByteArray nodeId();
+    /// This phone's node key (32 bytes, public); starts the node. Empty: not running.
+    [[nodiscard]] QByteArray nodeKey();
+    /// The key of an `ed3k:friend?key=<base32>` link; empty when malformed
+    [[nodiscard]] static QByteArray keyOfFriendLink(const QString& link);
+    /// Kad from these nodes, once per run ("<node hex>@ip:port"); then lookups work
+    void bootstrapKad(const QStringList& nodes);
+    /// "<node hex>@ip:port" → node; nullopt when malformed
+    [[nodiscard]] static std::optional<::ed3k::Node> parseNode(const QString& text);
+    /// "ip:port" or "[v6]:port"
+    [[nodiscard]] static std::optional<::ed3k::Address> parseEndpoint(const QString& text);
 
     /// Runs @p cmd on the engine now, or after the pump in progress
     void post(std::function<void(::ed3k::Engine&, ::ed3k::Now)> cmd);
@@ -50,6 +63,7 @@ signals:
 
 private:
     explicit LeafNode(QObject* parent = nullptr);
+    void onAppStateChanged(Qt::ApplicationState state);
     std::array<std::uint8_t, 32> seed();
     void onReadyRead();
     void pump();
@@ -63,6 +77,8 @@ private:
     bool m_pumping = false;
     bool m_pumpAgain = false;
     QByteArray m_nodeId;
+    QByteArray m_nodeKey;
+    bool m_kadStarted = false;   ///< this run
 };
 
 } // namespace qdonkey

@@ -3,7 +3,9 @@
 #include "core/Log.h"
 
 #include <QDateTime>
+#include <QGuiApplication>
 #include <QHostAddress>
+#include <QUrlQuery>
 #include <QNetworkDatagram>
 #include <QRandomGenerator>
 #include <QSettings>
@@ -53,6 +55,9 @@ LeafNode::LeafNode(QObject* parent)
 {
     m_clock.start();
     m_timer.setSingleShot(true);
+    // iOS/Android kill the sockets of a suspended app: down then, up again on the next dial
+    if (auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+        connect(app, &QGuiApplication::applicationStateChanged, this, &LeafNode::onAppStateChanged);
     connect(&m_timer, &QTimer::timeout, this, [this] {
         if (!m_engine)
             return;
@@ -86,7 +91,8 @@ bool LeafNode::start()
     cfg.agent = "qDonkey";
     cfg.noRouter = true;
     // a leaf that dials: no optional extension (hops, rooms, ...) but packet flood protection
-    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION};
+    // and friend (the core keeps a sealed record of its addresses for this phone)
+    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND};
     cfg.local4 = ffi::Address::v4(0, 0, 0, 0, port);
     cfg.local6 = ffi::Address{{}, port};
     auto engine = ffi::Engine::create(cfg, now());
@@ -106,6 +112,7 @@ bool LeafNode::start()
 
 void LeafNode::stop()
 {
+    m_kadStarted = false;
     m_timer.stop();
     m_engine.reset();
     m_posted.clear();
@@ -124,6 +131,95 @@ QByteArray LeafNode::nodeId()
         m_nodeId = QByteArray(reinterpret_cast<const char*>(id.bytes.data()), 16);
     }
     return m_nodeId;
+}
+
+QByteArray LeafNode::nodeKey()
+{
+    if (!m_nodeKey.isEmpty() || !start())
+        return m_nodeKey;
+    if (auto link = m_engine->friendMyLink(now(), false); link) {
+        const auto t = link->text();
+        m_nodeKey = keyOfFriendLink(QString::fromUtf8(t.data(), qsizetype(t.size())));
+    }
+    pump();
+    return m_nodeKey;
+}
+
+QByteArray LeafNode::keyOfFriendLink(const QString& link)
+{
+    const qsizetype q = link.indexOf(u'?');
+    if (!link.startsWith(QStringLiteral("ed3k:friend"), Qt::CaseInsensitive) || q < 0)
+        return {};
+    const QString b32 = QUrlQuery(link.mid(q + 1)).queryItemValue(QStringLiteral("key")).toLower();
+    // RFC 4648 base32, no padding
+    QByteArray out;
+    quint64 acc = 0;
+    int bits = 0;
+    for (const QChar c : b32) {
+        int v = -1;
+        if (c >= u'a' && c <= u'z')
+            v = c.unicode() - u'a';
+        else if (c >= u'2' && c <= u'7')
+            v = c.unicode() - u'2' + 26;
+        if (v < 0)
+            return {};
+        acc = (acc << 5) | quint64(v);
+        bits += 5;
+        if (bits >= 8) {
+            bits -= 8;
+            out.append(char((acc >> bits) & 0xFF));
+        }
+    }
+    return out.size() == 32 ? out : QByteArray();
+}
+
+void LeafNode::bootstrapKad(const QStringList& nodes)
+{
+    if (!start() || m_kadStarted)
+        return;
+    std::vector<ffi::Node> list;
+    for (const QString& n : nodes)
+        if (auto node = parseNode(n))
+            list.push_back(*node);
+    if (list.empty())
+        return;
+    m_kadStarted = true;
+    logInfo(QStringLiteral("ed3k leaf: Kad from %1 nodes of the core").arg(list.size()));
+    post([list](ffi::Engine& e, ffi::Now t) {
+        (void)e.contactsLoaded(t);
+        if (auto ok = e.bootstrap(t, list); !ok)
+            logWarning(QStringLiteral("ed3k leaf: Kad bootstrap failed (%1)").arg(int(ok.error())));
+    });
+}
+
+std::optional<ffi::Node> LeafNode::parseNode(const QString& text)
+{
+    const qsizetype at = text.indexOf(u'@');
+    if (at <= 0)
+        return std::nullopt;
+    const QByteArray raw = QByteArray::fromHex(text.left(at).toLatin1());
+    const auto addr = parseEndpoint(text.mid(at + 1));
+    if (raw.size() != 16 || !addr)
+        return std::nullopt;
+    ffi::NodeId id;
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), 16, id.bytes.begin());
+    return ffi::Node{id, *addr};
+}
+
+std::optional<ffi::Address> LeafNode::parseEndpoint(const QString& text)
+{
+    const qsizetype colon = text.lastIndexOf(u':');
+    if (colon <= 0)
+        return std::nullopt;
+    QString host = text.left(colon);
+    if (host.startsWith(u'[') && host.endsWith(u']'))
+        host = host.mid(1, host.size() - 2);
+    bool ok = false;
+    const int port = text.mid(colon + 1).toInt(&ok);
+    QHostAddress ip;
+    if (!ok || port <= 0 || port > 65535 || !ip.setAddress(host))
+        return std::nullopt;
+    return toAddress(ip, std::uint16_t(port));
 }
 
 void LeafNode::post(std::function<void(ffi::Engine&, ffi::Now)> cmd)
@@ -161,6 +257,15 @@ std::array<std::uint8_t, 32> LeafNode::seed()
     std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), 32, out.begin());
     raw.fill(0);
     return out;
+}
+
+void LeafNode::onAppStateChanged(Qt::ApplicationState state)
+{
+    // tunnels are gone with CoreClient's sockets by now (it drops them first)
+    if (state == Qt::ApplicationSuspended && m_engine) {
+        logInfo(QStringLiteral("ed3k leaf: app suspended, node down"));
+        stop();
+    }
 }
 
 void LeafNode::onReadyRead()

@@ -28,6 +28,8 @@ struct CoreProfile {
     uint16_t udpPort = 0;  ///< core's ed3k port at host
     QStringList endpoints; ///< public "ip:port", refreshed on every connect
     QStringList relays;    ///< "<node hex>@ip:port", refreshed on every connect
+    QString friendLink;    ///< ed3k:friend of the core: its key, to look it up when all above is stale
+    QStringList seeds;     ///< Kad contacts of the core, "<node hex>@ip:port": the leaf's start
     bool tunnelPaired = false;   ///< the core knows this phone's node ID
 
     [[nodiscard]] QString key() const;   ///< "host:port"

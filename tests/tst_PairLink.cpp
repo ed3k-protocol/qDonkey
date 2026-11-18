@@ -17,6 +17,7 @@ private slots:
     void minimal();
     void rejects();
     void fingerprintForms();
+    void tunnelFields();
 };
 
 void tst_PairLink::fullLink()
@@ -70,6 +71,26 @@ void tst_PairLink::fingerprintForms()
         colons += (i ? QStringLiteral(":AA") : QStringLiteral("AA"));
     QCOMPARE(PairLink::normalizeFingerprint(colons), hex);
     QVERIFY(PairLink::normalizeFingerprint(QStringLiteral("abcd")).isEmpty());
+}
+
+void tst_PairLink::tunnelFields()
+{
+    const QString node = QStringLiteral("93a270cda90e30d1e544871964a56f1c");
+    const QString ps = QStringLiteral("00112233445566778899aabbccddeeff");
+    // concatenated: the %3A escapes would be QString::arg markers
+    const auto l = PairLink::parse(QStringLiteral("qdonkey://pair?h=10.0.0.2&p=4712&t=x&n=") + node.toUpper()
+                                   + QStringLiteral("&ps=") + ps + QStringLiteral("&u=5662")
+                                   + QStringLiteral("&e=1.2.3.4%3A5662,%5B2001%3Adb8%3A%3A1%5D%3A5662")
+                                   + QStringLiteral("&r=") + node + QStringLiteral("%401.2.3.5%3A4000"));
+    QVERIFY(l);
+    QCOMPARE(l->nodeId, node);
+    QCOMPARE(l->pairSecret, ps);
+    QCOMPARE(l->udpPort, 5662);
+    QCOMPARE(l->endpoints, (QStringList{QStringLiteral("1.2.3.4:5662"), QStringLiteral("[2001:db8::1]:5662")}));
+    QCOMPARE(l->relays, QStringList{node + QStringLiteral("@1.2.3.5:4000")});
+    // a bad node ID: no tunnel at all
+    const auto bad = PairLink::parse(QStringLiteral("qdonkey://pair?h=h&n=xyz&ps=%1").arg(ps));
+    QVERIFY(bad && bad->nodeId.isEmpty() && bad->pairSecret.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(tst_PairLink)
