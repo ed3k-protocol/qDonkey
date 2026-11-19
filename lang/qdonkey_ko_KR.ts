@@ -67,9 +67,13 @@
         <translation>코어 추가</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="115"/>
         <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Copy the link and paste it here, or enter the address by hand.</source>
-        <translation>컴퓨터에서: eMule Qt › 옵션 › 일반 › 코어 › 연결 스크립트 만들기 › 휴대폰 페어링. 링크를 복사해 여기에 붙여넣거나 주소를 직접 입력하세요.</translation>
+        <translation type="vanished">컴퓨터에서: eMule Qt › 옵션 › 일반 › 코어 › 연결 스크립트 만들기 › 휴대폰 페어링. 링크를 복사해 여기에 붙여넣거나 주소를 직접 입력하세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="115"/>
+        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
+        <translation>컴퓨터에서: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. QR 코드를 스캔하거나 링크를 붙여넣거나 주소를 직접 입력하세요.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectPage.qml" line="134"/>
@@ -82,54 +86,64 @@
         <translation>페어링</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="149"/>
+        <location filename="../qml/ConnectPage.qml" line="147"/>
+        <source>Scan QR Code</source>
+        <translation>QR 코드 스캔</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="155"/>
         <source>That is not a qDonkey pair link.</source>
         <translation>qDonkey 페어링 링크가 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="160"/>
+        <location filename="../qml/ConnectPage.qml" line="165"/>
         <source>Address</source>
         <translation>주소</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="163"/>
+        <location filename="../qml/ConnectPage.qml" line="168"/>
         <source>IP address or name</source>
         <translation>IP 주소 또는 이름</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="167"/>
+        <location filename="../qml/ConnectPage.qml" line="172"/>
         <source>Port</source>
         <translation>포트</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="175"/>
+        <location filename="../qml/ConnectPage.qml" line="180"/>
         <source>Token</source>
         <translation>토큰</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="179"/>
+        <location filename="../qml/ConnectPage.qml" line="184"/>
         <source>core token</source>
         <translation>코어 토큰</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="184"/>
+        <location filename="../qml/ConnectPage.qml" line="189"/>
         <source>Connect</source>
         <translation>연결</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="192"/>
+        <location filename="../qml/ConnectPage.qml" line="197"/>
         <source>Not at home? The core must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
         <translation>집 밖인가요? 코어에 접근할 수 있어야 합니다: 같은 Wi-Fi, 두 기기 모두에서 Tailscale이나 WireGuard 같은 VPN, 또는 포워딩된 포트.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="203"/>
+        <location filename="../qml/ConnectPage.qml" line="208"/>
         <source>Chat Only (no own core)</source>
         <translation>채팅 전용 (자체 코어 없음)</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="215"/>
+        <location filename="../qml/ConnectPage.qml" line="220"/>
         <source>Forget %1?</source>
         <translation>%1을(를) 삭제할까요?</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="228"/>
+        <source>Point the camera at the Pair Phone code on the computer</source>
+        <translation>카메라를 컴퓨터의 Pair Phone 코드에 향하세요</translation>
     </message>
 </context>
 <context>
@@ -141,6 +155,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="25"/>
+        <location filename="../qml/CorePage.qml" line="59"/>
         <source>ed3k</source>
         <translation>ed3k</translation>
     </message>
@@ -151,6 +166,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="31"/>
+        <location filename="../qml/CorePage.qml" line="58"/>
         <source>eD2K</source>
         <translation>eD2K</translation>
     </message>
@@ -175,114 +191,253 @@
         <translation>방화벽 뒤</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="42"/>
+        <location filename="../qml/CorePage.qml" line="43"/>
+        <source>ed3k credits: %1</source>
+        <translation>ed3k 크레딧: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="48"/>
         <source>Connect All</source>
         <translation>모두 연결</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="43"/>
+        <location filename="../qml/CorePage.qml" line="49"/>
         <source>Disconnect All</source>
         <translation>모두 연결 해제</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="49"/>
+        <location filename="../qml/CorePage.qml" line="53"/>
+        <source>Test Ports...</source>
+        <translation>포트 테스트...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="60"/>
+        <source>BitTorrent</source>
+        <translation>BitTorrent</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="71"/>
+        <source>Testing, up to 20 s...</source>
+        <translation>테스트 중, 최대 20초...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="79"/>
         <source>Speed Limits</source>
         <translation>속도 제한</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="56"/>
+        <location filename="../qml/CorePage.qml" line="86"/>
         <source>Upload</source>
         <translation>업로드</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="66"/>
-        <location filename="../qml/CorePage.qml" line="77"/>
+        <location filename="../qml/CorePage.qml" line="97"/>
+        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="136"/>
+        <location filename="../qml/CorePage.qml" line="137"/>
         <source>%1 KiB/s</source>
         <translation>%1 KiB/s</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="66"/>
-        <location filename="../qml/CorePage.qml" line="77"/>
+        <location filename="../qml/CorePage.qml" line="97"/>
+        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="136"/>
+        <location filename="../qml/CorePage.qml" line="137"/>
         <source>unlimited</source>
         <translation>무제한</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="67"/>
+        <location filename="../qml/CorePage.qml" line="98"/>
         <source>Download</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="79"/>
+        <location filename="../qml/CorePage.qml" line="111"/>
         <source>Unlimited</source>
         <translation>무제한</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="87"/>
+        <location filename="../qml/CorePage.qml" line="119"/>
+        <source>Turtle mode</source>
+        <translation>거북이 모드</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="125"/>
+        <source>Limits...</source>
+        <translation>제한...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="134"/>
+        <source>In force: </source>
+        <translation>적용 중: </translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="134"/>
+        <source>When on: </source>
+        <translation>켜져 있을 때: </translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="135"/>
+        <source>upload %1, download %2</source>
+        <translation>업로드 %1, 다운로드 %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="143"/>
         <source>Playback</source>
         <translation>재생</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="94"/>
+        <location filename="../qml/CorePage.qml" line="150"/>
         <source>Seeking in downloads</source>
         <translation>다운로드 중 탐색</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="99"/>
+        <location filename="../qml/CorePage.qml" line="155"/>
         <source>Playing an unfinished download fetches the part you watch first.</source>
         <translation>완료되지 않은 다운로드를 재생하면 보고 있는 부분을 먼저 받습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="165"/>
         <source>Session</source>
         <translation>세션</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="116"/>
+        <location filename="../qml/CorePage.qml" line="172"/>
         <source>Downloaded</source>
         <translation>다운로드됨</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="118"/>
+        <location filename="../qml/CorePage.qml" line="174"/>
         <source>Uploaded</source>
         <translation>업로드됨</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="120"/>
+        <location filename="../qml/CorePage.qml" line="176"/>
+        <source>Free space</source>
+        <translation>여유 공간</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="178"/>
+        <source>n/a</source>
+        <translation>해당 없음</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="184"/>
         <source>Core running for</source>
         <translation>코어 실행 시간</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="122"/>
+        <location filename="../qml/CorePage.qml" line="186"/>
         <source>Core version</source>
         <translation>코어 버전</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="128"/>
+        <location filename="../qml/CorePage.qml" line="192"/>
+        <source>App</source>
+        <translation>앱</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="199"/>
+        <source>Battery saving</source>
+        <translation>배터리 절약</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>On</source>
+        <translation>켬</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>Like the phone</source>
+        <translation>휴대폰 설정 따름</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="212"/>
+        <source>Saving now: lists refresh less often, no live list updates, room pictures load on a tap, the ed3k node sleeps on a direct link.</source>
+        <translation>절약 중: 목록 새로고침이 줄고, 실시간 목록 업데이트가 없으며, 방 사진은 탭하면 불러오고, ed3k 노드는 직접 연결 시 대기합니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="214"/>
+        <source>Not saving now.</source>
+        <translation>절약 중이 아닙니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="215"/>
+        <source>The phone saves power.</source>
+        <translation>휴대폰이 절전 중입니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="216"/>
+        <source>The phone does not save power.</source>
+        <translation>휴대폰이 절전 중이 아닙니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="220"/>
+        <source>Tell me when a download finishes</source>
+        <translation>다운로드가 끝나면 알림</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="225"/>
+        <source>Load room pictures by themselves</source>
+        <translation>방 사진 자동으로 불러오기</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="233"/>
         <source>Core</source>
         <translation>코어</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="134"/>
+        <location filename="../qml/CorePage.qml" line="239"/>
         <source>Switch Core / Disconnect</source>
         <translation>코어 전환 / 연결 해제</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="135"/>
+        <location filename="../qml/CorePage.qml" line="240"/>
         <source>Restart Core...</source>
         <translation>코어 재시작...</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="137"/>
+        <location filename="../qml/CorePage.qml" line="242"/>
         <source>App Log</source>
         <translation>앱 로그</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="155"/>
+        <location filename="../qml/CorePage.qml" line="260"/>
+        <source>Turtle Limits</source>
+        <translation>거북이 제한</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="268"/>
+        <source>Upload (KiB/s, 0 = unlimited)</source>
+        <translation>업로드 (KiB/s, 0 = 무제한)</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="270"/>
+        <source>Download (KiB/s, 0 = unlimited)</source>
+        <translation>다운로드 (KiB/s, 0 = 무제한)</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="279"/>
+        <source>Port Test: %1</source>
+        <translation>포트 테스트: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="281"/>
+        <source>Port Test Failed</source>
+        <translation>포트 테스트 실패</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="303"/>
         <source>Restart the core?</source>
         <translation>코어를 재시작할까요?</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="157"/>
+        <location filename="../qml/CorePage.qml" line="305"/>
         <source>Transfers pause for a moment; the app reconnects by itself.</source>
         <translation>전송이 잠시 멈춥니다. 앱이 자동으로 다시 연결합니다.</translation>
     </message>
@@ -308,138 +463,290 @@
         <translation>%1 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="58"/>
+        <location filename="../qml/Main.qml" line="59"/>
+        <source>Download finished: %1</source>
+        <translation>다운로드 완료: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="61"/>
+        <source>Out of disk space: %1</source>
+        <translation>디스크 공간 부족: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="72"/>
         <source>%1 in %2: %3</source>
         <translation>%2의 %1: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="77"/>
+        <location filename="../qml/Main.qml" line="91"/>
         <source>via ed3k</source>
         <translation>ed3k 경유</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="81"/>
+        <location filename="../qml/Main.qml" line="95"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>ed3k 터널로 연결됨 (코어에 직접 연결 없음)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="135"/>
+        <location filename="../qml/Main.qml" line="149"/>
         <source>Transfers</source>
         <translation>전송</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="136"/>
+        <location filename="../qml/Main.qml" line="150"/>
         <source>Search</source>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Rooms (%1)</source>
         <translation>방 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Rooms</source>
         <translation>방</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="138"/>
+        <location filename="../qml/Main.qml" line="152"/>
         <source>Shared</source>
         <translation>공유</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="139"/>
+        <location filename="../qml/Main.qml" line="153"/>
         <source>Core</source>
         <translation>코어</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="158"/>
+        <location filename="../qml/Main.qml" line="172"/>
         <source>Fetching file...</source>
         <translation>파일 가져오는 중...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="160"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
 </context>
 <context>
+    <name>Platform</name>
+    <message>
+        <location filename="../src/platform/Platform.cpp" line="76"/>
+        <source>Downloads</source>
+        <translation>다운로드</translation>
+    </message>
+</context>
+<context>
+    <name>RoomMediaView</name>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="135"/>
+        <source>Loading %1...</source>
+        <translation>%1 불러오는 중...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="137"/>
+        <source>Tap to show the picture (%1)</source>
+        <translation>탭하여 사진 보기 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="138"/>
+        <source>Picture not found, tap to try again (%1)</source>
+        <translation>사진을 찾을 수 없습니다. 탭하여 다시 시도 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="139"/>
+        <source>Tap to download the picture (%1)</source>
+        <translation>탭하여 사진 다운로드 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="141"/>
+        <source>▶ Tap to show the video (%1)</source>
+        <translation>▶ 탭하여 동영상 보기 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="142"/>
+        <source>Video not found, tap to try again (%1)</source>
+        <translation>동영상을 찾을 수 없습니다. 탭하여 다시 시도 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="143"/>
+        <source>▶ Tap to download the video (%1)</source>
+        <translation>▶ 탭하여 동영상 다운로드 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="146"/>
+        <source>Open</source>
+        <translation>열기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="146"/>
+        <source>Add to Core</source>
+        <translation>코어에 추가</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="147"/>
+        <source>Not found, tap to try again</source>
+        <translation>찾을 수 없습니다. 탭하여 다시 시도</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="148"/>
+        <source>Download</source>
+        <translation>다운로드</translation>
+    </message>
+</context>
+<context>
     <name>RoomPage</name>
     <message numerus="yes">
-        <location filename="../qml/RoomPage.qml" line="23"/>
+        <location filename="../qml/RoomPage.qml" line="24"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="24"/>
+        <location filename="../qml/RoomPage.qml" line="25"/>
         <source>you: %1</source>
         <translation>나: %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="34"/>
-        <location filename="../qml/RoomPage.qml" line="179"/>
+        <location filename="../qml/RoomPage.qml" line="35"/>
+        <location filename="../qml/RoomPage.qml" line="213"/>
         <source>Members</source>
         <translation>멤버</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="35"/>
+        <location filename="../qml/RoomPage.qml" line="36"/>
         <source>Change Nick...</source>
         <translation>닉네임 변경...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="36"/>
+        <location filename="../qml/RoomPage.qml" line="38"/>
+        <source>Files and History...</source>
+        <translation>파일 및 기록...</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="42"/>
         <source>Leave Room</source>
         <translation>방 나가기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="48"/>
+        <location filename="../qml/RoomPage.qml" line="54"/>
         <source>Not admitted yet: ask a moderator for an admit code.</source>
         <translation>아직 승인되지 않음: 모더레이터에게 승인 코드를 요청하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="49"/>
+        <location filename="../qml/RoomPage.qml" line="55"/>
         <source>Waiting for the room key from a member.</source>
         <translation>멤버로부터 방 키를 기다리는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="93"/>
+        <location filename="../qml/RoomPage.qml" line="99"/>
         <source>earlier post</source>
         <translation>이전 게시물</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="124"/>
+        <location filename="../qml/RoomPage.qml" line="141"/>
         <source>No posts in the last day</source>
         <translation>지난 하루 동안 게시물 없음</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="125"/>
+        <location filename="../qml/RoomPage.qml" line="142"/>
         <source>Long-press a post to reply.</source>
         <translation>게시물을 길게 눌러 답장하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="134"/>
+        <location filename="../qml/RoomPage.qml" line="151"/>
         <source>Reply to %1</source>
         <translation>%1에게 답장</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="143"/>
+        <location filename="../qml/RoomPage.qml" line="171"/>
+        <source>Send a picture, a video or a file</source>
+        <translation>사진, 동영상 또는 파일 보내기</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="172"/>
+        <source>This room takes no files</source>
+        <translation>이 방은 파일을 받지 않습니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="177"/>
         <source>Message</source>
         <translation>메시지</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="162"/>
+        <location filename="../qml/RoomPage.qml" line="196"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="191"/>
+        <location filename="../qml/RoomPage.qml" line="224"/>
+        <source>Send to the Room</source>
+        <translation>방에 보내기</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="225"/>
+        <location filename="../qml/RoomPage.qml" line="227"/>
+        <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
+        <translation>사진 및 동영상 (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="226"/>
+        <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
+        <translation>파일 (*.txt *.nzb *.dlc *.torrent)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="226"/>
+        <source>All files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="243"/>
+        <source>Download this file?</source>
+        <translation>이 파일을 다운로드할까요?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="254"/>
+        <source>Add to the core&apos;s downloads?</source>
+        <translation>코어의 다운로드에 추가할까요?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="259"/>
+        <source>%1 goes to the core, which adds what it lists.</source>
+        <translation>%1은(는) 코어로 전송되며, 코어가 목록에 있는 항목을 추가합니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="268"/>
+        <source>Files and History</source>
+        <translation>파일 및 기록</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="280"/>
+        <source>Largest file (MiB, 0 = none)</source>
+        <translation>최대 파일 (MiB, 0 = 없음)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="288"/>
+        <source>History (hours)</source>
+        <translation>기록 (시간)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="290"/>
+        <source>History (posts)</source>
+        <translation>기록 (게시물)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="294"/>
+        <source>Small files too (text, download lists)</source>
+        <translation>작은 파일도 (텍스트, 다운로드 목록)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="305"/>
         <source>Nick in This Room</source>
         <translation>이 방에서의 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="200"/>
+        <location filename="../qml/RoomPage.qml" line="314"/>
         <source>Leave this room?</source>
         <translation>이 방을 나갈까요?</translation>
     </message>
@@ -550,6 +857,54 @@
     </message>
 </context>
 <context>
+    <name>ScanPopup</name>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="12"/>
+        <source>Point the camera at the code</source>
+        <translation>카메라를 코드에 향하세요</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="85"/>
+        <source>This build cannot read QR codes.</source>
+        <translation>이 빌드는 QR 코드를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="86"/>
+        <source>No camera found.</source>
+        <translation>카메라를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="87"/>
+        <source>Camera access is off. Allow it in the phone&apos;s settings, or pick a screenshot of the code.</source>
+        <translation>카메라 접근이 꺼져 있습니다. 휴대폰 설정에서 허용하거나 코드의 스크린샷을 선택하세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="94"/>
+        <source>Pick Picture...</source>
+        <translation>사진 선택...</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="98"/>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="108"/>
+        <source>No QR code in that picture.</source>
+        <translation>이 사진에 QR 코드가 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="115"/>
+        <source>Picture with a QR Code</source>
+        <translation>QR 코드가 있는 사진</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="116"/>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp)</source>
+        <translation>사진 (*.png *.jpg *.jpeg *.webp)</translation>
+    </message>
+</context>
+<context>
     <name>SearchPage</name>
     <message>
         <location filename="../qml/SearchPage.qml" line="19"/>
@@ -635,7 +990,7 @@
 <context>
     <name>TextViewerPage</name>
     <message>
-        <location filename="../qml/TextViewerPage.qml" line="42"/>
+        <location filename="../qml/TextViewerPage.qml" line="49"/>
         <source>Only the start of the file is shown.</source>
         <translation>파일의 앞부분만 표시됩니다.</translation>
     </message>
@@ -663,6 +1018,11 @@
         <translation>실패</translation>
     </message>
     <message>
+        <location filename="../qml/TransfersPage.qml" line="16"/>
+        <source>Failed: %1</source>
+        <translation>실패: %1</translation>
+    </message>
+    <message>
         <location filename="../qml/TransfersPage.qml" line="17"/>
         <source>%1 of %2 sources</source>
         <translation>소스 %1 / %2</translation>
@@ -679,169 +1039,226 @@
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Low</source>
         <translation>낮음</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Normal</source>
         <translation>보통</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>High</source>
         <translation>높음</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Very high</source>
         <translation>매우 높음</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Very low</source>
         <translation>매우 낮음</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="33"/>
         <source>Downloads (%1)</source>
-        <translation>다운로드 (%1)</translation>
+        <translation type="vanished">다운로드 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="34"/>
+        <location filename="../qml/TransfersPage.qml" line="38"/>
+        <source>ed3k (%1)</source>
+        <translation>ed3k (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="39"/>
+        <source>eD2K (%1)</source>
+        <translation>eD2K (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="40"/>
         <source>Uploads (%1)</source>
         <translation>업로드 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="41"/>
+        <location filename="../qml/TransfersPage.qml" line="47"/>
         <source>Add ed3k Link...</source>
         <translation>ed3k 링크 추가...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="42"/>
+        <location filename="../qml/TransfersPage.qml" line="48"/>
         <source>Pause All</source>
         <translation>모두 일시 중지</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="43"/>
+        <location filename="../qml/TransfersPage.qml" line="49"/>
         <source>Resume All</source>
         <translation>모두 재개</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="44"/>
+        <location filename="../qml/TransfersPage.qml" line="50"/>
         <source>Clear Completed</source>
         <translation>완료 항목 지우기</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="71"/>
+        <location filename="../qml/TransfersPage.qml" line="62"/>
+        <source>All categories</source>
+        <translation>모든 카테고리</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="101"/>
         <source>No ed3k downloads</source>
         <translation>ed3k 다운로드 없음</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="71"/>
+        <location filename="../qml/TransfersPage.qml" line="101"/>
         <source>The ed3k node is off</source>
         <translation>ed3k 노드가 꺼져 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="72"/>
+        <location filename="../qml/TransfersPage.qml" line="102"/>
         <source>Find files under Search, or add an ed3k link.</source>
         <translation>검색에서 파일을 찾거나 ed3k 링크를 추가하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="73"/>
+        <location filename="../qml/TransfersPage.qml" line="103"/>
         <source>Turn it on under Core.</source>
         <translation>코어에서 켜세요.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="85"/>
+        <location filename="../qml/TransfersPage.qml" line="115"/>
+        <source>No eD2K downloads</source>
+        <translation>eD2K 다운로드 없음</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="116"/>
+        <source>eD2K downloads are added on the computer or by link.</source>
+        <translation>eD2K 다운로드는 컴퓨터에서 또는 링크로 추가합니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="128"/>
         <source>Waiting</source>
         <translation>대기 중</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="85"/>
+        <location filename="../qml/TransfersPage.qml" line="128"/>
         <source>Uploading</source>
         <translation>업로드 중</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="95"/>
+        <location filename="../qml/TransfersPage.qml" line="138"/>
         <source>#%1 in queue</source>
         <translation>대기열 %1번째</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="100"/>
+        <location filename="../qml/TransfersPage.qml" line="143"/>
         <source>Nothing uploading</source>
         <translation>업로드 중인 항목 없음</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="126"/>
+        <location filename="../qml/TransfersPage.qml" line="169"/>
         <source>Priority: %1</source>
         <translation>우선순위: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="130"/>
+        <location filename="../qml/TransfersPage.qml" line="173"/>
         <source>Open</source>
         <translation>열기</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="130"/>
+        <location filename="../qml/TransfersPage.qml" line="173"/>
         <source>Play / Open While Downloading</source>
         <translation>다운로드 중 재생 / 열기</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="141"/>
+        <location filename="../qml/TransfersPage.qml" line="184"/>
         <source>Resume</source>
         <translation>재개</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="141"/>
+        <location filename="../qml/TransfersPage.qml" line="184"/>
         <source>Pause</source>
         <translation>일시 중지</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="160"/>
+        <location filename="../qml/TransfersPage.qml" line="205"/>
+        <source>Category</source>
+        <translation>카테고리</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="219"/>
         <source>Remove from List</source>
         <translation>목록에서 제거</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="160"/>
+        <location filename="../qml/TransfersPage.qml" line="219"/>
         <source>Cancel Download</source>
         <translation>다운로드 취소</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="170"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
         <source>Cancel this download?</source>
         <translation>이 다운로드를 취소할까요?</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="178"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
+        <source>Remove from the list?</source>
+        <translation>목록에서 제거할까요?</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="237"/>
         <source>Seeking is off</source>
         <translation>탐색이 꺼져 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="183"/>
+        <location filename="../qml/TransfersPage.qml" line="242"/>
         <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
         <translation>아직 받지 않은 부분은 무음이나 깨진 화면으로 재생됩니다. 코어에서 &quot;다운로드 중 탐색&quot;을 켜면 해당 부분을 먼저 받습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="191"/>
+        <location filename="../qml/TransfersPage.qml" line="250"/>
         <source>Add ed3k Link</source>
         <translation>ed3k 링크 추가</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="202"/>
+        <location filename="../qml/TransfersPage.qml" line="262"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="263"/>
+        <source>Scan QR Code</source>
+        <translation>QR 코드 스캔</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="271"/>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
+        <translation>카메라를 ed3k 링크의 QR 코드에 향하세요</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <location filename="../src/main.cpp" line="78"/>
+        <source>Download finished</source>
+        <translation>다운로드 완료</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="81"/>
+        <source>Out of disk space</source>
+        <translation>디스크 공간 부족</translation>
     </message>
 </context>
 <context>
     <name>qdonkey::CoreClient</name>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="55"/>
+        <location filename="../src/core/CoreClient.cpp" line="57"/>
         <source>The core does not answer</source>
         <translation>코어가 응답하지 않습니다</translation>
     </message>
@@ -850,72 +1267,72 @@
         <translation type="vanished">직접 응답 없음</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="66"/>
+        <location filename="../src/core/CoreClient.cpp" line="71"/>
         <source>No handshake answer</source>
         <translation>핸드셰이크 응답 없음</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="82"/>
+        <location filename="../src/core/CoreClient.cpp" line="87"/>
         <source>Not connected</source>
         <translation>연결 안 됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="85"/>
+        <location filename="../src/core/CoreClient.cpp" line="90"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>%1에 연결 중 (직접 및 ed3k 경유)...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="86"/>
+        <location filename="../src/core/CoreClient.cpp" line="91"/>
         <source>Connecting to %1...</source>
         <translation>%1에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="86"/>
+        <location filename="../src/core/CoreClient.cpp" line="91"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>ed3k를 통해 %1에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="87"/>
+        <location filename="../src/core/CoreClient.cpp" line="92"/>
         <source>Logging in...</source>
         <translation>로그인 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="89"/>
+        <location filename="../src/core/CoreClient.cpp" line="94"/>
         <source>Connected to %1</source>
         <translation>%1에 연결됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="89"/>
+        <location filename="../src/core/CoreClient.cpp" line="94"/>
         <source>Connected to %1 via ed3k</source>
         <translation>ed3k를 통해 %1에 연결됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="90"/>
+        <location filename="../src/core/CoreClient.cpp" line="95"/>
         <source>The core&apos;s certificate changed</source>
         <translation>코어 인증서가 변경되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="91"/>
+        <location filename="../src/core/CoreClient.cpp" line="96"/>
         <source>The core refused the token</source>
         <translation>코어가 토큰을 거부했습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="219"/>
+        <location filename="../src/core/CoreClient.cpp" line="224"/>
         <source>Not connected to the core</source>
         <translation>코어에 연결되지 않음</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="253"/>
+        <location filename="../src/core/CoreClient.cpp" line="258"/>
         <source>tunnel only</source>
         <translation>터널만</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="282"/>
+        <location filename="../src/core/CoreClient.cpp" line="287"/>
         <source>Connection refused</source>
         <translation>연결이 거부되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="390"/>
+        <location filename="../src/core/CoreClient.cpp" line="396"/>
         <source>Connection to the core lost</source>
         <translation>코어와의 연결이 끊어졌습니다</translation>
     </message>
@@ -967,14 +1384,64 @@
     </message>
 </context>
 <context>
+    <name>qdonkey::RoomMediaController</name>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="120"/>
+        <source>The file is not loaded yet</source>
+        <translation>파일을 아직 불러오지 않았습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="150"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="217"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="266"/>
+        <source>The link to the core dropped</source>
+        <translation>코어와의 연결이 끊어졌습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="153"/>
+        <source>%1: the links go to the core&apos;s hoster downloads</source>
+        <translation>%1: 링크는 코어의 호스터 다운로드로 전달됩니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="154"/>
+        <source>%1 added to the core&apos;s downloads</source>
+        <translation>%1을(를) 코어의 다운로드에 추가했습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="166"/>
+        <source>Cannot read this file</source>
+        <translation>이 파일을 읽을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="171"/>
+        <source>This room takes no files</source>
+        <translation>이 방은 파일을 받지 않습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="175"/>
+        <source>Too large for this room: at most %1 MiB</source>
+        <translation>이 방에는 너무 큽니다: 최대 %1 MiB</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="196"/>
+        <source>This room takes pictures and videos only</source>
+        <translation>이 방은 사진과 동영상만 받습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="234"/>
+        <source>Cannot write the app cache</source>
+        <translation>앱 캐시에 쓸 수 없습니다</translation>
+    </message>
+</context>
+<context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="47"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="52"/>
         <source>Unnamed room</source>
         <translation>이름 없는 방</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="187"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="219"/>
         <source>Room state changed</source>
         <translation>방 상태가 변경되었습니다</translation>
     </message>
@@ -1005,6 +1472,77 @@
         <location filename="../src/controllers/SearchController.cpp" line="172"/>
         <source>Search failed</source>
         <translation>검색 실패</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::StatusController</name>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="82"/>
+        <source>not configured</source>
+        <translation>설정 안 됨</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="82"/>
+        <source>off</source>
+        <translation>꺼짐</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="85"/>
+        <source>not read yet</source>
+        <translation>아직 읽지 않음</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="87"/>
+        <source>%1.%2 credits</source>
+        <translation>%1.%2 크레딧</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="89"/>
+        <source>(overdrawn)</source>
+        <translation>(초과 사용)</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="166"/>
+        <source>BitTorrent is not running.</source>
+        <translation>BitTorrent가 실행 중이 아닙니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="167"/>
+        <source>The ed3k node is not running.</source>
+        <translation>ed3k 노드가 실행 중이 아닙니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="168"/>
+        <source>eD2K has no TCP listen port.</source>
+        <translation>eD2K에 TCP 수신 포트가 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="169"/>
+        <source>The link to the core dropped.</source>
+        <translation>코어와의 연결이 끊어졌습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="303"/>
+        <source>open</source>
+        <translation>열림</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="303"/>
+        <source>closed</source>
+        <translation>닫힘</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="319"/>
+        <source>No address was tested.</source>
+        <translation>테스트한 주소가 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::TransfersController</name>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="106"/>
+        <source>No category</source>
+        <translation>카테고리 없음</translation>
     </message>
 </context>
 <context>

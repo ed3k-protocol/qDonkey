@@ -148,7 +148,8 @@ Options › General › Core › Paired phones: the list with Remove.
   picks the Rust target from the Android ABI / iOS SDK).
 - `src/tunnel/LeafNode`: the phone's node (leaf, extensions off but friend and flood
   protection, Kad only for a look), key in QSettings (ToDo: Keychain/Keystore); down when the
-  app is suspended, up again with the next tunnel.
+  app is suspended (Android: after the background grace) or, with battery saving, on a direct
+  link; up again with the next tunnel.
 - `src/tunnel/TunnelLink`: dial, look by key, preamble, loopback port for `CoreClient` (plain
   there).
 - `CoreClient`: direct and tunnel race (happy eyeballs); `viaTunnel`; after login refreshes the
@@ -163,7 +164,8 @@ Options › General › Core › Paired phones: the list with Remove.
 
 - The phone's leaf stores its own friend records for the core while it runs (friend.md stores
   one per friend both ways); they are never read. packmule has no "look only" friend form.
-- Battery cost of keeping the leaf up in the background: none planned. The tunnel is only up
-  while the app is in the foreground, and pushes while it's closed go through the gateway (chat
-  only).
+- Battery: the leaf is down while the app is in the background (Android without battery saving:
+  after a 10 min grace that keeps the link for finish notifications), and with battery saving it
+  also stops while the link is direct ([app-management.md](app-management.md)). Pushes while the
+  app is closed go through the gateway (chat only).
 - Throughput of a hole-punched path from a phone: measure it with `tst_Live` streaming over the tunnel.

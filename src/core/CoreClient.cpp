@@ -1,5 +1,6 @@
 #include "core/CoreClient.h"
 
+#include "app/AppSettings.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
 #include "core/PairLink.h"
@@ -33,6 +34,8 @@ namespace {
 
 constexpr int kPingMs = 15000;
 constexpr int kSilenceMs = 45000;      ///< nothing from the core this long: link is dead
+constexpr int kSavingPingMs = 40000;   ///< battery saving: fewer radio wake-ups
+constexpr int kSavingSilenceMs = 120000;
 constexpr int kHandshakeMs = 20000;
 constexpr int kMaxBackoffMs = 30000;
 constexpr int kDirectFirstMs = 300;    ///< head start of the direct link before the tunnel races it
@@ -46,11 +49,10 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
     m_reconnectTimer.setSingleShot(true);
     connect(&m_reconnectTimer, &QTimer::timeout, this, &CoreClient::openSocket);
 
-    m_pingTimer.setInterval(kPingMs);
     connect(&m_pingTimer, &QTimer::timeout, this, [this] { request(IpcMessage(IpcMsgType::Ping)); });
-
     m_silenceTimer.setSingleShot(true);
-    m_silenceTimer.setInterval(kSilenceMs);
+    applyBatterySaving();
+    connect(&AppSettings::instance(), &AppSettings::savingChanged, this, &CoreClient::applyBatterySaving);
     connect(&m_silenceTimer, &QTimer::timeout, this,
             [this] { onLinkLost(tr("The core does not answer")); });
 
@@ -60,6 +62,9 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
         if (m_socket && !m_conn)
             startTunnel(QStringLiteral("no direct answer yet"));
     });
+
+    m_backgroundTimer.setSingleShot(true);
+    connect(&m_backgroundTimer, &QTimer::timeout, this, &CoreClient::dropForBackground);
 
     m_handshakeTimer.setSingleShot(true);
     connect(&m_handshakeTimer, &QTimer::timeout, this,
@@ -375,6 +380,7 @@ void CoreClient::win(QSslSocket* socket, bool viaTunnel)
     }
     logInfo(QStringLiteral("Link to %1: %2").arg(m_host, viaTunnel ? QStringLiteral("ed3k tunnel") : QStringLiteral("direct")));
     startSession(socket);
+    stopIdleLeaf();
 }
 
 void CoreClient::startSession(QSslSocket* socket)
@@ -516,16 +522,20 @@ void CoreClient::dropSocket()
 
 void CoreClient::onAppStateChanged(Qt::ApplicationState s)
 {
-    // iOS/Android kill sockets of a suspended app: drop cleanly, come back on resume
+    // iOS/Android kill sockets of a suspended app: drop cleanly, come back on resume. Android
+    // without battery saving keeps the link a while (finish notifications).
     if (s == Qt::ApplicationSuspended) {
         m_suspended = true;
         m_reconnectTimer.stop();
-        if (m_state != State::CertMismatch && m_state != State::AuthFailed) {
-            dropSocket();
-            setState(State::Disconnected);
+        if (const int grace = AppSettings::instance().backgroundGraceMs(); grace > 0 && m_state == State::Connected) {
+            logInfo(QStringLiteral("App in the background: link kept for %1 s").arg(grace / 1000));
+            m_backgroundTimer.start(grace);
+        } else {
+            dropForBackground();
         }
     } else if (s == Qt::ApplicationActive && m_suspended) {
         m_suspended = false;
+        m_backgroundTimer.stop();
         if (m_wanted && m_state == State::Disconnected) {
             m_backoffMs = 1000;
             openSocket();
@@ -638,6 +648,7 @@ void CoreClient::refreshTunnel()
             reg.append(QString::fromLatin1(LeafNode::instance().nodeId().toHex()));
             reg.append(QString());
             reg.append(QString::fromLatin1(LeafNode::instance().nodeKey().toHex()));
+            stopIdleLeaf();   // the key is known now
             const bool wasPaired = p->tunnelPaired;
             request(std::move(reg), [this, host, port, wasPaired](const IpcMessage& r) {
                 if (!ok(r) || wasPaired)
@@ -652,6 +663,42 @@ void CoreClient::refreshTunnel()
         }
 #endif
     });
+}
+
+void CoreClient::applyBatterySaving()
+{
+    const bool saving = AppSettings::instance().saving();
+    m_pingTimer.setInterval(saving ? kSavingPingMs : kPingMs);
+    m_silenceTimer.setInterval(saving ? kSavingSilenceMs : kSilenceMs);
+    if (m_silenceTimer.isActive())
+        m_silenceTimer.start();
+    stopIdleLeaf();
+}
+
+void CoreClient::stopIdleLeaf()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    // the leaf only carries the tunnel: on a direct link it waits for the next one. Battery
+    // saving stops it; the next tunnel starts it again.
+    if (!AppSettings::instance().saving() || m_viaTunnel || m_tunnel || !m_conn || !LeafNode::instance().isRunning())
+        return;
+    LeafNode::instance().stop();
+    logInfo(QStringLiteral("ed3k leaf stopped: direct link, battery saving"));
+#endif
+}
+
+void CoreClient::dropForBackground()
+{
+    if (m_state != State::CertMismatch && m_state != State::AuthFailed) {
+        dropSocket();
+        setState(State::Disconnected);
+    }
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (LeafNode::instance().isRunning()) {
+        logInfo(QStringLiteral("ed3k leaf: app in the background, node down"));
+        LeafNode::instance().stop();
+    }
+#endif
 }
 
 } // namespace qdonkey

@@ -113,7 +113,7 @@ Page {
             }
             Label {
                 text: qsTr("On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. "
-                           + "Copy the link and paste it here, or enter the address by hand.")
+                           + "Scan the QR code, paste the link, or enter the address by hand.")
                 wrapMode: Text.WordWrap
                 opacity: 0.75
                 Layout.fillWidth: true
@@ -143,6 +143,12 @@ Page {
                     }
                 }
             }
+            Button {
+                text: qsTr("Scan QR Code")
+                highlighted: true
+                Layout.leftMargin: 16
+                onClicked: scan.open()
+            }
             Label {
                 id: pairError
                 visible: false
@@ -150,7 +156,6 @@ Page {
                 color: "tomato"
                 Layout.leftMargin: 16
             }
-            // ToDo: scan the QR code with the camera (ZXing-C++ or QtMultimedia + a decoder)
 
             GridLayout {
                 columns: 2
@@ -216,5 +221,14 @@ Page {
         anchors.centerIn: parent
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: Profiles.remove(index)
+    }
+
+    ScanPopup {
+        id: scan
+        hint: qsTr("Point the camera at the Pair Phone code on the computer")
+        onScanned: (text) => {
+            pairField.text = text
+            pairError.visible = !Core.connectPairLink(text)
+        }
     }
 }

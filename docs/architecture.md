@@ -12,16 +12,20 @@ Nested repo at `eMuleQt/libs/qDonkey` (origin `ed3k-protocol/qDonkey`). Like pac
 
 ```
 CMakeLists.txt      builds eMuleQt/src/ipc (QDONKEY_EMULEQT_DIR, default ../..) + the app
+src/app/            AppSettings (Settings): battery saving, notifications, room media switch
 src/core/           CoreClient (IPC link), CoreProfiles, PairLink, Format (Fmt), Log, QmlInstance
 src/models/         RowModel: one list model for all lists (CBOR rows, keyed, in-place updates)
-src/controllers/    PollingController base + Status, Transfers, Search, Rooms, Shared
+src/controllers/    PollingController base + Status, Transfers, Search, Rooms, RoomMedia, Shared
 src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / hand-off)
+src/scan/           QrScanner (camera frames → ZXing-C++)
+src/platform/       power saver + local notifications (Android JNI, iOS .mm, desktop no-op)
+src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
 qml/                pages + components
-platform/           ios/Info.plist.in, android/AndroidManifest.xml
-tests/              tst_PairLink, tst_Live (needs a running core)
+platform/           ios/Info.plist.in, macos/Info.plist.in, android/AndroidManifest.xml
+tests/              tst_PairLink, tst_Scanner, tst_Live (needs a running core)
 ```
 
-The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `Shared`, `Streams`, `Opener`, `Profiles`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
+The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `RoomMedia`, `Shared`, `Streams`, `Opener`, `Profiles`, `Settings`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
 
 ## Build
 
@@ -61,15 +65,17 @@ qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>
 - Each value is percent-encoded on its own.
 - `fp` comes from the core (`GetIpcIdentity` 1232).
 - `t` is optional: "Include core token" can be unchecked.
-- The app opens these links from a paste, from the command line (desktop), or as an OS URL handler (`qdonkey:` scheme on iOS and Android).
-- ToDo: a camera QR scanner (ZXing-C++).
+- The app opens these links from the camera (QR scanner, [app-management.md](app-management.md)), a picked screenshot of the code, a paste, the command line (desktop), or as an OS URL handler (`qdonkey:` scheme on iOS and Android).
 
 ## IPC used
 
 | Feature | Requests | Pushes |
 |---|---|---|
 | Stats, rates | GetStats 180 (rates in KiB/s) | — |
-| Prefs | GetPreferences 190, SetPreferences 191 (`maxUpload`, `maxDownload`, `downloadSeeking`) | — |
+| Prefs | GetPreferences 190, SetPreferences 191 (`maxUpload`, `maxDownload`, `downloadSeeking`, `altSpeed`, `altSpeedUp`, `altSpeedDown`) | — |
+| Port test | TestPorts 224 | — |
+| eD2K downloads | GetDownloads 110 (polled while shown), PauseDownload 112, ResumeDownload 113, CancelDownload 114, SetDownloadPriority 115, ClearCompleted 116, SetDownloadCategory 248 | PushNotifierEvent 413 (finished, disk full) |
+| Categories | GetCategories 268 | PushCategoriesChanged 540 |
 | eD2K | GetConnection 140, ConnectToServer 141, DisconnectFromServer 142 | PushServerState 420 |
 | Kad | GetKadStatus 211, BootstrapKad 212, DisconnectKad 213 | PushKadUpdate 480 |
 | ed3k node | GetEd3kStatus 1000, SetEd3kConnected 1205 | PushEd3kStatus 1050 |
@@ -77,6 +83,7 @@ qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>
 | Uploads | GetUploads 120 (polled while shown; ed3k rows carry no rate, so the app computes it from byte deltas) | — |
 | ed3k search | StartSearch 150 (type 9 files, 10 live), GetSearchResults 151 (deltas by stamp), StopSearch 152, RemoveSearch 153 | PushSearchResult 430, PushSearchState 432 |
 | Rooms | GetEd3kRooms 1120, GetEd3kRoomPosts 1121, CreateEd3kRoom 1122, JoinEd3kRoom 1123, LeaveEd3kRoom 1124, PostEd3kRoom 1125, SetEd3kRoomNick 1126, MuteEd3kRoomMember 1044 | 1160–1164 |
+| Room media | SetEd3kRoomLimits 1250, PostEd3kRoomMedia 1251, GetEd3kRoomMedia 1252, FetchEd3kRoomMedia 1253; download lists to the core: AddNzb 724, AddTorrentFile 801, OpenHosterContainer 1109 | PushEd3kRoomMedia 1166 |
 | Shared files | GetSharedFiles 160 (pages of 500) | PushSharedFileUpdate 460, PushSharedFileRemoved 461 |
 | **Streaming (new)** | StatStream 1230, ReadStream 1231 | — |
 | **Pairing (new)** | GetIpcIdentity 1232 | — |
@@ -114,7 +121,7 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 | Same Wi-Fi / LAN | works | set `ipc.listenAddress` (Create Connect Script › Listen on This Address) |
 | VPN: Tailscale, WireGuard, ZeroTier | works | installed separately on both devices (see below), core listens on the tailnet IP |
 | Port forward / UPnP | manual | TLS + token protect it; ToDo: opt-in UPnP mapping of the IPC port in eMuleQt |
-| **ed3k tunnel** | planned | the phone links packmule and dials the core's node ID through relays, hole punching and QUIC NAT-T; ALPN `emuleqt-ipc/1` carries the same IPC bytes. Zero config, same QR pairing (`n=` node ID, `ps=` pair secret), shares code with chat-only mode. Design: [ed3k-tunnel.md](ed3k-tunnel.md); packmule step 2 in [packmule-prompt.md](packmule-prompt.md) |
+| **ed3k tunnel** | built | the phone links packmule and dials the core's node ID through relays, hole punching and QUIC NAT-T; ALPN `emuleqt-ipc/1` carries the same IPC bytes. Zero config, same QR pairing (`n=` node ID, `ps=` pair secret), shares code with chat-only mode. Design: [ed3k-tunnel.md](ed3k-tunnel.md); packmule step 2 in [packmule-prompt.md](packmule-prompt.md) |
 | Cloudflare Tunnel / ngrok | doc only | third party sees metadata |
 
 **Why not bundle Tailscale?**
@@ -134,16 +141,10 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 - app log
 - add ed3k link
 - pause all, resume all, clear completed
-- per download: open/play, pause/resume, priority, cancel
-
-**Suggested next (ToDo):**
-- a turtle / alternative-speed toggle (scheduler preset)
-- free disk space on the incoming drive
-- notifications for finished downloads
-- ed3k credit balance
-- port test (224)
-- categories
-- eD2K downloads as a second list
+- per download: open/play, pause/resume, priority, category, cancel
+- turtle mode (core prefs `altSpeed*`), free space, ed3k credit balance, port test
+- eD2K downloads as a second list, categories as a filter
+- finish notifications, battery saving, QR scanner, room media: [app-management.md](app-management.md)
 
 ## Qt Quick in 2026
 
@@ -157,7 +158,8 @@ Qt Quick fits this app.
 
 **Cons:**
 - APK/IPA around 30–40 MB.
-- Native glue is needed for QR scanning, share sheets, push and document hand-off.
+- Native glue is needed for share sheets, push and document hand-off (QR scanning: ZXing-C++ on
+  QtMultimedia frames; notifications and the power saver: `src/platform`).
 - **Licence:** a GPL app on Apple's App Store has a known conflict (the VLC case). Qt under LGPL on iOS links statically, which requires offering relinking. This needs a decision (commercial Qt, or dual-licensed app code) before an App Store release; Android and F-Droid are fine.
 
 **Alternatives:**
@@ -169,9 +171,11 @@ Qt Quick fits this app.
 - **eMuleQt:** `tests/tst_IpcStream` (stat, ranged reads, past end, unknown id, identity).
 - **qDonkey:**
   - `tst_PairLink` (parsing, encodings).
-  - `tst_Live` against a running core: connect, shared paging + filter, proxy 206 Range + whole file byte-exact, text load, room post round trip via push, ed3k downloads, stats + prefs.
+  - `tst_Scanner`: QR codes as eMuleQt draws them.
+  - `tst_Live` against a running core: connect, shared paging + filter, proxy 206 Range + whole file byte-exact, text load, room post round trip via push, ed3k downloads, stats + prefs, turtle round trip, categories + eD2K list, port test refusal, room picture round trip.
 - **Scratch core for testing:** a copy of `preferences.yml` with `ipc.port` 4799, other network ports, its own incoming/temp/shared dirs, and webserver, BT, Usenet and Kad off. Start it with `emulecored --config <dir>` and kill it afterwards.
 - **Not yet tested:**
   - streaming an unfinished ed3k download with seeking on (it needs a real download)
   - ed3k search results (they need a connected ed3k network)
-  - Android and iOS builds (kits missing)
+  - iOS on a device (the Qt 6.10.2 kit cannot run on the iOS 27 simulator: [mobile-builds.md](mobile-builds.md)); Android runs on the emulator
+  - the camera scanner on a real camera (the decoder is tested with drawn codes)

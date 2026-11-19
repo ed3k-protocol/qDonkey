@@ -1,6 +1,8 @@
 /// @file main.cpp
 /// @brief qDonkey: phone remote for an eMuleQt core, ed3k first.
 
+#include "app/AppSettings.h"
+#include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
 #include "controllers/SharedController.h"
@@ -9,6 +11,7 @@
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
+#include "platform/Platform.h"
 #include "stream/FileOpener.h"
 #include "stream/StreamProxy.h"
 
@@ -45,17 +48,44 @@ int main(int argc, char* argv[])
     if (translator.load(QLocale(), QStringLiteral("qdonkey"), QStringLiteral("_"), QStringLiteral(":/i18n")))
         QGuiApplication::installTranslator(&translator);
 
+    AppSettings& settings = AppSettings::instance();
     auto* profiles = new CoreProfiles(&app);
     auto* client = new CoreClient(profiles, &app);
-    // the phone shows transfers and shared files; Kad/torrent/usenet row pushes are not wanted
-    client->setSubscription(eMule::Ipc::PushGroupTransfers | eMule::Ipc::PushGroupShared);
+    // the phone shows transfers and shared files; Kad/torrent/usenet row pushes are not wanted.
+    // Battery saving: no row pushes at all, the pages poll (slower) instead.
+    const auto subscribe = [client, &settings] {
+        client->setSubscription(settings.saving() ? 0 : eMule::Ipc::PushGroupTransfers | eMule::Ipc::PushGroupShared);
+    };
+    subscribe();
+    QObject::connect(&settings, &AppSettings::savingChanged, client, subscribe);
     auto* status = new StatusController(client, &app);
     auto* transfers = new TransfersController(client, &app);
     auto* search = new SearchController(client, &app);
     auto* rooms = new RoomsController(client, &app);
+    auto* roomMedia = new RoomMediaController(client, &app);
     auto* shared = new SharedController(client, &app);
     auto* streams = new StreamProxy(client, &app);
     auto* opener = new FileOpener(client, &app);
+
+    // finished downloads: a system notification while the app is not in front (the page shows
+    // a toast otherwise); the right to notify is asked for on the first login
+    const auto notify = [&settings](const QString& title, const QString& text) {
+        static int id = 1;
+        if (settings.notifyFinished() && QGuiApplication::applicationState() != Qt::ApplicationActive)
+            platform::notify(id++, title, text);
+    };
+    QObject::connect(transfers, &TransfersController::downloadFinished, &app, [notify](const QString& name) {
+        notify(QCoreApplication::translate("main", "Download finished"), name);
+    });
+    QObject::connect(transfers, &TransfersController::diskFull, &app, [notify](const QString& name) {
+        notify(QCoreApplication::translate("main", "Out of disk space"), name);
+    });
+    QObject::connect(client, &CoreClient::sessionStarted, &app, [&settings] {
+        static bool asked = false;
+        if (!asked && settings.notifyFinished())
+            platform::requestNotifications();
+        asked = true;
+    });
 
     // pair links (QR code / share) and ed3k links from other apps
     QDesktopServices::setUrlHandler(QStringLiteral("qdonkey"), client, "openUrl");
@@ -68,9 +98,11 @@ int main(int argc, char* argv[])
     TransfersController::s_instance = transfers;
     SearchController::s_instance = search;
     RoomsController::s_instance = rooms;
+    RoomMediaController::s_instance = roomMedia;
     SharedController::s_instance = shared;
     StreamProxy::s_instance = streams;
     FileOpener::s_instance = opener;
+    AppSettings::s_instance = &settings;
 
     // status bar data is wanted on every page
     status->setActive(true);

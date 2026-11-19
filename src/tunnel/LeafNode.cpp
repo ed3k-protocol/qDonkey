@@ -1,5 +1,6 @@
 #include "tunnel/LeafNode.h"
 
+#include "app/AppSettings.h"
 #include "core/Log.h"
 
 #include <QDateTime>
@@ -261,8 +262,9 @@ std::array<std::uint8_t, 32> LeafNode::seed()
 
 void LeafNode::onAppStateChanged(Qt::ApplicationState state)
 {
-    // tunnels are gone with CoreClient's sockets by now (it drops them first)
-    if (state == Qt::ApplicationSuspended && m_engine) {
+    // tunnels are gone with CoreClient's sockets by now (it drops them first); with a
+    // background grace CoreClient stops the leaf when it drops the link
+    if (state == Qt::ApplicationSuspended && m_engine && AppSettings::instance().backgroundGraceMs() == 0) {
         logInfo(QStringLiteral("ed3k leaf: app suspended, node down"));
         stop();
     }

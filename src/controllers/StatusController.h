@@ -2,7 +2,8 @@
 
 /// @file StatusController.h
 /// @brief What the desktop tray offers: rates, connection state of eD2K / Kad / ed3k,
-///        connect / disconnect, speed limits; plus seeking switch, core restart and log.
+///        connect / disconnect, speed limits; plus turtle (alternative speed), free space,
+///        ed3k credits, port test, seeking switch, core restart and log.
 
 #include "core/QmlInstance.h"
 #include "controllers/PollingController.h"
@@ -37,8 +38,26 @@ class StatusController : public PollingController, public QmlInstance<StatusCont
     Q_PROPERTY(int ed3kContacts READ ed3kContacts NOTIFY connectionChanged)
     Q_PROPERTY(double ed3kUsers READ ed3kUsers NOTIFY connectionChanged)
     Q_PROPERTY(QStringList appLog READ appLog NOTIFY appLogChanged)
+    /// turtle: altUpKb / altDownKb replace the limits (core prefs altSpeed*)
+    Q_PROPERTY(bool altSpeed READ altSpeed NOTIFY prefsChanged)
+    Q_PROPERTY(int altUpKb READ altUpKb NOTIFY prefsChanged)
+    Q_PROPERTY(int altDownKb READ altDownKb NOTIFY prefsChanged)
+    /// free bytes at the incoming folder, -1 unknown
+    Q_PROPERTY(double freeSpace READ freeSpace NOTIFY statsChanged)
+    Q_PROPERTY(QString freeSpacePath READ freeSpacePath NOTIFY statsChanged)
+    /// ed3k credits (credit.md) in use
+    Q_PROPERTY(bool creditInUse READ creditInUse NOTIFY connectionChanged)
+    /// µ credits, -1 not read yet
+    Q_PROPERTY(double creditBalance READ creditBalance NOTIFY connectionChanged)
+    Q_PROPERTY(QString creditText READ creditText NOTIFY connectionChanged)
+    /// PortNetwork running a test now, 0 none
+    Q_PROPERTY(int portTesting READ portTesting NOTIFY portTestingChanged)
 
 public:
+    /// TestPorts 224 networks (PortTestApi::Network)
+    enum PortNetwork { PortBitTorrent = 1, PortEd3k = 2, PortEd2k = 3 };
+    Q_ENUM(PortNetwork)
+
     explicit StatusController(CoreClient* client, QObject* parent = nullptr);
 
     [[nodiscard]] double downRate() const { return m_downRate; }
@@ -62,10 +81,25 @@ public:
     [[nodiscard]] int ed3kContacts() const;
     [[nodiscard]] double ed3kUsers() const;
     [[nodiscard]] QStringList appLog() const;
+    [[nodiscard]] bool altSpeed() const { return m_altSpeed; }
+    [[nodiscard]] int altUpKb() const { return m_altUpKb; }
+    [[nodiscard]] int altDownKb() const { return m_altDownKb; }
+    [[nodiscard]] double freeSpace() const;
+    [[nodiscard]] QString freeSpacePath() const;
+    [[nodiscard]] bool creditInUse() const;
+    [[nodiscard]] double creditBalance() const;
+    [[nodiscard]] QString creditText() const;
+    [[nodiscard]] int portTesting() const { return m_portTesting; }
 
     /// KiB/s, 0 = unlimited (the core may hold them to its ratio rule)
     Q_INVOKABLE void setLimits(int upKb, int downKb);
     Q_INVOKABLE void setDownloadSeeking(bool on);
+    /// Turtle on / off; the limits in force follow at once
+    Q_INVOKABLE void setAltSpeed(bool on);
+    /// KiB/s, 0 = unlimited
+    Q_INVOKABLE void setAltLimits(int upKb, int downKb);
+    /// Website port test from the core (~20 s): portTestDone
+    Q_INVOKABLE void testPorts(int network);
     Q_INVOKABLE void connectEd2k(bool on);
     Q_INVOKABLE void connectKad(bool on);
     Q_INVOKABLE void connectEd3k(bool on);
@@ -79,6 +113,9 @@ signals:
     void prefsChanged();
     void connectionChanged();
     void appLogChanged();
+    void portTestingChanged();
+    /// @p text: one line per address and port, or why it failed
+    void portTestDone(int network, bool ok, const QString& text);
 
 protected:
     void reload() override;
@@ -89,6 +126,7 @@ private:
     void loadPrefs();
     void loadConnection();
     void applyStats(const QCborMap& stats);
+    [[nodiscard]] static QString portResultText(const QCborMap& result);
 
     QCborMap m_stats;
     QCborMap m_conn;
@@ -102,6 +140,10 @@ private:
     int m_capDownKb = 1000;
     bool m_seeking = false;
     int m_tick = 0;
+    bool m_altSpeed = false;
+    int m_altUpKb = 10;
+    int m_altDownKb = 50;
+    int m_portTesting = 0;
 };
 
 } // namespace qdonkey

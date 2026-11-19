@@ -71,6 +71,15 @@ and the iOS 27 simulator runs arm64 only. The x86_64 simulator build links
 ("does not contain code for any platform ... runnable on this device"). Running on a simulator
 needs a Qt kit with arm64 simulator slices, or a real device.
 
+## Scanner, notifications
+
+- ZXing-C++ v3.1.1 comes through CMake `FetchContent` (network at configure). Offline:
+  `-DQDONKEY_WITH_SCANNER=OFF` (the scan page then says it cannot read codes), or
+  `-DFETCHCONTENT_SOURCE_DIR_ZXING=<checkout>`.
+- Android asks for `CAMERA` when the scanner opens and for `POST_NOTIFICATIONS` (API 33+) on the
+  first login; iOS asks for the camera and notifications the same way (Info.plist texts).
+- iOS links `UserNotifications` (`src/platform/Platform_ios.mm`, OBJCXX).
+
 ## Tests
 
 `tst_PairLink` and `tst_Live` are desktop only. On a device, connect to a core and check

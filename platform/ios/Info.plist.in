@@ -43,6 +43,11 @@
             </array>
         </dict>
     </array>
+    <!-- QR scanner (pair code) and pictures for room posts -->
+    <key>NSCameraUsageDescription</key>
+    <string>qDonkey reads the pair code of your eMule Qt core with the camera.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>qDonkey posts the pictures you pick to ed3k rooms.</string>
     <!-- a core on the home Wi-Fi -->
     <key>NSLocalNetworkUsageDescription</key>
     <string>qDonkey connects to your eMule Qt core on this network.</string>

@@ -5,6 +5,10 @@
 
 #include "IpcProtocol.h"
 
+#include <QCborArray>
+#include <QLocale>
+#include <QPointer>
+
 #include <algorithm>
 
 namespace qdonkey {
@@ -17,6 +21,8 @@ namespace {
 constexpr int kPollMs = 2000;
 /// connection maps are asked every n-th poll (pushes cover the rest)
 constexpr int kConnectionEvery = 5;
+/// prefs every n-th poll: turtle or limits set by another GUI, the scheduler
+constexpr int kPrefsEvery = 15;
 
 } // namespace
 
@@ -44,6 +50,44 @@ QString StatusController::serverName() const
 QStringList StatusController::appLog() const
 {
     return recentLog();
+}
+
+double StatusController::freeSpace() const
+{
+    const QCborValue free = m_stats.value(QStringLiteral("saveFolderSpace")).toMap()
+                                .value(QStringLiteral("incoming")).toMap().value(QStringLiteral("free"));
+    return free.isInteger() ? double(free.toInteger()) : -1.0;
+}
+
+QString StatusController::freeSpacePath() const
+{
+    return m_stats.value(QStringLiteral("saveFolderSpace")).toMap().value(QStringLiteral("incoming")).toMap()
+        .value(QStringLiteral("path")).toString();
+}
+
+bool StatusController::creditInUse() const
+{
+    return m_ed3k.value(QStringLiteral("credit")).toMap().value(QStringLiteral("configured")).toBool();
+}
+
+double StatusController::creditBalance() const
+{
+    return double(m_ed3k.value(QStringLiteral("credit")).toMap().value(QStringLiteral("balance")).toInteger(-1));
+}
+
+QString StatusController::creditText() const
+{
+    const QCborMap c = m_ed3k.value(QStringLiteral("credit")).toMap();
+    if (!c.value(QStringLiteral("configured")).toBool())
+        return c.value(QStringLiteral("enabled")).toBool() ? tr("not configured") : tr("off");
+    const qint64 m = c.value(QStringLiteral("balance")).toInteger(-1);
+    if (m < 0)
+        return tr("not read yet");
+    // µ credits, as the desktop: 12.345678
+    QString text = tr("%1.%2 credits").arg(QLocale().toString(m / 1'000'000)).arg(m % 1'000'000, 6, 10, QLatin1Char('0'));
+    if (c.value(QStringLiteral("overdrawn")).toBool())
+        text += u' ' + tr("(overdrawn)");
+    return text;
 }
 
 void StatusController::setLimits(int upKb, int downKb)
@@ -75,6 +119,57 @@ void StatusController::setDownloadSeeking(bool on)
     m_seeking = on;
     emit prefsChanged();
     call(std::move(msg));
+}
+
+void StatusController::setAltSpeed(bool on)
+{
+    IpcMessage msg(IpcMsgType::SetPreferences);
+    msg.append(QStringLiteral("altSpeed"));
+    msg.append(on);
+    m_altSpeed = on;
+    emit prefsChanged();
+    call(std::move(msg), [this](const QCborValue&) { loadPrefs(); });
+}
+
+void StatusController::setAltLimits(int upKb, int downKb)
+{
+    IpcMessage msg(IpcMsgType::SetPreferences);
+    msg.append(QStringLiteral("altSpeedUp"));
+    msg.append(qint64(std::max(upKb, 0)));
+    msg.append(QStringLiteral("altSpeedDown"));
+    msg.append(qint64(std::max(downKb, 0)));
+    m_altUpKb = std::max(upKb, 0);
+    m_altDownKb = std::max(downKb, 0);
+    emit prefsChanged();
+    call(std::move(msg));
+}
+
+void StatusController::testPorts(int network)
+{
+    if (m_portTesting != 0)
+        return;
+    m_portTesting = network;
+    emit portTestingChanged();
+    IpcMessage msg(IpcMsgType::TestPorts);
+    msg.append(qint64(network));
+    client()->request(std::move(msg), [this, self = QPointer(this), network](const IpcMessage& r) {
+        if (!self)
+            return;
+        m_portTesting = 0;
+        emit portTestingChanged();
+        if (CoreClient::ok(r)) {
+            emit portTestDone(network, true, portResultText(CoreClient::data(r).toMap()));
+            return;
+        }
+        QString why;
+        switch (r.isValid() && r.type() == IpcMsgType::Error ? r.fieldInt(0) : 0) {
+        case 4001: why = tr("BitTorrent is not running."); break;
+        case 4002: why = tr("The ed3k node is not running."); break;
+        case 4008: why = tr("eD2K has no TCP listen port."); break;
+        default: why = r.isValid() ? CoreClient::errorText(r) : tr("The link to the core dropped."); break;
+        }
+        emit portTestDone(network, false, why);
+    });
 }
 
 void StatusController::connectEd2k(bool on)
@@ -125,8 +220,11 @@ void StatusController::refreshLog()
 void StatusController::reload()
 {
     call(IpcMessage(IpcMsgType::GetStats), [this](const QCborValue& v) { applyStats(v.toMap()); });
-    if (m_tick++ % kConnectionEvery == 0)
+    if (m_tick % kConnectionEvery == 0)
         loadConnection();
+    if (m_tick > 0 && m_tick % kPrefsEvery == 0)
+        loadPrefs();
+    ++m_tick;
 }
 
 void StatusController::onPush(const IpcMessage& msg)
@@ -164,6 +262,9 @@ void StatusController::loadPrefs()
         m_capUpKb = std::max<int>(1, static_cast<int>(p.value(QStringLiteral("maxGraphUploadRate")).toInteger()));
         m_capDownKb = std::max<int>(1, static_cast<int>(p.value(QStringLiteral("maxGraphDownloadRate")).toInteger()));
         m_seeking = p.value(QStringLiteral("downloadSeeking")).toBool();
+        m_altSpeed = p.value(QStringLiteral("altSpeed")).toBool();
+        m_altUpKb = static_cast<int>(p.value(QStringLiteral("altSpeedUp")).toInteger(m_altUpKb));
+        m_altDownKb = static_cast<int>(p.value(QStringLiteral("altSpeedDown")).toInteger(m_altDownKb));
         emit prefsChanged();
     });
 }
@@ -191,6 +292,31 @@ void StatusController::applyStats(const QCborMap& stats)
     m_downRate = stats.value(QStringLiteral("rateDown")).toDouble() * 1024.0;
     m_upRate = stats.value(QStringLiteral("rateUp")).toDouble() * 1024.0;
     emit statsChanged();
+}
+
+QString StatusController::portResultText(const QCborMap& result)
+{
+    const qint64 tcpPort = result.value(QStringLiteral("tcpPort")).toInteger();
+    const qint64 udpPort = result.value(QStringLiteral("udpPort")).toInteger();
+    const auto one = [](const QString& proto, qint64 port, const QCborMap& r) {
+        const bool open = r.value(QStringLiteral("open")).toBool();
+        QString t = QStringLiteral("%1 %2: %3").arg(proto).arg(port).arg(open ? tr("open") : tr("closed"));
+        if (const QString why = r.value(QStringLiteral("reason")).toString(); !open && !why.isEmpty())
+            t += QStringLiteral(" (%1)").arg(why);
+        return t;
+    };
+    QStringList lines;
+    for (const QCborValue& v : result.value(QStringLiteral("targets")).toArray()) {
+        const QCborMap t = v.toMap();
+        QStringList parts;
+        if (t.contains(QStringLiteral("tcp")))
+            parts << one(QStringLiteral("TCP"), tcpPort, t.value(QStringLiteral("tcp")).toMap());
+        if (t.contains(QStringLiteral("udp")))
+            parts << one(QStringLiteral("UDP"), udpPort, t.value(QStringLiteral("udp")).toMap());
+        lines << QStringLiteral("IPv%1 %2\n  %3").arg(t.value(QStringLiteral("family")).toInteger())
+                     .arg(t.value(QStringLiteral("ip")).toString(), parts.join(QStringLiteral("\n  ")));
+    }
+    return lines.isEmpty() ? tr("No address was tested.") : lines.join(u'\n');
 }
 
 } // namespace qdonkey

@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import qDonkey
 
-// one ed3k room: posts, reply, send
+// one ed3k room: posts with their files (room.md §2.6), reply, send text or a file
 Page {
     id: page
     property string replyTo: ""
@@ -33,6 +34,11 @@ Page {
                     id: roomMenu
                     MenuItem { text: qsTr("Members"); onTriggered: members.open() }
                     MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
+                    MenuItem {
+                        text: qsTr("Files and History...")
+                        enabled: Rooms.current.owner === true
+                        onTriggered: limitsDialog.open()
+                    }
                     MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
                 }
             }
@@ -96,7 +102,18 @@ Page {
                             font.pixelSize: 12
                             Layout.maximumWidth: post.width * 0.7
                         }
+                        RoomMediaView {
+                            room: Rooms.currentRoom
+                            media: post.row.media || ({})
+                            maxWidth: post.width * 0.8 - 20
+                            onOpenImage: (source, name) => page.StackView.view.push(Qt.resolvedUrl("ImageViewerPage.qml"), { source: source, fileName: name })
+                            onOpenVideo: (source, name) => page.StackView.view.push(Qt.resolvedUrl("PlayerPage.qml"), { source: source, fileName: name })
+                            onOpenText: (text, name) => page.StackView.view.push(Qt.resolvedUrl("TextViewerPage.qml"), { initialText: text, fileName: name })
+                            onAskAdd: (root, name) => { addDialog.root = root; addDialog.name = name; addDialog.open() }
+                            onAskFetch: (root, name) => { fetchDialog.root = root; fetchDialog.name = name; fetchDialog.open() }
+                        }
                         Label {
+                            visible: text.length > 0
                             text: post.row.text
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
@@ -135,9 +152,26 @@ Page {
             ToolButton { text: "✕"; onClicked: page.replyTo = "" }
         }
 
+        ProgressBar {
+            visible: RoomMedia.sending
+            value: RoomMedia.sendProgress
+            Layout.fillWidth: true
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
+        }
+
         RowLayout {
             Layout.fillWidth: true
             Layout.margins: 6
+            ToolButton {
+                text: "📎"
+                font.pixelSize: 18
+                enabled: !RoomMedia.sending && (Rooms.current.mediaMax || 0) > 0 && Rooms.current.notAdmitted !== true
+                ToolTip.visible: hovered
+                ToolTip.text: (Rooms.current.mediaMax || 0) > 0 ? qsTr("Send a picture, a video or a file")
+                                                                : qsTr("This room takes no files")
+                onClicked: attachDialog.open()
+            }
             TextArea {
                 id: input
                 placeholderText: qsTr("Message")
@@ -183,6 +217,86 @@ Page {
                 text: (row.nick || row.key.substring(0, 10)) + (row.moderator ? " ★" : "")
             }
         }
+    }
+
+    FileDialog {
+        id: attachDialog
+        title: qsTr("Send to the Room")
+        nameFilters: Rooms.current.files ? [qsTr("Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)"),
+                                            qsTr("Files (*.txt *.nzb *.dlc *.torrent)"), qsTr("All files (*)")]
+                                         : [qsTr("Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)")]
+        onAccepted: {
+            RoomMedia.send(Rooms.currentRoom, selectedFile, input.text, page.replyTo,
+                           Rooms.current.mediaMax || 0, Rooms.current.files === true)
+        }
+    }
+    Connections {
+        target: RoomMedia
+        function onSent() { input.text = ""; page.replyTo = "" }
+    }
+
+    Dialog {
+        id: fetchDialog
+        property string root
+        property string name
+        anchors.centerIn: parent
+        title: qsTr("Download this file?")
+        standardButtons: Dialog.Yes | Dialog.No
+        Label { text: fetchDialog.name; wrapMode: Text.WrapAnywhere; width: 260 }
+        onAccepted: RoomMedia.fetch(Rooms.currentRoom, root)
+    }
+
+    Dialog {
+        id: addDialog
+        property string root
+        property string name
+        anchors.centerIn: parent
+        title: qsTr("Add to the core's downloads?")
+        standardButtons: Dialog.Yes | Dialog.No
+        Label {
+            width: 260
+            wrapMode: Text.Wrap
+            text: qsTr("%1 goes to the core, which adds what it lists.").arg(addDialog.name)
+        }
+        onAccepted: RoomMedia.addToCore(root, name)
+    }
+
+    // owner: room.md §2.6 / §4.6 limits, as the desktop's Room Info
+    Dialog {
+        id: limitsDialog
+        anchors.centerIn: parent
+        title: qsTr("Files and History")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        width: Math.min(page.width - 32, 360)
+        onAboutToShow: {
+            mediaMb.value = Math.round((Rooms.current.mediaMax || 0) / 1048576 * 10)
+            hours.value = Rooms.current.keepHours || 24
+            postsKept.value = Rooms.current.keepPosts || 1000
+            filesBox.checked = Rooms.current.files === true
+        }
+        GridLayout {
+            anchors.fill: parent
+            columns: 2
+            Label { text: qsTr("Largest file (MiB, 0 = none)") ; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            SpinBox {
+                id: mediaMb
+                from: 0; to: 160; stepSize: 5
+                // tenths of a MiB: 6.5 MiB is the usual size
+                textFromValue: (v) => (v / 10).toLocaleString(Qt.locale(), 'f', 1)
+                valueFromText: (t) => Math.round(Number.fromLocaleString(Qt.locale(), t) * 10)
+            }
+            Label { text: qsTr("History (hours)"); Layout.fillWidth: true }
+            SpinBox { id: hours; from: 24; to: 720; stepSize: 24 }
+            Label { text: qsTr("History (posts)"); Layout.fillWidth: true }
+            SpinBox { id: postsKept; from: 1000; to: 10000; stepSize: 500 }
+            CheckBox {
+                id: filesBox
+                text: qsTr("Small files too (text, download lists)")
+                Layout.columnSpan: 2
+            }
+        }
+        onAccepted: Rooms.setLimits(Rooms.currentRoom, Math.round(mediaMb.value / 10 * 1048576),
+                                    hours.value, postsKept.value, filesBox.checked)
     }
 
     Dialog {

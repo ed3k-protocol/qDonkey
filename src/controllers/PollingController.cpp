@@ -1,7 +1,9 @@
 #include "controllers/PollingController.h"
 
+#include "app/AppSettings.h"
 #include "core/CoreClient.h"
 
+#include <QGuiApplication>
 #include <QPointer>
 
 namespace qdonkey {
@@ -12,8 +14,16 @@ PollingController::PollingController(CoreClient* client, int pollMs, QObject* pa
     : QObject(parent)
     , m_client(client)
 {
-    m_timer.setInterval(pollMs);
-    connect(&m_timer, &QTimer::timeout, this, &PollingController::refresh);
+    // battery saving polls slower
+    const AppSettings& settings = AppSettings::instance();
+    m_timer.setInterval(settings.pollMs(pollMs));
+    connect(&settings, &AppSettings::savingChanged, this,
+            [this, pollMs] { m_timer.setInterval(AppSettings::instance().pollMs(pollMs)); });
+    // in the background (link kept for notifications) pages are not polled: pushes only
+    connect(&m_timer, &QTimer::timeout, this, [this] {
+        if (QGuiApplication::applicationState() != Qt::ApplicationSuspended)
+            refresh();
+    });
     connect(client, &CoreClient::sessionStarted, this, &PollingController::refresh);
     connect(client, &CoreClient::stateChanged, this, &PollingController::onStateChanged);
     connect(client, &CoreClient::push, this, &PollingController::onPush);

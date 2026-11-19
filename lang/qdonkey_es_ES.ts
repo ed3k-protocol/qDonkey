@@ -67,9 +67,13 @@
         <translation>Añadir un núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="115"/>
         <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Copy the link and paste it here, or enter the address by hand.</source>
-        <translation>En el ordenador: eMule Qt › Opciones › General › Núcleo › Crear script de conexión › Emparejar teléfono. Copia el enlace y pégalo aquí, o introduce la dirección a mano.</translation>
+        <translation type="vanished">En el ordenador: eMule Qt › Opciones › General › Núcleo › Crear script de conexión › Emparejar teléfono. Copia el enlace y pégalo aquí, o introduce la dirección a mano.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="115"/>
+        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
+        <translation>En el ordenador: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Escanea el código QR, pega el enlace o introduce la dirección a mano.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectPage.qml" line="134"/>
@@ -82,54 +86,64 @@
         <translation>Emparejar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="149"/>
+        <location filename="../qml/ConnectPage.qml" line="147"/>
+        <source>Scan QR Code</source>
+        <translation>Escanear código QR</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="155"/>
         <source>That is not a qDonkey pair link.</source>
         <translation>Eso no es un enlace de emparejamiento de qDonkey.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="160"/>
+        <location filename="../qml/ConnectPage.qml" line="165"/>
         <source>Address</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="163"/>
+        <location filename="../qml/ConnectPage.qml" line="168"/>
         <source>IP address or name</source>
         <translation>Dirección IP o nombre</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="167"/>
+        <location filename="../qml/ConnectPage.qml" line="172"/>
         <source>Port</source>
         <translation>Puerto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="175"/>
+        <location filename="../qml/ConnectPage.qml" line="180"/>
         <source>Token</source>
         <translation>Token</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="179"/>
+        <location filename="../qml/ConnectPage.qml" line="184"/>
         <source>core token</source>
         <translation>token del núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="184"/>
+        <location filename="../qml/ConnectPage.qml" line="189"/>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="192"/>
+        <location filename="../qml/ConnectPage.qml" line="197"/>
         <source>Not at home? The core must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
         <translation>¿No estás en casa? El núcleo debe ser accesible: la misma Wi-Fi, una VPN como Tailscale o WireGuard en ambos dispositivos, o un puerto redirigido.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="203"/>
+        <location filename="../qml/ConnectPage.qml" line="208"/>
         <source>Chat Only (no own core)</source>
         <translation>Solo chat (sin núcleo propio)</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="215"/>
+        <location filename="../qml/ConnectPage.qml" line="220"/>
         <source>Forget %1?</source>
         <translation>¿Olvidar %1?</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectPage.qml" line="228"/>
+        <source>Point the camera at the Pair Phone code on the computer</source>
+        <translation>Apunta la cámara al código de Pair Phone en el ordenador</translation>
     </message>
 </context>
 <context>
@@ -141,6 +155,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="25"/>
+        <location filename="../qml/CorePage.qml" line="59"/>
         <source>ed3k</source>
         <translation>ed3k</translation>
     </message>
@@ -151,6 +166,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="31"/>
+        <location filename="../qml/CorePage.qml" line="58"/>
         <source>eD2K</source>
         <translation>eD2K</translation>
     </message>
@@ -175,114 +191,253 @@
         <translation>tras cortafuegos</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="42"/>
+        <location filename="../qml/CorePage.qml" line="43"/>
+        <source>ed3k credits: %1</source>
+        <translation>Créditos ed3k: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="48"/>
         <source>Connect All</source>
         <translation>Conectar todo</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="43"/>
+        <location filename="../qml/CorePage.qml" line="49"/>
         <source>Disconnect All</source>
         <translation>Desconectar todo</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="49"/>
+        <location filename="../qml/CorePage.qml" line="53"/>
+        <source>Test Ports...</source>
+        <translation>Probar puertos...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="60"/>
+        <source>BitTorrent</source>
+        <translation>BitTorrent</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="71"/>
+        <source>Testing, up to 20 s...</source>
+        <translation>Probando, hasta 20 s...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="79"/>
         <source>Speed Limits</source>
         <translation>Límites de velocidad</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="56"/>
+        <location filename="../qml/CorePage.qml" line="86"/>
         <source>Upload</source>
         <translation>Subida</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="66"/>
-        <location filename="../qml/CorePage.qml" line="77"/>
+        <location filename="../qml/CorePage.qml" line="97"/>
+        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="136"/>
+        <location filename="../qml/CorePage.qml" line="137"/>
         <source>%1 KiB/s</source>
         <translation>%1 KiB/s</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="66"/>
-        <location filename="../qml/CorePage.qml" line="77"/>
+        <location filename="../qml/CorePage.qml" line="97"/>
+        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="136"/>
+        <location filename="../qml/CorePage.qml" line="137"/>
         <source>unlimited</source>
         <translation>ilimitado</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="67"/>
+        <location filename="../qml/CorePage.qml" line="98"/>
         <source>Download</source>
         <translation>Descarga</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="79"/>
+        <location filename="../qml/CorePage.qml" line="111"/>
         <source>Unlimited</source>
         <translation>Ilimitado</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="87"/>
+        <location filename="../qml/CorePage.qml" line="119"/>
+        <source>Turtle mode</source>
+        <translation>Modo tortuga</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="125"/>
+        <source>Limits...</source>
+        <translation>Límites...</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="134"/>
+        <source>In force: </source>
+        <translation>En vigor: </translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="134"/>
+        <source>When on: </source>
+        <translation>Cuando está activo: </translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="135"/>
+        <source>upload %1, download %2</source>
+        <translation>subida %1, bajada %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="143"/>
         <source>Playback</source>
         <translation>Reproducción</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="94"/>
+        <location filename="../qml/CorePage.qml" line="150"/>
         <source>Seeking in downloads</source>
         <translation>Búsqueda de posición en descargas</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="99"/>
+        <location filename="../qml/CorePage.qml" line="155"/>
         <source>Playing an unfinished download fetches the part you watch first.</source>
         <translation>Al reproducir una descarga sin terminar se descarga primero la parte que estás viendo.</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="109"/>
+        <location filename="../qml/CorePage.qml" line="165"/>
         <source>Session</source>
         <translation>Sesión</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="116"/>
+        <location filename="../qml/CorePage.qml" line="172"/>
         <source>Downloaded</source>
         <translation>Descargado</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="118"/>
+        <location filename="../qml/CorePage.qml" line="174"/>
         <source>Uploaded</source>
         <translation>Subido</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="120"/>
+        <location filename="../qml/CorePage.qml" line="176"/>
+        <source>Free space</source>
+        <translation>Espacio libre</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="178"/>
+        <source>n/a</source>
+        <translation>n/d</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="184"/>
         <source>Core running for</source>
         <translation>Núcleo en ejecución desde hace</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="122"/>
+        <location filename="../qml/CorePage.qml" line="186"/>
         <source>Core version</source>
         <translation>Versión del núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="128"/>
+        <location filename="../qml/CorePage.qml" line="192"/>
+        <source>App</source>
+        <translation>App</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="199"/>
+        <source>Battery saving</source>
+        <translation>Ahorro de batería</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>On</source>
+        <translation>Activado</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="201"/>
+        <source>Like the phone</source>
+        <translation>Como el teléfono</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="212"/>
+        <source>Saving now: lists refresh less often, no live list updates, room pictures load on a tap, the ed3k node sleeps on a direct link.</source>
+        <translation>Ahorrando ahora: las listas se actualizan menos, sin actualizaciones en vivo, las imágenes de la sala se cargan al tocar, el nodo ed3k duerme en un enlace directo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="214"/>
+        <source>Not saving now.</source>
+        <translation>No se está ahorrando.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="215"/>
+        <source>The phone saves power.</source>
+        <translation>El teléfono ahorra energía.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="216"/>
+        <source>The phone does not save power.</source>
+        <translation>El teléfono no ahorra energía.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="220"/>
+        <source>Tell me when a download finishes</source>
+        <translation>Avisarme cuando termine una descarga</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="225"/>
+        <source>Load room pictures by themselves</source>
+        <translation>Cargar imágenes de la sala automáticamente</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="233"/>
         <source>Core</source>
         <translation>Núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="134"/>
+        <location filename="../qml/CorePage.qml" line="239"/>
         <source>Switch Core / Disconnect</source>
         <translation>Cambiar núcleo / Desconectar</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="135"/>
+        <location filename="../qml/CorePage.qml" line="240"/>
         <source>Restart Core...</source>
         <translation>Reiniciar núcleo...</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="137"/>
+        <location filename="../qml/CorePage.qml" line="242"/>
         <source>App Log</source>
         <translation>Registro de la app</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="155"/>
+        <location filename="../qml/CorePage.qml" line="260"/>
+        <source>Turtle Limits</source>
+        <translation>Límites tortuga</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="268"/>
+        <source>Upload (KiB/s, 0 = unlimited)</source>
+        <translation>Subida (KiB/s, 0 = sin límite)</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="270"/>
+        <source>Download (KiB/s, 0 = unlimited)</source>
+        <translation>Bajada (KiB/s, 0 = sin límite)</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="279"/>
+        <source>Port Test: %1</source>
+        <translation>Prueba de puertos: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="281"/>
+        <source>Port Test Failed</source>
+        <translation>Falló la prueba de puertos</translation>
+    </message>
+    <message>
+        <location filename="../qml/CorePage.qml" line="303"/>
         <source>Restart the core?</source>
         <translation>¿Reiniciar el núcleo?</translation>
     </message>
     <message>
-        <location filename="../qml/CorePage.qml" line="157"/>
+        <location filename="../qml/CorePage.qml" line="305"/>
         <source>Transfers pause for a moment; the app reconnects by itself.</source>
         <translation>Las transferencias se pausan un momento; la app se reconecta sola.</translation>
     </message>
@@ -308,65 +463,141 @@
         <translation>Descargando %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="58"/>
+        <location filename="../qml/Main.qml" line="59"/>
+        <source>Download finished: %1</source>
+        <translation>Descarga terminada: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="61"/>
+        <source>Out of disk space: %1</source>
+        <translation>Sin espacio en disco: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="72"/>
         <source>%1 in %2: %3</source>
         <translation>%1 en %2: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="77"/>
+        <location filename="../qml/Main.qml" line="91"/>
         <source>via ed3k</source>
         <translation>por ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="81"/>
+        <location filename="../qml/Main.qml" line="95"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>Conectado por el túnel ed3k (sin enlace directo con el núcleo)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="135"/>
+        <location filename="../qml/Main.qml" line="149"/>
         <source>Transfers</source>
         <translation>Transferencias</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="136"/>
+        <location filename="../qml/Main.qml" line="150"/>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Rooms (%1)</source>
         <translation>Salas (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Rooms</source>
         <translation>Salas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="138"/>
+        <location filename="../qml/Main.qml" line="152"/>
         <source>Shared</source>
         <translation>Compartidos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="139"/>
+        <location filename="../qml/Main.qml" line="153"/>
         <source>Core</source>
         <translation>Núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="158"/>
+        <location filename="../qml/Main.qml" line="172"/>
         <source>Fetching file...</source>
         <translation>Obteniendo archivo...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="160"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
 </context>
 <context>
+    <name>Platform</name>
+    <message>
+        <location filename="../src/platform/Platform.cpp" line="76"/>
+        <source>Downloads</source>
+        <translation>Descargas</translation>
+    </message>
+</context>
+<context>
+    <name>RoomMediaView</name>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="135"/>
+        <source>Loading %1...</source>
+        <translation>Cargando %1...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="137"/>
+        <source>Tap to show the picture (%1)</source>
+        <translation>Toca para mostrar la imagen (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="138"/>
+        <source>Picture not found, tap to try again (%1)</source>
+        <translation>Imagen no encontrada, toca para reintentar (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="139"/>
+        <source>Tap to download the picture (%1)</source>
+        <translation>Toca para descargar la imagen (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="141"/>
+        <source>▶ Tap to show the video (%1)</source>
+        <translation>▶ Toca para mostrar el vídeo (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="142"/>
+        <source>Video not found, tap to try again (%1)</source>
+        <translation>Vídeo no encontrado, toca para reintentar (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="143"/>
+        <source>▶ Tap to download the video (%1)</source>
+        <translation>▶ Toca para descargar el vídeo (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="146"/>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="146"/>
+        <source>Add to Core</source>
+        <translation>Añadir al núcleo</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="147"/>
+        <source>Not found, tap to try again</source>
+        <translation>No encontrado, toca para reintentar</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/RoomMediaView.qml" line="148"/>
+        <source>Download</source>
+        <translation>Descarga</translation>
+    </message>
+</context>
+<context>
     <name>RoomPage</name>
     <message numerus="yes">
-        <location filename="../qml/RoomPage.qml" line="23"/>
+        <location filename="../qml/RoomPage.qml" line="24"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n miembro</numerusform>
@@ -374,73 +605,149 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="24"/>
+        <location filename="../qml/RoomPage.qml" line="25"/>
         <source>you: %1</source>
         <translation>tú: %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="34"/>
-        <location filename="../qml/RoomPage.qml" line="179"/>
+        <location filename="../qml/RoomPage.qml" line="35"/>
+        <location filename="../qml/RoomPage.qml" line="213"/>
         <source>Members</source>
         <translation>Miembros</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="35"/>
+        <location filename="../qml/RoomPage.qml" line="36"/>
         <source>Change Nick...</source>
         <translation>Cambiar apodo...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="36"/>
+        <location filename="../qml/RoomPage.qml" line="38"/>
+        <source>Files and History...</source>
+        <translation>Archivos e historial...</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="42"/>
         <source>Leave Room</source>
         <translation>Salir de la sala</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="48"/>
+        <location filename="../qml/RoomPage.qml" line="54"/>
         <source>Not admitted yet: ask a moderator for an admit code.</source>
         <translation>Aún no admitido: pide a un moderador un código de admisión.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="49"/>
+        <location filename="../qml/RoomPage.qml" line="55"/>
         <source>Waiting for the room key from a member.</source>
         <translation>Esperando la clave de la sala de un miembro.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="93"/>
+        <location filename="../qml/RoomPage.qml" line="99"/>
         <source>earlier post</source>
         <translation>mensaje anterior</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="124"/>
+        <location filename="../qml/RoomPage.qml" line="141"/>
         <source>No posts in the last day</source>
         <translation>No hay mensajes en el último día</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="125"/>
+        <location filename="../qml/RoomPage.qml" line="142"/>
         <source>Long-press a post to reply.</source>
         <translation>Mantén pulsado un mensaje para responder.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="134"/>
+        <location filename="../qml/RoomPage.qml" line="151"/>
         <source>Reply to %1</source>
         <translation>Responder a %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="143"/>
+        <location filename="../qml/RoomPage.qml" line="171"/>
+        <source>Send a picture, a video or a file</source>
+        <translation>Enviar una imagen, un vídeo o un archivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="172"/>
+        <source>This room takes no files</source>
+        <translation>Esta sala no admite archivos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="177"/>
         <source>Message</source>
         <translation>Mensaje</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="162"/>
+        <location filename="../qml/RoomPage.qml" line="196"/>
         <source>Send</source>
         <translation>Enviar</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="191"/>
+        <location filename="../qml/RoomPage.qml" line="224"/>
+        <source>Send to the Room</source>
+        <translation>Enviar a la sala</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="225"/>
+        <location filename="../qml/RoomPage.qml" line="227"/>
+        <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
+        <translation>Imágenes y vídeos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="226"/>
+        <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
+        <translation>Archivos (*.txt *.nzb *.dlc *.torrent)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="226"/>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="243"/>
+        <source>Download this file?</source>
+        <translation>¿Descargar este archivo?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="254"/>
+        <source>Add to the core&apos;s downloads?</source>
+        <translation>¿Añadir a las descargas del núcleo?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="259"/>
+        <source>%1 goes to the core, which adds what it lists.</source>
+        <translation>%1 se envía al núcleo, que añade lo que contiene.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="268"/>
+        <source>Files and History</source>
+        <translation>Archivos e historial</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="280"/>
+        <source>Largest file (MiB, 0 = none)</source>
+        <translation>Archivo más grande (MiB, 0 = ninguno)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="288"/>
+        <source>History (hours)</source>
+        <translation>Historial (horas)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="290"/>
+        <source>History (posts)</source>
+        <translation>Historial (mensajes)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="294"/>
+        <source>Small files too (text, download lists)</source>
+        <translation>También archivos pequeños (texto, listas de descargas)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="305"/>
         <source>Nick in This Room</source>
         <translation>Apodo en esta sala</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="200"/>
+        <location filename="../qml/RoomPage.qml" line="314"/>
         <source>Leave this room?</source>
         <translation>¿Salir de esta sala?</translation>
     </message>
@@ -552,6 +859,54 @@
     </message>
 </context>
 <context>
+    <name>ScanPopup</name>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="12"/>
+        <source>Point the camera at the code</source>
+        <translation>Apunta la cámara al código</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="85"/>
+        <source>This build cannot read QR codes.</source>
+        <translation>Esta versión no puede leer códigos QR.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="86"/>
+        <source>No camera found.</source>
+        <translation>No se encontró ninguna cámara.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="87"/>
+        <source>Camera access is off. Allow it in the phone&apos;s settings, or pick a screenshot of the code.</source>
+        <translation>El acceso a la cámara está desactivado. Permítelo en los ajustes del teléfono o elige una captura del código.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="94"/>
+        <source>Pick Picture...</source>
+        <translation>Elegir imagen...</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="98"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="108"/>
+        <source>No QR code in that picture.</source>
+        <translation>No hay ningún código QR en esa imagen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="115"/>
+        <source>Picture with a QR Code</source>
+        <translation>Imagen con un código QR</translation>
+    </message>
+    <message>
+        <location filename="../qml/ScanPopup.qml" line="116"/>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp)</source>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.webp)</translation>
+    </message>
+</context>
+<context>
     <name>SearchPage</name>
     <message>
         <location filename="../qml/SearchPage.qml" line="19"/>
@@ -638,7 +993,7 @@
 <context>
     <name>TextViewerPage</name>
     <message>
-        <location filename="../qml/TextViewerPage.qml" line="42"/>
+        <location filename="../qml/TextViewerPage.qml" line="49"/>
         <source>Only the start of the file is shown.</source>
         <translation>Solo se muestra el principio del archivo.</translation>
     </message>
@@ -666,6 +1021,11 @@
         <translation>Fallido</translation>
     </message>
     <message>
+        <location filename="../qml/TransfersPage.qml" line="16"/>
+        <source>Failed: %1</source>
+        <translation>Falló: %1</translation>
+    </message>
+    <message>
         <location filename="../qml/TransfersPage.qml" line="17"/>
         <source>%1 of %2 sources</source>
         <translation>%1 de %2 fuentes</translation>
@@ -682,169 +1042,226 @@
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Low</source>
         <translation>Baja</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>High</source>
         <translation>Alta</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Very high</source>
         <translation>Muy alta</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="153"/>
+        <location filename="../qml/TransfersPage.qml" line="196"/>
         <source>Very low</source>
         <translation>Muy baja</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="33"/>
         <source>Downloads (%1)</source>
-        <translation>Descargas (%1)</translation>
+        <translation type="vanished">Descargas (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="34"/>
+        <location filename="../qml/TransfersPage.qml" line="38"/>
+        <source>ed3k (%1)</source>
+        <translation>ed3k (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="39"/>
+        <source>eD2K (%1)</source>
+        <translation>eD2K (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="40"/>
         <source>Uploads (%1)</source>
         <translation>Subidas (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="41"/>
+        <location filename="../qml/TransfersPage.qml" line="47"/>
         <source>Add ed3k Link...</source>
         <translation>Añadir enlace ed3k...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="42"/>
+        <location filename="../qml/TransfersPage.qml" line="48"/>
         <source>Pause All</source>
         <translation>Pausar todo</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="43"/>
+        <location filename="../qml/TransfersPage.qml" line="49"/>
         <source>Resume All</source>
         <translation>Reanudar todo</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="44"/>
+        <location filename="../qml/TransfersPage.qml" line="50"/>
         <source>Clear Completed</source>
         <translation>Quitar completadas</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="71"/>
+        <location filename="../qml/TransfersPage.qml" line="62"/>
+        <source>All categories</source>
+        <translation>Todas las categorías</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="101"/>
         <source>No ed3k downloads</source>
         <translation>No hay descargas ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="71"/>
+        <location filename="../qml/TransfersPage.qml" line="101"/>
         <source>The ed3k node is off</source>
         <translation>El nodo ed3k está desactivado</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="72"/>
+        <location filename="../qml/TransfersPage.qml" line="102"/>
         <source>Find files under Search, or add an ed3k link.</source>
         <translation>Busca archivos en Buscar o añade un enlace ed3k.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="73"/>
+        <location filename="../qml/TransfersPage.qml" line="103"/>
         <source>Turn it on under Core.</source>
         <translation>Actívalo en Núcleo.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="85"/>
+        <location filename="../qml/TransfersPage.qml" line="115"/>
+        <source>No eD2K downloads</source>
+        <translation>Sin descargas eD2K</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="116"/>
+        <source>eD2K downloads are added on the computer or by link.</source>
+        <translation>Las descargas eD2K se añaden en el ordenador o mediante un enlace.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="128"/>
         <source>Waiting</source>
         <translation>En espera</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="85"/>
+        <location filename="../qml/TransfersPage.qml" line="128"/>
         <source>Uploading</source>
         <translation>Subiendo</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="95"/>
+        <location filename="../qml/TransfersPage.qml" line="138"/>
         <source>#%1 in queue</source>
         <translation>N.º %1 en la cola</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="100"/>
+        <location filename="../qml/TransfersPage.qml" line="143"/>
         <source>Nothing uploading</source>
         <translation>No se está subiendo nada</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="126"/>
+        <location filename="../qml/TransfersPage.qml" line="169"/>
         <source>Priority: %1</source>
         <translation>Prioridad: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="130"/>
+        <location filename="../qml/TransfersPage.qml" line="173"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="130"/>
+        <location filename="../qml/TransfersPage.qml" line="173"/>
         <source>Play / Open While Downloading</source>
         <translation>Reproducir / Abrir mientras se descarga</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="141"/>
+        <location filename="../qml/TransfersPage.qml" line="184"/>
         <source>Resume</source>
         <translation>Reanudar</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="141"/>
+        <location filename="../qml/TransfersPage.qml" line="184"/>
         <source>Pause</source>
         <translation>Pausar</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="160"/>
+        <location filename="../qml/TransfersPage.qml" line="205"/>
+        <source>Category</source>
+        <translation>Categoría</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="219"/>
         <source>Remove from List</source>
         <translation>Quitar de la lista</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="160"/>
+        <location filename="../qml/TransfersPage.qml" line="219"/>
         <source>Cancel Download</source>
         <translation>Cancelar descarga</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="170"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
         <source>Cancel this download?</source>
         <translation>¿Cancelar esta descarga?</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="178"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
+        <source>Remove from the list?</source>
+        <translation>¿Quitar de la lista?</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="237"/>
         <source>Seeking is off</source>
         <translation>La búsqueda de posición está desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="183"/>
+        <location filename="../qml/TransfersPage.qml" line="242"/>
         <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
         <translation>Las partes aún no descargadas se reproducen como silencio o basura. Activa &quot;Búsqueda de posición en descargas&quot; en Núcleo para descargarlas primero.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="191"/>
+        <location filename="../qml/TransfersPage.qml" line="250"/>
         <source>Add ed3k Link</source>
         <translation>Añadir enlace ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="202"/>
+        <location filename="../qml/TransfersPage.qml" line="262"/>
         <source>Paste</source>
         <translation>Pegar</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="263"/>
+        <source>Scan QR Code</source>
+        <translation>Escanear código QR</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="271"/>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
+        <translation>Apunta la cámara al código QR del enlace ed3k</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <location filename="../src/main.cpp" line="78"/>
+        <source>Download finished</source>
+        <translation>Descarga terminada</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="81"/>
+        <source>Out of disk space</source>
+        <translation>Sin espacio en disco</translation>
     </message>
 </context>
 <context>
     <name>qdonkey::CoreClient</name>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="55"/>
+        <location filename="../src/core/CoreClient.cpp" line="57"/>
         <source>The core does not answer</source>
         <translation>El núcleo no responde</translation>
     </message>
@@ -853,72 +1270,72 @@
         <translation type="vanished">Sin respuesta directa</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="66"/>
+        <location filename="../src/core/CoreClient.cpp" line="71"/>
         <source>No handshake answer</source>
         <translation>Sin respuesta al handshake</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="82"/>
+        <location filename="../src/core/CoreClient.cpp" line="87"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="85"/>
+        <location filename="../src/core/CoreClient.cpp" line="90"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>Conectando con %1 (directo y por ed3k)...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="86"/>
+        <location filename="../src/core/CoreClient.cpp" line="91"/>
         <source>Connecting to %1...</source>
         <translation>Conectando a %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="86"/>
+        <location filename="../src/core/CoreClient.cpp" line="91"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>Conectando a %1 por ed3k...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="87"/>
+        <location filename="../src/core/CoreClient.cpp" line="92"/>
         <source>Logging in...</source>
         <translation>Iniciando sesión...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="89"/>
+        <location filename="../src/core/CoreClient.cpp" line="94"/>
         <source>Connected to %1</source>
         <translation>Conectado a %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="89"/>
+        <location filename="../src/core/CoreClient.cpp" line="94"/>
         <source>Connected to %1 via ed3k</source>
         <translation>Conectado a %1 por ed3k</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="90"/>
+        <location filename="../src/core/CoreClient.cpp" line="95"/>
         <source>The core&apos;s certificate changed</source>
         <translation>El certificado del núcleo ha cambiado</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="91"/>
+        <location filename="../src/core/CoreClient.cpp" line="96"/>
         <source>The core refused the token</source>
         <translation>El núcleo rechazó el token</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="219"/>
+        <location filename="../src/core/CoreClient.cpp" line="224"/>
         <source>Not connected to the core</source>
         <translation>No conectado al núcleo</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="253"/>
+        <location filename="../src/core/CoreClient.cpp" line="258"/>
         <source>tunnel only</source>
         <translation>solo túnel</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="282"/>
+        <location filename="../src/core/CoreClient.cpp" line="287"/>
         <source>Connection refused</source>
         <translation>Conexión rechazada</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="390"/>
+        <location filename="../src/core/CoreClient.cpp" line="396"/>
         <source>Connection to the core lost</source>
         <translation>Se perdió la conexión con el núcleo</translation>
     </message>
@@ -970,14 +1387,64 @@
     </message>
 </context>
 <context>
+    <name>qdonkey::RoomMediaController</name>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="120"/>
+        <source>The file is not loaded yet</source>
+        <translation>El archivo aún no está cargado</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="150"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="217"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="266"/>
+        <source>The link to the core dropped</source>
+        <translation>Se perdió la conexión con el núcleo</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="153"/>
+        <source>%1: the links go to the core&apos;s hoster downloads</source>
+        <translation>%1: los enlaces van a las descargas de alojadores del núcleo</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="154"/>
+        <source>%1 added to the core&apos;s downloads</source>
+        <translation>%1 añadido a las descargas del núcleo</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="166"/>
+        <source>Cannot read this file</source>
+        <translation>No se puede leer este archivo</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="171"/>
+        <source>This room takes no files</source>
+        <translation>Esta sala no admite archivos</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="175"/>
+        <source>Too large for this room: at most %1 MiB</source>
+        <translation>Demasiado grande para esta sala: máximo %1 MiB</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="196"/>
+        <source>This room takes pictures and videos only</source>
+        <translation>Esta sala solo admite imágenes y vídeos</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="234"/>
+        <source>Cannot write the app cache</source>
+        <translation>No se puede escribir la caché de la app</translation>
+    </message>
+</context>
+<context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="47"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="52"/>
         <source>Unnamed room</source>
         <translation>Sala sin nombre</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="187"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="219"/>
         <source>Room state changed</source>
         <translation>El estado de la sala ha cambiado</translation>
     </message>
@@ -1008,6 +1475,77 @@
         <location filename="../src/controllers/SearchController.cpp" line="172"/>
         <source>Search failed</source>
         <translation>La búsqueda falló</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::StatusController</name>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="82"/>
+        <source>not configured</source>
+        <translation>no configurado</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="82"/>
+        <source>off</source>
+        <translation>desactivado</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="85"/>
+        <source>not read yet</source>
+        <translation>aún no leído</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="87"/>
+        <source>%1.%2 credits</source>
+        <translation>%1.%2 créditos</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="89"/>
+        <source>(overdrawn)</source>
+        <translation>(en descubierto)</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="166"/>
+        <source>BitTorrent is not running.</source>
+        <translation>BitTorrent no está en ejecución.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="167"/>
+        <source>The ed3k node is not running.</source>
+        <translation>El nodo ed3k no está en ejecución.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="168"/>
+        <source>eD2K has no TCP listen port.</source>
+        <translation>eD2K no tiene puerto de escucha TCP.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="169"/>
+        <source>The link to the core dropped.</source>
+        <translation>Se perdió la conexión con el núcleo.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="303"/>
+        <source>open</source>
+        <translation>abierto</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="303"/>
+        <source>closed</source>
+        <translation>cerrado</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/StatusController.cpp" line="319"/>
+        <source>No address was tested.</source>
+        <translation>No se probó ninguna dirección.</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::TransfersController</name>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="106"/>
+        <source>No category</source>
+        <translation>Sin categoría</translation>
     </message>
 </context>
 <context>

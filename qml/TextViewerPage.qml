@@ -9,8 +9,15 @@ Page {
     property string fileId
     property string fileName
     property bool truncated: false
+    /// text in hand (a room file): shown as it is, nothing loaded
+    property string initialText
 
-    Component.onCompleted: Opener.loadText(fileId, fileName)
+    Component.onCompleted: {
+        if (initialText.length > 0)
+            area.text = initialText
+        else
+            Opener.loadText(fileId, fileName)
+    }
 
     Connections {
         target: Opener

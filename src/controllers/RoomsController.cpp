@@ -8,6 +8,8 @@
 #include <QCborArray>
 #include <QCborMap>
 
+#include <algorithm>
+
 namespace qdonkey {
 
 using eMule::Ipc::IpcMessage;
@@ -27,12 +29,15 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
                             QStringLiteral("nick"), QStringLiteral("owner"), QStringLiteral("moderator"),
                             QStringLiteral("private"), QStringLiteral("closed"), QStringLiteral("moderated"),
                             QStringLiteral("joined"), QStringLiteral("neighbours"), QStringLiteral("memberCount"),
-                            QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing")},
+                            QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"),
+                            QStringLiteral("mediaMax"), QStringLiteral("keepHours"), QStringLiteral("keepPosts"),
+                            QStringLiteral("files")},
                            this))
     , m_posts(new RowModel(QStringLiteral("id"),
                            {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
                             QStringLiteral("nick"), QStringLiteral("moderator"), QStringLiteral("sent"),
-                            QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine")},
+                            QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine"),
+                            QStringLiteral("media")},
                            this))
     , m_members(new RowModel(QStringLiteral("key"),
                              {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator")}, this))
@@ -143,6 +148,17 @@ void RoomsController::mute(const QString& room, const QString& memberId, bool on
     call(std::move(msg), [this](const QCborValue&) { refresh(); });
 }
 
+void RoomsController::setLimits(const QString& room, qint64 mediaMax, int keepHours, int keepPosts, bool files)
+{
+    IpcMessage msg(IpcMsgType::SetEd3kRoomLimits);
+    msg.append(room);
+    msg.append(std::max<qint64>(mediaMax, 0));
+    msg.append(qint64(std::max(keepHours, 0)));
+    msg.append(qint64(std::max(keepPosts, 0)));
+    msg.append(files);
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
+}
+
 // ---------------------------------------------------------------------------
 // Protected
 // ---------------------------------------------------------------------------
@@ -181,6 +197,22 @@ void RoomsController::onPush(const IpcMessage& msg)
             for (const QCborValue& id : msg.fieldArray(1))
                 m_posts->removeKey(id.toString());
         break;
+    case IpcMsgType::PushEd3kRoomMedia: {
+        // [room, root, state]: the post that carries the file shows it
+        if (msg.fieldString(0) != m_current)
+            break;
+        const QString root = msg.fieldString(1);
+        for (int i = 0; i < m_posts->count(); ++i) {
+            QVariantMap row = m_posts->get(i);
+            QVariantMap media = row.value(QStringLiteral("media")).toMap();
+            if (media.value(QStringLiteral("root")).toString() != root)
+                continue;
+            media.insert(QStringLiteral("state"), int(msg.fieldInt(2)));
+            row.insert(QStringLiteral("media"), media);
+            m_posts->mergeRows(QCborArray{QCborMap::fromVariantMap(row)});
+        }
+        break;
+    }
     case IpcMsgType::PushEd3kRoomNotice:
         // ToDo: word each Ed3kRooms::Notice kind as the desktop does; for now a generic text
         if (msg.fieldString(0) == m_current)

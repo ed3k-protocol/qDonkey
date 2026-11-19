@@ -56,8 +56,33 @@ if(QDONKEY_WITH_PACKMULE)
     add_subdirectory("${QDONKEY_PACKMULE_DIR}/crates/packmule-ffi" "${CMAKE_CURRENT_BINARY_DIR}/packmule-ffi")
 endif()
 
+# QR codes from the camera (pair links, ed3k links): ZXing-C++ readers only, fetched at configure
+option(QDONKEY_WITH_SCANNER "Camera QR scanner (ZXing-C++)" ON)
+if(QDONKEY_WITH_SCANNER)
+    include(FetchContent)
+    set(ZXING_READERS ON)
+    set(ZXING_WRITERS OFF CACHE STRING "" FORCE)
+    set(ZXING_C_API OFF)
+    set(ZXING_EXAMPLES OFF)
+    set(ZXING_BLACKBOX_TESTS OFF)
+    set(ZXING_UNIT_TESTS OFF)
+    set(ZXING_PYTHON_MODULE OFF)
+    set(BUILD_SHARED_LIBS OFF)
+    FetchContent_Declare(zxing
+        GIT_REPOSITORY https://github.com/zxing-cpp/zxing-cpp.git
+        GIT_TAG v3.1.1
+        GIT_SHALLOW TRUE
+        EXCLUDE_FROM_ALL)
+    # no moc for it: its optional ZXingQt.h would be picked up and needs Qt Gui headers
+    set(CMAKE_AUTOMOC OFF)
+    FetchContent_MakeAvailable(zxing)
+    set(CMAKE_AUTOMOC ON)
+endif()
+
 # backend (no QML files): the app and the live test build it
 set(QDONKEY_BACKEND_SOURCES
+    src/app/AppSettings.cpp src/app/AppSettings.h
+    src/platform/Platform.h
     src/core/Log.cpp src/core/Log.h
     src/core/QmlInstance.h
     src/core/PairLink.cpp src/core/PairLink.h
@@ -70,6 +95,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/TransfersController.cpp src/controllers/TransfersController.h
     src/controllers/SearchController.cpp src/controllers/SearchController.h
     src/controllers/RoomsController.cpp src/controllers/RoomsController.h
+    src/controllers/RoomMediaController.cpp src/controllers/RoomMediaController.h
     src/controllers/SharedController.cpp src/controllers/SharedController.h
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
@@ -78,6 +104,14 @@ set(QDONKEY_BACKEND_SOURCES
 if(QDONKEY_WITH_PACKMULE)
     list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h)
 endif()
+if(IOS)
+    # power saver and notifications through Foundation / UserNotifications
+    enable_language(OBJCXX)
+    list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform_ios.mm)
+else()
+    list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform.cpp)
+endif()
+list(APPEND QDONKEY_BACKEND_SOURCES src/scan/QrScanner.cpp src/scan/QrScanner.h)
 
 qt_add_executable(qdonkey src/main.cpp ${QDONKEY_BACKEND_SOURCES})
 
@@ -97,13 +131,15 @@ qt_add_qml_module(qdonkey
         qml/TextViewerPage.qml
         qml/ImageViewerPage.qml
         qml/ChatOnlyPage.qml
+        qml/ScanPopup.qml
+        qml/components/RoomMediaView.qml
         qml/components/TransferRow.qml
         qml/components/SpeedBadge.qml
         qml/components/EmptyState.qml
 )
 
 # subdirs too: the generated QML type registrations include headers by bare name
-target_include_directories(qdonkey PRIVATE src src/core src/models src/controllers src/stream src/tunnel)
+target_include_directories(qdonkey PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan)
 target_compile_definitions(qdonkey PRIVATE QDONKEY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(qdonkey PRIVATE
     eMule::Ipc
@@ -116,6 +152,13 @@ target_link_libraries(qdonkey PRIVATE
 if(QDONKEY_WITH_PACKMULE)
     target_compile_definitions(qdonkey PRIVATE QDONKEY_HAVE_PACKMULE)
     target_link_libraries(qdonkey PRIVATE packmule::ffi)
+endif()
+if(QDONKEY_WITH_SCANNER)
+    target_compile_definitions(qdonkey PRIVATE QDONKEY_HAVE_SCANNER)
+    target_link_libraries(qdonkey PRIVATE ZXing::ZXing)
+endif()
+if(IOS)
+    target_link_libraries(qdonkey PRIVATE "-framework UserNotifications" "-framework Foundation")
 endif()
 
 # Translations: lang/qdonkey_<lang>.ts, same languages as eMuleQt
@@ -133,6 +176,11 @@ set_target_properties(qdonkey PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     WIN32_EXECUTABLE ON
 )
+if(APPLE AND NOT IOS)
+    # the camera (QR scanner) needs its usage text, or macOS refuses it
+    set_target_properties(qdonkey PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/Info.plist.in")
+endif()
 if(IOS)
     set_target_properties(qdonkey PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist.in")
@@ -155,13 +203,27 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     foreach(_t tst_PairLink tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
-        target_include_directories(${_t} PRIVATE src src/core src/models src/controllers src/stream src/tunnel)
-        target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test)
+        target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan)
+        target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test)
         if(QDONKEY_WITH_PACKMULE)
             target_compile_definitions(${_t} PRIVATE QDONKEY_HAVE_PACKMULE)
             target_link_libraries(${_t} PRIVATE packmule::ffi)
         endif()
         add_test(NAME ${_t} COMMAND ${_t})
+        if(QDONKEY_WITH_SCANNER)
+            target_compile_definitions(${_t} PRIVATE QDONKEY_HAVE_SCANNER)
+            target_link_libraries(${_t} PRIVATE ZXing::ZXing)
+        endif()
     endforeach()
     set_tests_properties(tst_Live PROPERTIES LABELS live)
+    if(QDONKEY_WITH_SCANNER)
+        # codes drawn with the same qrcodegen as eMuleQt's Pair Phone dialog
+        qt_add_executable(tst_Scanner tests/tst_Scanner.cpp src/scan/QrScanner.cpp src/scan/QrScanner.h
+            src/core/Log.cpp src/core/Log.h
+            "${QDONKEY_EMULEQT_DIR}/src/gui/utils/qrcodegen/qrcodegen.cpp")
+        target_include_directories(tst_Scanner PRIVATE src "${QDONKEY_EMULEQT_DIR}/src/gui/utils/qrcodegen")
+        target_link_libraries(tst_Scanner PRIVATE Qt6::Gui Qt6::Qml Qt6::Multimedia Qt6::Test ZXing::ZXing)
+        target_compile_definitions(tst_Scanner PRIVATE QDONKEY_HAVE_SCANNER)
+        add_test(NAME tst_Scanner COMMAND tst_Scanner)
+    endif()
 endif()

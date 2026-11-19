@@ -9,7 +9,10 @@
 ///        the core's ed3k node at host:udpPort), then connect again as a paired phone.
 ///        QDONKEY_TEST_DEVICE_LINK=host[:port]: prints a fresh pair link (secret included) for a
 ///        phone or emulator to open (adb shell am start -a android.intent.action.VIEW -d '<link>').
+///        App management: turtle round trip (core prefs altSpeed*), categories + eD2K list, port
+///        test refusal while BitTorrent is off, a picture posted to a new room and loaded back.
 
+#include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
 #include "controllers/SharedController.h"
@@ -36,6 +39,8 @@
 #include <QScopeGuard>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImage>
+#include <QTemporaryDir>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -61,6 +66,10 @@ private slots:
     void ed3kDownloadsList();
     void ed3kDownloadStreams();
     void statsArrive();
+    void turtleRoundTrip();
+    void categoriesAndEd2kList();
+    void portTestRefused();
+    void roomMediaRoundTrip();
     void tunnelConnects();
     void deviceLink();
     void cleanupTestCase();
@@ -313,6 +322,148 @@ void tst_Live::statsArrive()
     QTRY_VERIFY_WITH_TIMEOUT(prefs.size() > 0, 10000);
     QVERIFY(status.capUpKb() > 0);
     QTRY_VERIFY_WITH_TIMEOUT(status.ed3kAvailable(), 10000);
+}
+
+void tst_Live::turtleRoundTrip()
+{
+    StatusController status(m_client);
+    QSignalSpy prefs(&status, &StatusController::prefsChanged);
+    emit m_client->sessionStarted();
+    QTRY_VERIFY_WITH_TIMEOUT(prefs.size() > 0, 10000);
+    const bool was = status.altSpeed();
+    const auto restore = qScopeGuard([&] { status.setAltSpeed(was); QTest::qWait(300); });
+    status.setAltLimits(12, 34);
+    // setAltSpeed reloads the prefs: the core's answer, not the local guess
+    status.setAltSpeed(true);
+    prefs.clear();
+    QTRY_VERIFY_WITH_TIMEOUT(prefs.size() >= 1, 10000);
+    QVERIFY(status.altSpeed());
+    QCOMPARE(status.altUpKb(), 12);
+    QCOMPARE(status.altDownKb(), 34);
+    // a second client sees it: the state is the core's
+    bool on = false;
+    bool done = false;
+    m_client->request(IpcMessage(IpcMsgType::GetPreferences), [&](const IpcMessage& r) {
+        on = CoreClient::data(r).toMap().value(QStringLiteral("altSpeed")).toBool();
+        done = true;
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+    QVERIFY(on);
+    status.setAltSpeed(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!status.altSpeed(), 10000);
+}
+
+void tst_Live::categoriesAndEd2kList()
+{
+    TransfersController transfers(m_client);
+    emit m_client->sessionStarted();   // categories load per session
+    QTRY_VERIFY_WITH_TIMEOUT(transfers.categories()->count() >= 1, 10000);
+    QCOMPARE(transfers.categories()->get(0).value(QStringLiteral("index")).toInt(), 0);
+    transfers.setView(TransfersController::View::Ed2k);
+    transfers.setActive(true);
+    QTest::qWait(1500);
+    QVERIFY2(transfers.error().isEmpty(), qPrintable(transfers.error()));
+    // every eD2K row carries what the page shows
+    for (int i = 0; i < transfers.ed2kDownloads()->count(); ++i) {
+        const QVariantMap row = transfers.ed2kDownloads()->get(i);
+        QCOMPARE(row.value(QStringLiteral("hash")).toString().size(), 32);
+        QVERIFY(row.contains(QStringLiteral("progress")));
+    }
+    // a filter on a category nobody uses empties both lists
+    transfers.setCategoryFilter(99);
+    QCOMPARE(transfers.downloads()->count(), 0);
+    QCOMPARE(transfers.ed2kDownloads()->count(), 0);
+    transfers.setCategoryFilter(-1);
+}
+
+void tst_Live::portTestRefused()
+{
+    // the scratch core runs no BitTorrent: refused at once, no website asked
+    StatusController status(m_client);
+    QSignalSpy done(&status, &StatusController::portTestDone);
+    status.testPorts(StatusController::PortBitTorrent);
+    QCOMPARE(status.portTesting(), int(StatusController::PortBitTorrent));
+    QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 30000);
+    QCOMPARE(status.portTesting(), 0);
+    if (done.at(0).at(1).toBool())
+        QSKIP("BitTorrent runs on this core: the website answered");
+    QVERIFY(!done.at(0).at(2).toString().isEmpty());
+}
+
+void tst_Live::roomMediaRoundTrip()
+{
+    {
+        bool done = false;
+        IpcMessage on(IpcMsgType::SetEd3kConnected);
+        on.append(true);
+        m_client->request(std::move(on), [&](const IpcMessage&) { done = true; });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+    }
+    RoomsController rooms(m_client);
+    RoomMediaController media(m_client);
+    rooms.setActive(true);
+    QSignalSpy joined(&rooms, &RoomsController::joined);
+    rooms.createRoom(QStringLiteral("tst_Live media"), {}, 0, QStringLiteral("tester"));
+    QTRY_COMPARE_WITH_TIMEOUT(joined.size(), 1, 15000);
+    const QString room = joined.at(0).at(0).toString();
+    // QDONKEY_TEST_KEEP_ROOM=1: the room stays, to look at it on a phone
+    const auto leave = qScopeGuard([&] {
+        if (qEnvironmentVariableIntValue("QDONKEY_TEST_KEEP_ROOM") == 0) {
+            rooms.leave(room);
+            QTest::qWait(300);
+        }
+    });
+    rooms.open(room);
+    QTRY_VERIFY_WITH_TIMEOUT(!rooms.current().isEmpty(), 5000);
+
+    constexpr qint64 kMax = 1 << 20;
+    rooms.setLimits(room, kMax, 48, 2000, false);
+    QTRY_COMPARE_WITH_TIMEOUT(rooms.current().value(QStringLiteral("mediaMax")).toLongLong(), kMax, 10000);
+    QCOMPARE(rooms.current().value(QStringLiteral("keepHours")).toInt(), 48);
+
+    QTemporaryDir dir;
+    QImage img(64, 48, QImage::Format_RGB32);
+    img.fill(QColor(30, 140, 60 + int(QDateTime::currentMSecsSinceEpoch() % 190)));   // new bytes each run
+    const QString png = dir.filePath(QStringLiteral("blue.png"));
+    QVERIFY(img.save(png));
+    QFile f(png);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QByteArray bytes = f.readAll();
+
+    // without `files` a text file is refused before anything is sent
+    const QString txt = dir.filePath(QStringLiteral("note.txt"));
+    QFile t(txt);
+    QVERIFY(t.open(QIODevice::WriteOnly));
+    t.write("hello");
+    t.close();
+    QSignalSpy failed(&media, &RoomMediaController::failed);
+    media.send(room, QUrl::fromLocalFile(txt), {}, {}, kMax, false);
+    QCOMPARE(failed.size(), 1);
+
+    QSignalSpy sent(&media, &RoomMediaController::sent);
+    const int before = rooms.posts()->count();
+    media.send(room, QUrl::fromLocalFile(png), QStringLiteral("a blue one"), {}, kMax, false);
+    QTRY_COMPARE_WITH_TIMEOUT(sent.size(), 1, 15000);
+    QCOMPARE(failed.size(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(rooms.posts()->count() > before, 10000);
+    const QVariantMap post = rooms.posts()->get(rooms.posts()->count() - 1);
+    QCOMPARE(post.value(QStringLiteral("text")).toString(), QStringLiteral("a blue one"));
+    const QVariantMap m = post.value(QStringLiteral("media")).toMap();
+    const QString root = m.value(QStringLiteral("root")).toString();
+    QCOMPARE(root.size(), 64);
+    QCOMPARE(m.value(QStringLiteral("width")).toInt(), 64);
+    QCOMPARE(m.value(QStringLiteral("height")).toInt(), 48);
+    QCOMPARE(RoomMediaController::kind(m.value(QStringLiteral("type")).toString(), m.value(QStringLiteral("name")).toString()),
+             QStringLiteral("image"));
+
+    // the own file is in the core's cache: into the app's, byte for byte
+    QSignalSpy loaded(&media, &RoomMediaController::loaded);
+    media.load(root, m.value(QStringLiteral("type")).toString());
+    QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 10000);
+    QVERIFY2(!media.url(root).isEmpty(), "not loaded");
+    QFile cached(QUrl(media.url(root)).toLocalFile());
+    QVERIFY(cached.open(QIODevice::ReadOnly));
+    QCOMPARE(cached.readAll(), bytes);
 }
 
 void tst_Live::tunnelConnects()

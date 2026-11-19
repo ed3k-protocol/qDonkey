@@ -13,10 +13,54 @@ namespace qdonkey {
 
 using eMule::Ipc::IpcMessage;
 using eMule::Ipc::IpcMsgType;
+using eMule::Ipc::NotifierEvent;
 
 namespace {
 
 constexpr int kPollMs = 2000;
+/// off the Transfers page: the ed3k list this often (finish news; pushes may be off)
+constexpr int kBackgroundMs = 60000;
+constexpr int kStateComplete = 3;
+constexpr int kStateFailed = 4;
+
+bool isEd2kHash(const QString& id)
+{
+    static const QRegularExpression hex32(QStringLiteral("^[0-9a-fA-F]{32}$"));
+    return hex32.match(id).hasMatch();
+}
+
+/// PartFileStatus (core/files/PartFile.h) to the ed3k row states the page knows
+int ed2kState(const QCborMap& f)
+{
+    switch (f.value(QStringLiteral("status")).toInteger()) {
+    case 9: return kStateComplete;                 // Complete
+    case 2: case 3: case 8: return 2;              // waiting for hash, hashing, completing
+    case 4: case 5: return kStateFailed;           // error, insufficient space
+    case 7: return 1;                              // paused
+    default:
+        return f.value(QStringLiteral("isPaused")).toBool() || f.value(QStringLiteral("isStopped")).toBool() ? 1 : 0;
+    }
+}
+
+/// a GetDownloads row in the shape of an ed3k row (no part maps: the phone shows none)
+QCborMap ed2kRow(const QCborMap& f)
+{
+    const QString hash = f.value(QStringLiteral("hash")).toString();
+    return QCborMap{
+        {QStringLiteral("hash"), hash},
+        {QStringLiteral("name"), f.value(QStringLiteral("fileName"))},
+        {QStringLiteral("size"), f.value(QStringLiteral("fileSize"))},
+        {QStringLiteral("done"), f.value(QStringLiteral("completedSize"))},
+        {QStringLiteral("rate"), f.value(QStringLiteral("datarate"))},
+        {QStringLiteral("sources"), f.value(QStringLiteral("sourceCount"))},
+        {QStringLiteral("transferring"), f.value(QStringLiteral("transferringSrcCount"))},
+        {QStringLiteral("state"), ed2kState(f)},
+        {QStringLiteral("priority"), f.value(QStringLiteral("downPriority"))},
+        {QStringLiteral("category"), f.value(QStringLiteral("category"))},
+        {QStringLiteral("error"), f.value(QStringLiteral("completionError"))},
+        {QStringLiteral("streamId"), hash},
+    };
+}
 
 } // namespace
 
@@ -26,67 +70,169 @@ TransfersController::TransfersController(CoreClient* client, QObject* parent)
                                {QStringLiteral("root"), QStringLiteral("name"), QStringLiteral("size"),
                                 QStringLiteral("done"), QStringLiteral("rate"), QStringLiteral("sources"),
                                 QStringLiteral("transferring"), QStringLiteral("state"), QStringLiteral("priority"),
-                                QStringLiteral("progress"), QStringLiteral("error"), QStringLiteral("streamId")},
+                                QStringLiteral("progress"), QStringLiteral("error"), QStringLiteral("streamId"),
+                                QStringLiteral("category")},
                                this))
+    , m_ed2k(new RowModel(QStringLiteral("hash"),
+                          {QStringLiteral("hash"), QStringLiteral("name"), QStringLiteral("size"),
+                           QStringLiteral("done"), QStringLiteral("rate"), QStringLiteral("sources"),
+                           QStringLiteral("transferring"), QStringLiteral("state"), QStringLiteral("priority"),
+                           QStringLiteral("progress"), QStringLiteral("error"), QStringLiteral("streamId"),
+                           QStringLiteral("category")},
+                          this))
     , m_uploads(new RowModel(QStringLiteral("key"),
                              {QStringLiteral("key"), QStringLiteral("name"), QStringLiteral("peer"),
                               QStringLiteral("network"), QStringLiteral("rate"), QStringLiteral("sent"),
                               QStringLiteral("waiting"), QStringLiteral("queueRank"), QStringLiteral("cc")},
                              this))
+    , m_categories(new RowModel(QStringLiteral("index"),
+                                {QStringLiteral("index"), QStringLiteral("title"), QStringLiteral("color")}, this))
 {
     m_clock.start();
-    m_downloads->setDecorator([](QVariantMap& row) {
+    const auto progress = [](QVariantMap& row) {
         const double size = row.value(QStringLiteral("size")).toDouble();
         row.insert(QStringLiteral("progress"), size > 0 ? row.value(QStringLiteral("done")).toDouble() / size : 0.0);
+    };
+    m_downloads->setDecorator([progress](QVariantMap& row) {
+        progress(row);
         // single transfer mode rows (torrent/usenet/hoster keys) are not ed3k roots: no stream
         const QString root = row.value(QStringLiteral("root")).toString();
         static const QRegularExpression hex64(QStringLiteral("^[0-9a-fA-F]{64}$"));
         row.insert(QStringLiteral("streamId"), hex64.match(root).hasMatch() ? root : QString());
     });
+    m_ed2k->setDecorator(progress);
+    m_categories->setDecorator([this](QVariantMap& row) {
+        if (row.value(QStringLiteral("index")).toInt() == 0)
+            row.insert(QStringLiteral("title"), tr("No category"));
+    });
+
+    m_background.setInterval(kBackgroundMs);
+    connect(&m_background, &QTimer::timeout, this, &TransfersController::backgroundCheck);
+    m_background.start();
+    connect(client, &CoreClient::sessionStarted, this, &TransfersController::loadCategories);
+    // pushes are off while saving the battery: the list comes from polls then
+    connect(client, &CoreClient::sessionStarted, this, [this] {
+        if (!isActive())
+            backgroundCheck();
+    });
 }
 
-void TransfersController::control(const QString& root, int action, int value)
+void TransfersController::setView(View v)
 {
-    IpcMessage msg(IpcMsgType::Ed3kDownloadControl);
-    msg.append(root);
-    msg.append(qint64(action));
-    msg.append(qint64(value));
+    if (v == m_view)
+        return;
+    m_view = v;
+    emit viewChanged();
+    refresh();
+}
+
+void TransfersController::setCategoryFilter(int index)
+{
+    if (index == m_categoryFilter)
+        return;
+    m_categoryFilter = index;
+    emit categoryFilterChanged();
+    showFiltered();
+}
+
+void TransfersController::control(const QString& id, int action, int value)
+{
+    if (!isEd2kHash(id)) {
+        IpcMessage msg(IpcMsgType::Ed3kDownloadControl);
+        msg.append(id);
+        msg.append(qint64(action));
+        msg.append(qint64(value));
+        call(std::move(msg), [this](const QCborValue&) { refresh(); });
+        return;
+    }
+    IpcMessage msg(IpcMsgType::Ping);
+    switch (action) {
+    case Pause: msg = IpcMessage(IpcMsgType::PauseDownload); msg.append(id); break;
+    case Resume: msg = IpcMessage(IpcMsgType::ResumeDownload); msg.append(id); break;
+    case Cancel:
+    case Delete:
+        // a complete eD2K file is shared: the list entry goes, the file stays
+        if (m_ed2k->byKey(id).value(QStringLiteral("state")).toInt() == kStateComplete) {
+            msg = IpcMessage(IpcMsgType::ClearCompleted);
+            msg.append(QCborArray{id});
+        } else {
+            msg = IpcMessage(IpcMsgType::CancelDownload);
+            msg.append(id);
+        }
+        break;
+    case Priority:
+        msg = IpcMessage(IpcMsgType::SetDownloadPriority);
+        msg.append(id);
+        msg.append(qint64(value));
+        msg.append(false);
+        break;
+    case Category:
+        msg = IpcMessage(IpcMsgType::SetDownloadCategory);
+        msg.append(id);
+        msg.append(qint64(value));
+        break;
+    default:
+        return;
+    }
     call(std::move(msg), [this](const QCborValue&) { refresh(); });
 }
 
 void TransfersController::pauseAll()
 {
-    for (int i = 0; i < m_downloads->count(); ++i) {
-        const QVariantMap row = m_downloads->get(i);
+    const RowModel* list = currentList();
+    for (int i = 0; list && i < list->count(); ++i) {
+        const QVariantMap row = list->get(i);
         if (row.value(QStringLiteral("state")).toInt() == 0)
-            control(row.value(QStringLiteral("root")).toString(), Pause);
+            control(row.value(list == m_ed2k ? QStringLiteral("hash") : QStringLiteral("root")).toString(), Pause);
     }
 }
 
 void TransfersController::resumeAll()
 {
-    for (int i = 0; i < m_downloads->count(); ++i) {
-        const QVariantMap row = m_downloads->get(i);
+    const RowModel* list = currentList();
+    for (int i = 0; list && i < list->count(); ++i) {
+        const QVariantMap row = list->get(i);
         if (row.value(QStringLiteral("state")).toInt() == 1)
-            control(row.value(QStringLiteral("root")).toString(), Resume);
+            control(row.value(list == m_ed2k ? QStringLiteral("hash") : QStringLiteral("root")).toString(), Resume);
     }
 }
 
 void TransfersController::clearCompleted()
 {
-    control(QString(64, u'0'), ClearCompleted);
+    if (m_view != View::Ed2k) {
+        control(QString(64, u'0'), ClearCompleted);
+        return;
+    }
+    QCborArray done;
+    for (int i = 0; i < m_ed2k->count(); ++i) {
+        const QVariantMap row = m_ed2k->get(i);
+        if (row.value(QStringLiteral("state")).toInt() == kStateComplete)
+            done.append(row.value(QStringLiteral("hash")).toString());
+    }
+    if (done.isEmpty())
+        return;
+    IpcMessage msg(IpcMsgType::ClearCompleted);
+    msg.append(done);
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
 }
 
 void TransfersController::addLink(const QString& link)
 {
     IpcMessage msg(IpcMsgType::AddEd3kDownloadLink);
     msg.append(link.trimmed());
-    msg.append(qint64(0));
+    msg.append(qint64(m_categoryFilter > 0 ? m_categoryFilter : 0));
     msg.append(false);
     call(std::move(msg), [this](const QCborValue& v) {
         emit linkAdded(v.toMap().value(QStringLiteral("root")).toString());
         refresh();
     });
+}
+
+QString TransfersController::categoryTitle(int index) const
+{
+    if (index <= 0)
+        return {};
+    return m_categories->byKey(QString::number(index)).value(QStringLiteral("title")).toString();
 }
 
 // ---------------------------------------------------------------------------
@@ -96,15 +242,40 @@ void TransfersController::addLink(const QString& link)
 void TransfersController::reload()
 {
     call(IpcMessage(IpcMsgType::GetEd3kDownloads), [this](const QCborValue& v) { applyDownloads(v); });
+    if (!isActive())
+        return;
+    // eD2K rows carry part maps: only while that list is on screen
+    if (m_view == View::Ed2k)
+        call(IpcMessage(IpcMsgType::GetDownloads), [this](const QCborValue& v) { applyEd2k(v); });
     // uploads have no push the phone wants (Transfers group is per client row): poll while shown
-    if (isActive())
+    if (m_view == View::Uploads)
         call(IpcMessage(IpcMsgType::GetUploads), [this](const QCborValue& v) { applyUploads(v); });
 }
 
 void TransfersController::onPush(const IpcMessage& msg)
 {
-    if (msg.type() == IpcMsgType::PushEd3kDownloads)
+    switch (msg.type()) {
+    case IpcMsgType::PushEd3kDownloads:
         applyDownloads(msg.field(0));
+        break;
+    case IpcMsgType::PushCategoriesChanged:
+        loadCategories();
+        break;
+    case IpcMsgType::PushNotifierEvent:
+        // eD2K only: ed3k completions are seen in the list (noteStates)
+        if (msg.fieldInt(0) == int(NotifierEvent::DownloadFinished)) {
+            const QString name = msg.fieldString(1);
+            for (auto it = m_ed2kStates.begin(); it != m_ed2kStates.end(); ++it)
+                if (m_ed2k->byKey(it.key()).value(QStringLiteral("name")).toString() == name)
+                    it.value() = kStateComplete;   // not again from the list
+            emit downloadFinished(name);
+        } else if (msg.fieldInt(0) == int(NotifierEvent::OutOfDiskSpace)) {
+            emit diskFull(msg.fieldString(1));
+        }
+        break;
+    default:
+        break;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -119,7 +290,24 @@ void TransfersController::applyDownloads(const QCborValue& v)
         m_running = running;
         emit changed();
     }
-    m_downloads->setRows(m.value(QStringLiteral("downloads")).toArray());
+    m_ed3kAll = m.value(QStringLiteral("downloads")).toArray();
+    noteStates(m_ed3kAll, m_ed3kStates, QStringLiteral("root"));
+    m_downloads->setRows(filtered(m_ed3kAll));
+}
+
+void TransfersController::applyEd2k(const QCborValue& v)
+{
+    QCborArray rows;
+    for (const QCborValue& f : v.toArray())
+        rows.append(ed2kRow(f.toMap()));
+    m_ed2kAll = rows;
+    // eD2K finish news comes as PushNotifierEvent: the list only fills the map
+    QHash<QString, int> states;
+    for (const QCborValue& r : rows)
+        states.insert(r.toMap().value(QStringLiteral("hash")).toString(),
+                      int(r.toMap().value(QStringLiteral("state")).toInteger()));
+    m_ed2kStates = std::move(states);
+    m_ed2k->setRows(filtered(m_ed2kAll));
 }
 
 void TransfersController::applyUploads(const QCborValue& v)
@@ -167,6 +355,75 @@ void TransfersController::applyUploads(const QCborValue& v)
     add(m.value(QStringLiteral("waiting")).toArray(), true);
     m_upSamples = std::move(seen);
     m_uploads->setRows(rows);
+}
+
+void TransfersController::loadCategories()
+{
+    // [ok, [categories]]: the list straight in field 1
+    call(IpcMessage(IpcMsgType::GetCategories), [this](const QCborValue& v) {
+        QCborArray rows;
+        for (const QCborValue& c : v.toArray()) {
+            const QCborMap m = c.toMap();
+            rows.append(QCborMap{{QStringLiteral("index"), m.value(QStringLiteral("index"))},
+                                 {QStringLiteral("title"), m.value(QStringLiteral("title"))},
+                                 {QStringLiteral("color"), m.value(QStringLiteral("color"))}});
+        }
+        m_categories->setRows(rows);
+        if (m_categoryFilter >= m_categories->count()) {
+            m_categoryFilter = -1;
+            emit categoryFilterChanged();
+            showFiltered();
+        }
+    });
+}
+
+void TransfersController::showFiltered()
+{
+    m_downloads->setRows(filtered(m_ed3kAll));
+    m_ed2k->setRows(filtered(m_ed2kAll));
+}
+
+QCborArray TransfersController::filtered(const QCborArray& rows) const
+{
+    if (m_categoryFilter < 0)
+        return rows;
+    QCborArray out;
+    for (const QCborValue& r : rows)
+        if (r.toMap().value(QStringLiteral("category")).toInteger() == m_categoryFilter)
+            out.append(r);
+    return out;
+}
+
+void TransfersController::noteStates(const QCborArray& rows, QHash<QString, int>& seen, const QString& keyField)
+{
+    QHash<QString, int> now;
+    for (const QCborValue& v : rows) {
+        const QCborMap r = v.toMap();
+        const QString key = r.value(keyField).toString();
+        const int state = int(r.value(QStringLiteral("state")).toInteger());
+        now.insert(key, state);
+        const auto was = seen.constFind(key);
+        if (was != seen.cend() && *was != kStateComplete && state == kStateComplete)
+            emit downloadFinished(r.value(QStringLiteral("name")).toString());
+    }
+    seen = std::move(now);
+}
+
+void TransfersController::backgroundCheck()
+{
+    if (isActive() || !client()->isConnected() || client()->coreLoading())
+        return;
+    call(IpcMessage(IpcMsgType::GetEd3kDownloads), [this](const QCborValue& v) { applyDownloads(v); });
+}
+
+RowModel* TransfersController::currentList() const
+{
+    switch (m_view) {
+    case View::Ed3k: return m_downloads;
+    case View::Ed2k: return m_ed2k;
+    case View::Uploads: return nullptr;
+    }
+    return nullptr;
 }
 
 } // namespace qdonkey

@@ -3,17 +3,17 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qDonkey
 
-// minimal transfer window: ed3k downloads and uploads, speeds, no client details
+// minimal transfer window: ed3k and eD2K downloads, uploads, speeds, categories; no client details
 Page {
     id: page
     signal openRequested(string id, string name)
 
-    function stateText(state, sources, transferring) {
+    function stateText(state, sources, transferring, error) {
         switch (state) {
         case 1: return qsTr("Paused")
         case 2: return qsTr("Verifying")
         case 3: return qsTr("Complete")
-        case 4: return qsTr("Failed")
+        case 4: return error && error.length > 0 ? qsTr("Failed: %1").arg(error) : qsTr("Failed")
         default: return transferring > 0 ? qsTr("%1 of %2 sources").arg(transferring).arg(sources)
                                          : (sources > 0 ? qsTr("%1 sources").arg(sources) : qsTr("Looking for sources"))
         }
@@ -21,29 +21,69 @@ Page {
     function priorityText(p) {
         return [qsTr("Low"), qsTr("Normal"), qsTr("High"), qsTr("Very high"), qsTr("Very low")][p] || ""
     }
+    function idOf(row) { return row.root || row.hash || "" }
 
     Binding { target: Transfers; property: "active"; value: page.visible && Core.connected }
+    Binding { target: Transfers; property: "view"; value: which.currentIndex }
 
     header: ToolBar {
-        RowLayout {
+        ColumnLayout {
             anchors.fill: parent
-            TabBar {
-                id: which
+            spacing: 0
+            RowLayout {
                 Layout.fillWidth: true
-                TabButton { text: qsTr("Downloads (%1)").arg(Transfers.downloads.count) }
-                TabButton { text: qsTr("Uploads (%1)").arg(Transfers.uploads.count) }
-            }
-            ToolButton {
-                text: "⋮"
-                onClicked: menu.open()
-                Menu {
-                    id: menu
-                    MenuItem { text: qsTr("Add ed3k Link..."); onTriggered: addDialog.open() }
-                    MenuItem { text: qsTr("Pause All"); onTriggered: Transfers.pauseAll() }
-                    MenuItem { text: qsTr("Resume All"); onTriggered: Transfers.resumeAll() }
-                    MenuItem { text: qsTr("Clear Completed"); onTriggered: Transfers.clearCompleted() }
+                TabBar {
+                    id: which
+                    Layout.fillWidth: true
+                    TabButton { text: qsTr("ed3k (%1)").arg(Transfers.downloads.count) }
+                    TabButton { text: qsTr("eD2K (%1)").arg(Transfers.ed2kDownloads.count) }
+                    TabButton { text: qsTr("Uploads (%1)").arg(Transfers.uploads.count) }
+                }
+                ToolButton {
+                    text: "⋮"
+                    onClicked: menu.open()
+                    Menu {
+                        id: menu
+                        MenuItem { text: qsTr("Add ed3k Link..."); onTriggered: addDialog.open() }
+                        MenuItem { text: qsTr("Pause All"); enabled: which.currentIndex < 2; onTriggered: Transfers.pauseAll() }
+                        MenuItem { text: qsTr("Resume All"); enabled: which.currentIndex < 2; onTriggered: Transfers.resumeAll() }
+                        MenuItem { text: qsTr("Clear Completed"); enabled: which.currentIndex < 2; onTriggered: Transfers.clearCompleted() }
+                    }
                 }
             }
+            // download categories (desktop: category tabs); only when there are some
+            ComboBox {
+                id: categoryBox
+                visible: which.currentIndex < 2 && Transfers.categories.count > 1
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                Layout.rightMargin: 8
+                model: {
+                    const list = [qsTr("All categories")]
+                    for (let i = 0; i < Transfers.categories.count; ++i)
+                        list.push(Transfers.categories.get(i).title)
+                    return list
+                }
+                currentIndex: Transfers.categoryFilter + 1
+                onActivated: (i) => Transfers.categoryFilter = i - 1
+            }
+        }
+    }
+
+    // one download row (ed3k and eD2K lists)
+    Component {
+        id: downloadRow
+        TransferRow {
+            required property var row
+            name: row.name
+            progress: row.progress
+            rate: row.rate
+            dimmed: row.state === 1
+            status: page.stateText(row.state, row.sources, row.transferring, row.error)
+                    + (row.category > 0 && Transfers.categoryFilter < 0 ? "  ·  " + Transfers.categoryTitle(row.category) : "")
+            detail: Fmt.size(row.done) + " / " + Fmt.size(row.size)
+                    + (row.rate > 0 ? "  " + Fmt.eta(row.size - row.done, row.rate) : "")
+            onClicked: actions.show(row)
         }
     }
 
@@ -52,25 +92,28 @@ Page {
         currentIndex: which.currentIndex
 
         ListView {
-            id: downloads
+            id: ed3kList
             clip: true
             model: Transfers.downloads
-            delegate: TransferRow {
-                required property var row
-                name: row.name
-                progress: row.progress
-                rate: row.rate
-                dimmed: row.state === 1
-                status: page.stateText(row.state, row.sources, row.transferring)
-                detail: Fmt.size(row.done) + " / " + Fmt.size(row.size)
-                        + (row.rate > 0 ? "  " + Fmt.eta(row.size - row.done, row.rate) : "")
-                onClicked: actions.show(row)
-            }
+            delegate: downloadRow
             EmptyState {
-                visible: downloads.count === 0
+                visible: ed3kList.count === 0
                 title: Transfers.ed3kRunning ? qsTr("No ed3k downloads") : qsTr("The ed3k node is off")
                 hint: Transfers.ed3kRunning ? qsTr("Find files under Search, or add an ed3k link.")
                                             : qsTr("Turn it on under Core.")
+            }
+            ScrollIndicator.vertical: ScrollIndicator {}
+        }
+
+        ListView {
+            id: ed2kList
+            clip: true
+            model: Transfers.ed2kDownloads
+            delegate: downloadRow
+            EmptyState {
+                visible: ed2kList.count === 0
+                title: qsTr("No eD2K downloads")
+                hint: qsTr("eD2K downloads are added on the computer or by link.")
             }
             ScrollIndicator.vertical: ScrollIndicator {}
         }
@@ -142,8 +185,8 @@ Page {
                 visible: actions.row.state === 0 || actions.row.state === 1
                 Layout.fillWidth: true
                 onClicked: {
-                    Transfers.control(actions.row.root, actions.row.state === 1 ? Transfers.Resume
-                                                                                 : Transfers.Pause)
+                    Transfers.control(page.idOf(actions.row), actions.row.state === 1 ? Transfers.Resume
+                                                                                       : Transfers.Pause)
                     actions.close()
                 }
             }
@@ -154,7 +197,23 @@ Page {
                 // eMule order: 4 very low, 0 low, 1 normal, 2 high, 3 very high
                 readonly property var values: [4, 0, 1, 2, 3]
                 currentIndex: Math.max(0, values.indexOf(actions.row.priority))
-                onActivated: (i) => Transfers.control(actions.row.root, Transfers.Priority, values[i])
+                onActivated: (i) => Transfers.control(page.idOf(actions.row), Transfers.Priority, values[i])
+            }
+            RowLayout {
+                visible: Transfers.categories.count > 1 && actions.row.state !== 3
+                Layout.fillWidth: true
+                Label { text: qsTr("Category") }
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: {
+                        const list = []
+                        for (let i = 0; i < Transfers.categories.count; ++i)
+                            list.push(Transfers.categories.get(i).title)
+                        return list
+                    }
+                    currentIndex: actions.row.category || 0
+                    onActivated: (i) => Transfers.control(page.idOf(actions.row), Transfers.Category, i)
+                }
             }
             Button {
                 text: actions.row.state === 3 ? qsTr("Remove from List") : qsTr("Cancel Download")
@@ -167,9 +226,9 @@ Page {
     Dialog {
         id: cancelDialog
         anchors.centerIn: parent
-        title: qsTr("Cancel this download?")
+        title: actions.row.state === 3 ? qsTr("Remove from the list?") : qsTr("Cancel this download?")
         standardButtons: Dialog.Yes | Dialog.No
-        onAccepted: Transfers.control(actions.row.root, Transfers.Cancel)
+        onAccepted: Transfers.control(page.idOf(actions.row), Transfers.Cancel)
     }
 
     Dialog {
@@ -199,9 +258,18 @@ Page {
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
                 Layout.fillWidth: true
             }
-            Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
+            RowLayout {
+                Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
+                Button { text: qsTr("Scan QR Code"); onClicked: scan.open() }
+            }
         }
         onAccepted: { Transfers.addLink(linkField.text); linkField.clear() }
+    }
+
+    ScanPopup {
+        id: scan
+        hint: qsTr("Point the camera at the ed3k link's QR code")
+        onScanned: (text) => { linkField.text = text; addDialog.open() }
     }
 
     Label {

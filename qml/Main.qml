@@ -51,6 +51,20 @@ ApplicationWindow {
         target: Search
         function onDownloadStarted(name) { toast.show(qsTr("Downloading %1").arg(name)) }
     }
+    // in front: a toast (C++ posts a system notification while the app is in the background)
+    Connections {
+        target: Transfers
+        function onDownloadFinished(name) {
+            if (Settings.notifyFinished)
+                toast.show(qsTr("Download finished: %1").arg(name))
+        }
+        function onDiskFull(name) { toast.show(qsTr("Out of disk space: %1").arg(name)) }
+    }
+    Connections {
+        target: RoomMedia
+        function onFailed(text) { toast.show(text) }
+        function onAdded(text) { toast.show(text) }
+    }
     Connections {
         target: Rooms
         function onPostElsewhere(roomTitle, nick, text) {

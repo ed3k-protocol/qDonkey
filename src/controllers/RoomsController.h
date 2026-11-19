@@ -2,7 +2,8 @@
 
 /// @file RoomsController.h
 /// @brief ed3k rooms (room.md) through the core: list (1120), posts (1121), join / create /
-///        leave / nick / post, live pushes 1160-1164. Unread counts kept here.
+///        leave / nick / post, live pushes 1160-1164; post media state (push 1166) and the
+///        owner's limits (1250). Unread counts kept here. Media bytes: RoomMediaController.
 
 #include "core/QmlInstance.h"
 #include "controllers/PollingController.h"
@@ -49,6 +50,8 @@ public:
     Q_INVOKABLE void leave(const QString& room);
     Q_INVOKABLE void setNick(const QString& room, const QString& nick);
     Q_INVOKABLE void mute(const QString& room, const QString& memberId, bool on);
+    /// Owner: largest file (bytes, 0 none), history (hours, posts), small files allowed
+    Q_INVOKABLE void setLimits(const QString& room, qint64 mediaMax, int keepHours, int keepPosts, bool files);
 
 signals:
     void roomsChanged();

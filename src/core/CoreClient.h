@@ -126,11 +126,17 @@ private:
     void failPending();
     void dropSocket();
     void onAppStateChanged(Qt::ApplicationState s);
+    /// Background: the link goes (sockets would die anyway), reconnect on resume
+    void dropForBackground();
     /// The ed3k tunnel, when the core has one: next to a direct dial still going (happy
     /// eyeballs) or alone. False: no tunnel possible or one runs.
     bool startTunnel(const QString& why);
     /// After the handshake: the core's tunnel data into the profile; LAN pairing
     void refreshTunnel();
+    /// Keepalive pace and the idle leaf for AppSettings::saving()
+    void applyBatterySaving();
+    /// Battery saving on a direct link: the ed3k leaf is not needed until the next tunnel
+    void stopIdleLeaf();
 
     CoreProfiles* m_profiles = nullptr;
     QString m_host;
@@ -161,6 +167,7 @@ private:
     QTimer m_pingTimer;
     QTimer m_silenceTimer;
     QTimer m_handshakeTimer;
+    QTimer m_backgroundTimer;   ///< app in the background: the link ends when this fires
 };
 
 } // namespace qdonkey
