@@ -1,5 +1,8 @@
 #include "core/CoreProfiles.h"
 
+#include "core/Log.h"
+#include "platform/Platform.h"
+
 #include <QSettings>
 
 namespace qdonkey {
@@ -145,6 +148,7 @@ void CoreProfiles::rename(int index, const QString& name)
 void CoreProfiles::load()
 {
     QSettings s;
+    bool plainLeft = false;
     const int n = s.beginReadArray(QStringLiteral("cores"));
     for (int i = 0; i < n; ++i) {
         s.setArrayIndex(i);
@@ -162,15 +166,37 @@ void CoreProfiles::load()
         p.friendLink = s.value(QStringLiteral("friendLink")).toString();
         p.seeds = s.value(QStringLiteral("seeds")).toStringList();
         p.tunnelPaired = s.value(QStringLiteral("tunnelPaired"), false).toBool();
+        // plain ones (older versions, or the store refused) move to the store with a save
+        if (!p.token.isEmpty() || !p.pairSecret.isEmpty())
+            plainLeft = true;
+        if (p.token.isEmpty() || p.pairSecret.isEmpty()) {
+            const QString base = QStringLiteral("core/") + p.key();
+            const auto token = platform::secret(base + QStringLiteral("/token"));
+            const auto pairSecret = platform::secret(base + QStringLiteral("/pairSecret"));
+            if (token && p.token.isEmpty()) {
+                p.token = QString::fromUtf8(*token);
+                m_storedSecrets.insert(base + QStringLiteral("/token"), *token);
+            }
+            if (pairSecret && p.pairSecret.isEmpty()) {
+                p.pairSecret = QString::fromUtf8(*pairSecret);
+                m_storedSecrets.insert(base + QStringLiteral("/pairSecret"), *pairSecret);
+            }
+        }
         if (!p.host.isEmpty())
             m_profiles.append(p);
     }
     s.endArray();
     m_last = s.value(QStringLiteral("lastCore"), -1).toInt();
+    if (plainLeft) {
+        logInfo(QStringLiteral("Core tokens move to the %1").arg(platform::secretsProtected() ? QStringLiteral("secret store")
+                                                                                              : QStringLiteral("settings (desktop)")));
+        save();
+    }
 }
 
 void CoreProfiles::save() const
 {
+    syncSecrets();
     QSettings s;
     s.beginWriteArray(QStringLiteral("cores"), static_cast<int>(m_profiles.size()));
     for (int i = 0; i < m_profiles.size(); ++i) {
@@ -179,10 +205,18 @@ void CoreProfiles::save() const
         s.setValue(QStringLiteral("name"), p.name);
         s.setValue(QStringLiteral("host"), p.host);
         s.setValue(QStringLiteral("port"), p.port);
-        s.setValue(QStringLiteral("token"), p.token);
+        // in the secret store (syncSecrets); plain only when the store refused
+        const QString base = QStringLiteral("core/") + p.key();
+        const auto plain = [&](const QString& field, const QString& value) {
+            if (value.isEmpty() || m_storedSecrets.contains(base + u'/' + field))
+                s.remove(field);
+            else
+                s.setValue(field, value);
+        };
+        plain(QStringLiteral("token"), p.token);
         s.setValue(QStringLiteral("fingerprint"), p.fingerprint);
         s.setValue(QStringLiteral("nodeId"), p.nodeId);
-        s.setValue(QStringLiteral("pairSecret"), p.pairSecret);
+        plain(QStringLiteral("pairSecret"), p.pairSecret);
         s.setValue(QStringLiteral("udpPort"), p.udpPort);
         s.setValue(QStringLiteral("endpoints"), p.endpoints);
         s.setValue(QStringLiteral("relays"), p.relays);
@@ -192,6 +226,29 @@ void CoreProfiles::save() const
     }
     s.endArray();
     s.setValue(QStringLiteral("lastCore"), m_last);
+}
+
+void CoreProfiles::syncSecrets() const
+{
+    QHash<QString, QByteArray> want;
+    for (const CoreProfile& p : m_profiles) {
+        const QString base = QStringLiteral("core/") + p.key();
+        if (!p.token.isEmpty())
+            want.insert(base + QStringLiteral("/token"), p.token.toUtf8());
+        if (!p.pairSecret.isEmpty())
+            want.insert(base + QStringLiteral("/pairSecret"), p.pairSecret.toUtf8());
+    }
+    for (auto it = want.cbegin(); it != want.cend(); ++it)
+        if (m_storedSecrets.value(it.key()) != it.value() && platform::setSecret(it.key(), it.value()))
+            m_storedSecrets.insert(it.key(), it.value());
+    for (auto it = m_storedSecrets.begin(); it != m_storedSecrets.end();) {
+        if (want.contains(it.key())) {
+            ++it;
+            continue;
+        }
+        platform::removeSecret(it.key());
+        it = m_storedSecrets.erase(it);
+    }
 }
 
 } // namespace qdonkey

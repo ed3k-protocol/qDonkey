@@ -12,6 +12,7 @@
 ///        App management: turtle round trip (core prefs altSpeed*), categories + eD2K list, port
 ///        test refusal while BitTorrent is off, a picture posted to a new room and loaded back.
 
+#include "app/FinishCheck.h"
 #include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -46,6 +47,7 @@
 #include <QNetworkRequest>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QTest>
 
 using namespace qdonkey;
@@ -70,6 +72,8 @@ private slots:
     void categoriesAndEd2kList();
     void portTestRefused();
     void roomMediaRoundTrip();
+    void ipcUPnPRoundTrip();
+    void finishCheckRuns();
     void tunnelConnects();
     void deviceLink();
     void cleanupTestCase();
@@ -349,8 +353,12 @@ void tst_Live::turtleRoundTrip()
     });
     QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
     QVERIFY(on);
+    // the pair in force is the turtle pair (down held to the ratio rule at most)
+    QCOMPARE(status.inForceUpKb(), 12);
+    QVERIFY(status.inForceDownKb() > 0 && status.inForceDownKb() <= 34);
     status.setAltSpeed(false);
     QTRY_VERIFY_WITH_TIMEOUT(!status.altSpeed(), 10000);
+    QTRY_COMPARE_WITH_TIMEOUT(status.inForceUpKb(), status.maxUpKb(), 10000);
 }
 
 void tst_Live::categoriesAndEd2kList()
@@ -368,6 +376,24 @@ void tst_Live::categoriesAndEd2kList()
         const QVariantMap row = transfers.ed2kDownloads()->get(i);
         QCOMPARE(row.value(QStringLiteral("hash")).toString().size(), 32);
         QVERIFY(row.contains(QStringLiteral("progress")));
+    }
+    // slim rows: what a list shows, no part maps or sources
+    {
+        bool done = false;
+        QCborArray rows;
+        IpcMessage slim(IpcMsgType::GetDownloads);
+        slim.append(true);
+        m_client->request(std::move(slim), [&](const IpcMessage& r) {
+            rows = CoreClient::data(r).toArray();
+            done = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(done, 10000);
+        for (const QCborValue& v : rows) {
+            const QCborMap f = v.toMap();
+            QVERIFY(f.contains(QStringLiteral("hash")) && f.contains(QStringLiteral("status")));
+            QVERIFY(!f.contains(QStringLiteral("partMap")) && !f.contains(QStringLiteral("gaps")));
+        }
+        QCOMPARE(rows.size(), transfers.ed2kDownloads()->count());
     }
     // a filter on a category nobody uses empties both lists
     transfers.setCategoryFilter(99);
@@ -388,6 +414,42 @@ void tst_Live::portTestRefused()
     if (done.at(0).at(1).toBool())
         QSKIP("BitTorrent runs on this core: the website answered");
     QVERIFY(!done.at(0).at(2).toString().isEmpty());
+}
+
+void tst_Live::ipcUPnPRoundTrip()
+{
+    StatusController status(m_client);
+    QSignalSpy prefs(&status, &StatusController::prefsChanged);
+    emit m_client->sessionStarted();
+    QTRY_VERIFY_WITH_TIMEOUT(prefs.size() > 0, 10000);
+    const bool was = status.ipcUPnP();
+    // the scratch core listens on loopback: nothing would be mapped
+    QVERIFY(!status.ipcListensOut());
+    prefs.clear();
+    status.setIpcUPnP(!was);
+    QTRY_VERIFY_WITH_TIMEOUT(prefs.size() >= 2, 10000);   // local guess, then the core's answer
+    QCOMPARE(status.ipcUPnP(), !was);
+    status.setIpcUPnP(was);
+    QTRY_COMPARE_WITH_TIMEOUT(status.ipcUPnP(), was, 10000);
+    QTest::qWait(300);
+}
+
+void tst_Live::finishCheckRuns()
+{
+    // the closed-app look over a live link: both lists, then done, FinishWatch filled
+    TransfersController transfers(m_client);
+    FinishCheck check(m_client, &transfers);
+    bool done = false;
+    QElapsedTimer t;
+    t.start();
+    check.run(20000, [&] { done = true; });
+    QTRY_VERIFY_WITH_TIMEOUT(done, 25000);
+    QVERIFY2(t.elapsed() < 15000, "the look waited for its timeout");
+    QSettings s;
+    QString core = m_host + u':' + QString::number(m_port);
+    core.replace(u':', u'_');
+    QVERIFY(s.contains(QStringLiteral("finish/%1/ed2k").arg(core)));
+    QVERIFY(m_client->isConnected());   // in front: the link stays
 }
 
 void tst_Live::roomMediaRoundTrip()

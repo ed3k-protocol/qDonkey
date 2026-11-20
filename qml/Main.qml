@@ -71,6 +71,7 @@ ApplicationWindow {
             if (tabs.currentIndex !== 2)
                 toast.show(qsTr("%1 in %2: %3").arg(nick).arg(roomTitle).arg(text))
         }
+        function onNotice(text) { toast.show(text) }
     }
 
     header: ToolBar {

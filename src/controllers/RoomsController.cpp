@@ -7,6 +7,8 @@
 
 #include <QCborArray>
 #include <QCborMap>
+#include <QClipboard>
+#include <QGuiApplication>
 
 #include <algorithm>
 
@@ -214,14 +216,24 @@ void RoomsController::onPush(const IpcMessage& msg)
         break;
     }
     case IpcMsgType::PushEd3kRoomNotice:
-        // ToDo: word each Ed3kRooms::Notice kind as the desktop does; for now a generic text
-        if (msg.fieldString(0) == m_current)
-            emit notice(tr("Room state changed"));
+        // [room, kind, value, flag, who]
+        if (msg.fieldString(0) == m_current) {
+            const QString text = noticeText(int(msg.fieldInt(1)), msg.fieldInt(2), msg.fieldBool(3),
+                                            msg.fieldString(4));
+            if (!text.isEmpty())
+                emit notice(text);
+        }
         m_reloadDebounce.start();
         break;
     default:
         break;
     }
+}
+
+void RoomsController::copyMemberKey() const
+{
+    if (QClipboard* clip = QGuiApplication::clipboard(); clip && !myMemberKey().isEmpty())
+        clip->setText(myMemberKey());
 }
 
 void RoomsController::onDisconnected()
@@ -266,6 +278,42 @@ void RoomsController::applyMembers()
 QString RoomsController::myMemberKey() const
 {
     return current().value(QStringLiteral("memberKey")).toString();
+}
+
+QString RoomsController::noticeText(int kind, qint64 value, bool flag, const QString& who) const
+{
+    // Ed3kRooms::Notice (eMuleQt src/ed3k/Ed3kRooms.h); wording as IrcPanel::onEd3kRoomNotice
+    enum Notice { Joined, Left, Neighbour, Banned, Generation, KeyMissing, WrapBad, Refused, Fault };
+    const QVariantMap room = current();
+    switch (kind) {
+    case Joined: {
+        const QString nick = room.value(QStringLiteral("nick")).toString();
+        const QString me = nick.isEmpty() ? myMemberKey().left(8) : nick;
+        return flag ? tr("You re-joined the room as %1").arg(me) : tr("You joined the room as %1").arg(me);
+    }
+    case Banned:
+        return tr("%1 was banned").arg(who.left(8));
+    case Generation:
+        return flag ? tr("Room key of generation %1 taken").arg(value) : QString();
+    case KeyMissing:
+        return tr("The room key of generation %1 is missing: posting waits for a moderator").arg(value);
+    case WrapBad:
+        return tr("A moderator's room key (generation %1) does not open").arg(value);
+    case Refused:
+        // ED3K_ROOM_FULL 1, _LEFT 2, _BLOCKED 3, _MEMBER 4
+        if (value == 4)
+            return tr("This room is closed and you are not admitted yet. Send your member key "
+                      "(room menu › Copy My Member Key) to a moderator");
+        if (value == 3)
+            return tr("A member refused us: banned in this room");
+        return {};
+    case Fault:
+        return tr("A member sent a bad item");
+    case Left:
+    case Neighbour:
+    default:
+        return {};   // the state is in the list
+    }
 }
 
 } // namespace qdonkey

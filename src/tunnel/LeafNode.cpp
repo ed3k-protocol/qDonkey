@@ -1,5 +1,7 @@
 #include "tunnel/LeafNode.h"
 
+#include "platform/Platform.h"
+
 #include "app/AppSettings.h"
 #include "core/Log.h"
 
@@ -78,19 +80,32 @@ LeafNode::~LeafNode()
 
 bool LeafNode::start()
 {
-    if (m_engine)
+    if (m_engine && !m_engine->suspended())
         return true;
-    auto* socket = new QUdpSocket(this);
-    if (!socket->bind(QHostAddress::Any, 0)) {
-        logWarning(QStringLiteral("ed3k leaf: no UDP socket (%1)").arg(socket->errorString()));
-        delete socket;
+    auto* socket = openSocket();
+    if (!socket)
         return false;
-    }
     const auto port = std::uint16_t(socket->localPort());
+    if (m_engine) {
+        // back from the background: same keys, Kad table and friends, a new socket
+        if (auto ok = m_engine->resume(now(), ffi::Address::v4(0, 0, 0, 0, port), ffi::Address{{}, port}); !ok) {
+            logWarning(QStringLiteral("ed3k leaf: resume failed (error %1), starting anew").arg(int(ok.error())));
+            delete socket;
+            stop();
+            return start();
+        }
+        m_socket = socket;
+        connect(m_socket, &QUdpSocket::readyRead, this, &LeafNode::onReadyRead);
+        logInfo(QStringLiteral("ed3k leaf resumed on UDP %1").arg(port));
+        pump();
+        return true;
+    }
     ffi::Config cfg;
     cfg.seed = seed();
     cfg.agent = "qDonkey";
     cfg.noRouter = true;
+    // power profile: relays at index nodes (PING every 60 s, not 20 s), suspend/resume
+    cfg.mobile = true;
     // a leaf that dials: no optional extension (hops, rooms, ...) but packet flood protection
     // and friend (the core keeps a sealed record of its addresses for this phone)
     cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND};
@@ -109,6 +124,25 @@ bool LeafNode::start()
     logInfo(QStringLiteral("ed3k leaf up on UDP %1, node %2").arg(port).arg(QString::fromLatin1(nodeId().toHex().left(12))));
     pump();
     return true;
+}
+
+void LeafNode::suspend()
+{
+    if (!m_engine || m_engine->suspended())
+        return;
+    const auto closed = m_engine->suspend(now());
+    pump();   // the last datagrams (closes) go out before the socket
+    m_timer.stop();
+    if (m_socket) {
+        m_socket->deleteLater();
+        m_socket = nullptr;
+    }
+    logInfo(QStringLiteral("ed3k leaf suspended (%1 connections closed)").arg(closed ? int(*closed) : 0));
+}
+
+bool LeafNode::isRunning() const
+{
+    return m_engine && !m_engine->suspended();
 }
 
 void LeafNode::stop()
@@ -247,12 +281,22 @@ ffi::Now LeafNode::now() const
 
 std::array<std::uint8_t, 32> LeafNode::seed()
 {
+    // secret store (Keychain / Keystore); older versions kept it plain in QSettings
+    const QString name = QStringLiteral("tunnel/seed");
     QSettings s;
-    QByteArray raw = QByteArray::fromHex(s.value(QStringLiteral("tunnel/seed")).toByteArray());
+    QByteArray raw = platform::secret(name).value_or(QByteArray());
+    if (raw.size() != 32 && s.contains(name)) {
+        raw = QByteArray::fromHex(s.value(name).toByteArray());
+        if (raw.size() == 32 && platform::setSecret(name, raw)) {
+            s.remove(name);
+            logInfo(QStringLiteral("ed3k leaf: node key moved to the secret store"));
+        }
+    }
     if (raw.size() != 32) {
         raw.resize(32);
         QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(raw.data()), 8);
-        s.setValue(QStringLiteral("tunnel/seed"), raw.toHex());
+        if (!platform::setSecret(name, raw))
+            s.setValue(name, raw.toHex());   // the store refused: as before
     }
     std::array<std::uint8_t, 32> out{};
     std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), 32, out.begin());
@@ -264,9 +308,9 @@ void LeafNode::onAppStateChanged(Qt::ApplicationState state)
 {
     // tunnels are gone with CoreClient's sockets by now (it drops them first); with a
     // background grace CoreClient stops the leaf when it drops the link
-    if (state == Qt::ApplicationSuspended && m_engine && AppSettings::instance().backgroundGraceMs() == 0) {
-        logInfo(QStringLiteral("ed3k leaf: app suspended, node down"));
-        stop();
+    if (state == Qt::ApplicationSuspended && isRunning() && AppSettings::instance().backgroundGraceMs() == 0) {
+        logInfo(QStringLiteral("ed3k leaf: app suspended"));
+        suspend();
     }
 }
 
@@ -329,9 +373,20 @@ void LeafNode::pump()
     armTimer();
 }
 
+QUdpSocket* LeafNode::openSocket()
+{
+    auto* socket = new QUdpSocket(this);
+    if (!socket->bind(QHostAddress::Any, 0)) {
+        logWarning(QStringLiteral("ed3k leaf: no UDP socket (%1)").arg(socket->errorString()));
+        delete socket;
+        return nullptr;
+    }
+    return socket;
+}
+
 void LeafNode::armTimer()
 {
-    if (!m_engine) {
+    if (!m_engine || m_engine->suspended()) {
         m_timer.stop();
         return;
     }

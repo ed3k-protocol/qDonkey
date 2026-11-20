@@ -85,6 +85,9 @@ public:
     int request(eMule::Ipc::IpcMessage msg, Callback cb = nullptr);
     /// PushGroup bits (IpcProtocol.h); sent now and after every reconnect
     void setSubscription(int mask);
+    /// Background check (iOS app refresh) while suspended: link up for it; off drops it again
+    /// unless the app came to the front meanwhile
+    void holdForCheck(bool on);
 
     /// Result true? (Error and Result false: no)
     [[nodiscard]] static bool ok(const eMule::Ipc::IpcMessage& reply);
@@ -131,6 +134,8 @@ private:
     /// The ed3k tunnel, when the core has one: next to a direct dial still going (happy
     /// eyeballs) or alone. False: no tunnel possible or one runs.
     bool startTunnel(const QString& why);
+    /// on mobile data with a LAN host: the direct dial cannot answer (only the tunnel races)
+    [[nodiscard]] bool lanOnMobileData() const;
     /// After the handshake: the core's tunnel data into the profile; LAN pairing
     void refreshTunnel();
     /// Keepalive pace and the idle leaf for AppSettings::saving()

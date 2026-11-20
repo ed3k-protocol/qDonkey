@@ -2,10 +2,17 @@
 
 #include "core/Log.h"
 
+#include <QCoreApplication>
+#include <QDesktopServices>
+#include <QSettings>
+#include <QUrl>
+
 #if defined(Q_OS_ANDROID)
 #include <QCoreApplication>
 #include <QJniEnvironment>
 #include <QJniObject>
+
+#include <cstring>
 #endif
 
 namespace qdonkey::platform {
@@ -20,6 +27,7 @@ constexpr jint kPendingUpdate = 0x08000000;     // PendingIntent.FLAG_UPDATE_CUR
 constexpr jint kTiramisu = 33;                  // POST_NOTIFICATIONS is a runtime permission
 const char* const kChannel = "downloads";
 const char* const kPostPermission = "android.permission.POST_NOTIFICATIONS";
+const char* const kSealedPrefix = "ks1:";       // SecretBox text in QSettings
 
 QJniObject context()
 {
@@ -110,6 +118,81 @@ void notify(int id, const QString& title, const QString& text)
     env.checkAndClearExceptions();
 }
 
+void scheduleCheck(int minutes)
+{
+    QJniObject::callStaticMethod<void>("org/emuleqt/qdonkey/CheckJob", "schedule", "(Landroid/content/Context;I)V",
+                                       context().object(), jint(minutes));
+    QJniEnvironment env;
+    if (env.checkAndClearExceptions())
+        logWarning(QStringLiteral("Finish check: job not scheduled"));
+}
+
+void checkDone()
+{
+    QJniObject::callStaticMethod<void>("org/emuleqt/qdonkey/CheckJob", "done", "()V");
+    QJniEnvironment env;
+    if (env.checkAndClearExceptions())
+        logWarning(QStringLiteral("Finish check: CheckJob.done failed"));
+}
+
+void setCheckHandler(std::function<void(std::function<void()>)>)
+{
+}
+
+std::optional<QByteArray> secret(const QString& name)
+{
+    const QString stored = QSettings().value(QStringLiteral("secrets/") + name).toString();
+    if (stored.isEmpty())
+        return std::nullopt;
+    if (!stored.startsWith(QLatin1StringView(kSealedPrefix)))
+        return QByteArray::fromBase64(stored.toLatin1());   // written before the Keystore
+    const QJniObject text = QJniObject::fromString(stored.mid(int(std::strlen(kSealedPrefix))));
+    const QJniObject plain = QJniObject::callStaticObjectMethod("org/emuleqt/qdonkey/SecretBox", "open",
+                                                                "(Ljava/lang/String;)[B", text.object<jstring>());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+    if (!plain.isValid()) {
+        logWarning(QStringLiteral("Secret %1 does not open (Keystore key gone?)").arg(name));
+        return std::nullopt;
+    }
+    auto* bytes = plain.object<jbyteArray>();
+    QByteArray out(env->GetArrayLength(bytes), Qt::Uninitialized);
+    env->GetByteArrayRegion(bytes, 0, jsize(out.size()), reinterpret_cast<jbyte*>(out.data()));
+    return out;
+}
+
+bool setSecret(const QString& name, const QByteArray& value)
+{
+    QJniEnvironment env;
+    jbyteArray bytes = env->NewByteArray(jsize(value.size()));
+    env->SetByteArrayRegion(bytes, 0, jsize(value.size()), reinterpret_cast<const jbyte*>(value.constData()));
+    const QJniObject sealed = QJniObject::callStaticObjectMethod("org/emuleqt/qdonkey/SecretBox", "seal",
+                                                                 "([B)Ljava/lang/String;", bytes);
+    env->DeleteLocalRef(bytes);
+    env.checkAndClearExceptions();
+    if (!sealed.isValid()) {
+        logWarning(QStringLiteral("Secret %1 not sealed: not stored").arg(name));
+        return false;
+    }
+    QSettings().setValue(QStringLiteral("secrets/") + name, QLatin1StringView(kSealedPrefix) + sealed.toString());
+    return true;
+}
+
+void removeSecret(const QString& name)
+{
+    QSettings().remove(QStringLiteral("secrets/") + name);
+}
+
+bool secretsProtected()
+{
+    return true;
+}
+
+bool openFile(const QString& path)
+{
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
 #elif !defined(Q_OS_IOS)
 
 // desktop (development): no system services; the app shows its in-app toast
@@ -125,6 +208,50 @@ void requestNotifications()
 void notify(int, const QString& title, const QString& text)
 {
     logInfo(QStringLiteral("Notification: %1: %2").arg(title, text));
+}
+
+void scheduleCheck(int minutes)
+{
+    logInfo(QStringLiteral("Finish check every %1 min (desktop: run qDonkey -check by hand)").arg(minutes));
+}
+
+void checkDone()
+{
+    QMetaObject::invokeMethod(QCoreApplication::instance(), &QCoreApplication::quit, Qt::QueuedConnection);
+}
+
+void setCheckHandler(std::function<void(std::function<void()>)>)
+{
+}
+
+// plain QSettings: development only
+std::optional<QByteArray> secret(const QString& name)
+{
+    const QVariant v = QSettings().value(QStringLiteral("secrets/") + name);
+    if (!v.isValid())
+        return std::nullopt;
+    return QByteArray::fromBase64(v.toString().toLatin1());
+}
+
+bool setSecret(const QString& name, const QByteArray& value)
+{
+    QSettings().setValue(QStringLiteral("secrets/") + name, QString::fromLatin1(value.toBase64()));
+    return true;
+}
+
+void removeSecret(const QString& name)
+{
+    QSettings().remove(QStringLiteral("secrets/") + name);
+}
+
+bool secretsProtected()
+{
+    return false;
+}
+
+bool openFile(const QString& path)
+{
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
 
 #endif

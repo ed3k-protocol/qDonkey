@@ -2,11 +2,13 @@
 
 /// @file CoreProfiles.h
 /// @brief Cores this phone knows: address, token and pinned certificate, the last one used.
-///        QSettings for now. ToDo: tokens into iOS Keychain / Android Keystore.
+///        QSettings; tokens and pair secrets in the platform secret store (iOS Keychain,
+///        Android Keystore; platform::secret), moved there from QSettings on first load.
 
 #include "core/QmlInstance.h"
 
 #include <QObject>
+#include <QHash>
 #include <QString>
 #include <QVariantList>
 #include <QtQmlIntegration/qqmlintegration.h>
@@ -66,9 +68,13 @@ signals:
 private:
     void load();
     void save() const;
+    /// tokens and pair secrets into the secret store: only what changed, gone ones removed
+    void syncSecrets() const;
 
     QList<CoreProfile> m_profiles;
     int m_last = -1;
+    /// secret name -> value as in the store (saves only write what changed)
+    mutable QHash<QString, QByteArray> m_storedSecrets;
 };
 
 } // namespace qdonkey

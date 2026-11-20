@@ -35,6 +35,11 @@ Page {
                     MenuItem { text: qsTr("Members"); onTriggered: members.open() }
                     MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
                     MenuItem {
+                        text: qsTr("Copy My Member Key")
+                        enabled: (Rooms.current.memberKey || "").length > 0
+                        onTriggered: Rooms.copyMemberKey()
+                    }
+                    MenuItem {
                         text: qsTr("Files and History...")
                         enabled: Rooms.current.owner === true
                         onTriggered: limitsDialog.open()

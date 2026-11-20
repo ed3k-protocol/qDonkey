@@ -2,10 +2,10 @@
 
 /// @file TransfersController.h
 /// @brief Minimal transfer window: ed3k downloads (GetEd3kDownloads 1140, push 1180), eD2K
-///        downloads (GetDownloads 110, polled while shown), uploads (GetUploads 120, all
-///        networks), download categories (268, push 540) as a filter. No client details.
-///        Tells when a download finished (ed3k: state seen turning complete, also while the
-///        app was away; eD2K: PushNotifierEvent).
+///        downloads (GetDownloads 110 slim, polled), uploads (GetUploads 120, all networks),
+///        download categories (268, push 540) as a filter. No client details.
+///        Tells when a download finished (FinishWatch: ed3k state seen turning complete, also
+///        while the app was away; eD2K: PushNotifierEvent, or the list in the closed-app check).
 
 #include "core/QmlInstance.h"
 #include "controllers/PollingController.h"
@@ -14,6 +14,8 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QTimer>
+
+#include <functional>
 
 namespace qdonkey {
 
@@ -62,6 +64,10 @@ public:
     /// Category title for a row; "" for none
     Q_INVOKABLE QString categoryTitle(int index) const;
 
+    /// Closed-app check (FinishCheck): both lists once, eD2K finishes told from the list too
+    /// (no pushes there); @p done after both answered or the link dropped
+    void checkOnce(std::function<void()> done);
+
 signals:
     void changed();
     void viewChanged();
@@ -84,10 +90,11 @@ private:
     /// m_*All into the models, through the category filter
     void showFiltered();
     [[nodiscard]] QCborArray filtered(const QCborArray& rows) const;
-    /// Finished since last seen (state 3 now, something else before): downloadFinished
-    void noteStates(const QCborArray& rows, QHash<QString, int>& seen, const QString& keyField);
-    /// Off the Transfers page: ed3k list now and then, for finish news without pushes
+    /// Finished since last seen (FinishWatch): downloadFinished when @p tell
+    void noteFinished(const QCborArray& rows, const QString& list, const QString& keyField, bool tell);
+    /// Off the Transfers page: both lists now and then, for finish news without pushes
     void backgroundCheck();
+    void loadEd2k();
     [[nodiscard]] RowModel* currentList() const;
 
     RowModel* m_downloads = nullptr;
@@ -99,9 +106,8 @@ private:
     bool m_running = false;
     View m_view = View::Ed3k;
     int m_categoryFilter = -1;
-    /// last state per download: kept over reconnects so "finished while away" shows
-    QHash<QString, int> m_ed3kStates;
-    QHash<QString, int> m_ed2kStates;
+    /// eD2K finishes from the list (closed-app check); the app has PushNotifierEvent
+    bool m_ed2kFromList = false;
     QTimer m_background;
     /// upload key -> last session bytes and when (ed3k rows carry no rate)
     struct Sample {

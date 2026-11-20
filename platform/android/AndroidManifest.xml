@@ -13,6 +13,8 @@
     <!-- QR scanner (pair code); finished-download notifications (asked at run time, API 33+) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- the closed-app finish check job survives a reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- %%INSERT_FEATURES -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
@@ -48,6 +50,22 @@
             <meta-data android:name="android.app.lib_name" android:value="-- %%INSERT_APP_LIB_NAME%% --" />
             <meta-data android:name="android.app.arguments" android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
         </activity>
+
+        <!-- finish notifications while the app is closed (docs/app-management.md): the job
+             binds the Qt service; both in their own process, main() runs with -check -->
+        <service
+            android:name="org.emuleqt.qdonkey.CheckJob"
+            android:process=":check"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <service
+            android:name="org.emuleqt.qdonkey.CheckService"
+            android:process=":check"
+            android:exported="false">
+            <meta-data android:name="android.app.lib_name" android:value="-- %%INSERT_APP_LIB_NAME%% --" />
+            <meta-data android:name="android.app.arguments" android:value="-check" />
+            <meta-data android:name="android.app.background_running" android:value="true" />
+        </service>
 
         <!-- QDesktopServices::openUrl of a cached file hands it over through this -->
         <provider

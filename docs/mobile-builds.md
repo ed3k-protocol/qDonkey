@@ -46,8 +46,13 @@ Traps:
 - **Compile SDK:** Qt takes the highest-sorting platform folder, here
   `android-UpsideDownCakePrivacySandbox`, and `androidx.core` 1.16 refuses it:
   `QT_ANDROID_COMPILE_SDK_VERSION 36` is set.
-- **OpenSSL:** emuleipc links `OpenSSL::Crypto`; on Android `android_openssl.cmake` provides it
-  and `add_android_openssl_libraries` packs `libssl_3.so` / `libcrypto_3.so` for Qt's TLS.
+- **OpenSSL:** nothing links it (emuleipc pins certificates with `QCryptographicHash`). Android
+  only: `add_android_openssl_libraries` packs `libssl_3.so` / `libcrypto_3.so` for Qt's TLS
+  backend there. iOS and desktop use the system TLS backends.
+- **Closed-app check:** `CheckService` needs `QAndroidService` (Qt6::CorePrivate) in the `-check`
+  process; see [app-management.md](app-management.md).
+- **Xcode generator:** after adding sources or frameworks run `cmake build-ios` before
+  `xcodebuild`; xcodebuild alone links the old file list.
 
 ## iOS
 
@@ -78,7 +83,8 @@ needs a Qt kit with arm64 simulator slices, or a real device.
   `-DFETCHCONTENT_SOURCE_DIR_ZXING=<checkout>`.
 - Android asks for `CAMERA` when the scanner opens and for `POST_NOTIFICATIONS` (API 33+) on the
   first login; iOS asks for the camera and notifications the same way (Info.plist texts).
-- iOS links `UserNotifications` (`src/platform/Platform_ios.mm`, OBJCXX).
+- iOS links `UserNotifications`, `Security` (Keychain), `UIKit` (share sheet) and
+  `BackgroundTasks` (closed-app check) (`src/platform/Platform_ios.mm`, OBJCXX).
 
 ## Tests
 

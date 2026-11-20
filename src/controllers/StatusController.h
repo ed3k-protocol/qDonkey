@@ -42,6 +42,13 @@ class StatusController : public PollingController, public QmlInstance<StatusCont
     Q_PROPERTY(bool altSpeed READ altSpeed NOTIFY prefsChanged)
     Q_PROPERTY(int altUpKb READ altUpKb NOTIFY prefsChanged)
     Q_PROPERTY(int altDownKb READ altDownKb NOTIFY prefsChanged)
+    /// the pair the core applies now (turtle, schedule, ratio rule), 0 = unlimited, -1 unknown
+    Q_PROPERTY(int inForceUpKb READ inForceUpKb NOTIFY prefsChanged)
+    Q_PROPERTY(int inForceDownKb READ inForceDownKb NOTIFY prefsChanged)
+    /// the core maps its IPC port by UPnP (pref ipcUPnP); needs portMapping and ipcListensOut
+    Q_PROPERTY(bool ipcUPnP READ ipcUPnP NOTIFY prefsChanged)
+    Q_PROPERTY(bool portMapping READ portMapping NOTIFY prefsChanged)
+    Q_PROPERTY(bool ipcListensOut READ ipcListensOut NOTIFY prefsChanged)
     /// free bytes at the incoming folder, -1 unknown
     Q_PROPERTY(double freeSpace READ freeSpace NOTIFY statsChanged)
     Q_PROPERTY(QString freeSpacePath READ freeSpacePath NOTIFY statsChanged)
@@ -84,6 +91,11 @@ public:
     [[nodiscard]] bool altSpeed() const { return m_altSpeed; }
     [[nodiscard]] int altUpKb() const { return m_altUpKb; }
     [[nodiscard]] int altDownKb() const { return m_altDownKb; }
+    [[nodiscard]] int inForceUpKb() const { return m_inForceUpKb; }
+    [[nodiscard]] int inForceDownKb() const { return m_inForceDownKb; }
+    [[nodiscard]] bool ipcUPnP() const { return m_ipcUPnP; }
+    [[nodiscard]] bool portMapping() const { return m_portMapping; }
+    [[nodiscard]] bool ipcListensOut() const { return m_ipcListensOut; }
     [[nodiscard]] double freeSpace() const;
     [[nodiscard]] QString freeSpacePath() const;
     [[nodiscard]] bool creditInUse() const;
@@ -98,6 +110,8 @@ public:
     Q_INVOKABLE void setAltSpeed(bool on);
     /// KiB/s, 0 = unlimited
     Q_INVOKABLE void setAltLimits(int upKb, int downKb);
+    /// Map the core's IPC port on the router (ipcUPnP; TLS and the token guard it)
+    Q_INVOKABLE void setIpcUPnP(bool on);
     /// Website port test from the core (~20 s): portTestDone
     Q_INVOKABLE void testPorts(int network);
     Q_INVOKABLE void connectEd2k(bool on);
@@ -143,6 +157,11 @@ private:
     bool m_altSpeed = false;
     int m_altUpKb = 10;
     int m_altDownKb = 50;
+    int m_inForceUpKb = -1;
+    int m_inForceDownKb = -1;
+    bool m_ipcUPnP = false;
+    bool m_portMapping = false;
+    bool m_ipcListensOut = false;
     int m_portTesting = 0;
 };
 

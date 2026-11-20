@@ -19,6 +19,8 @@ constexpr int kBackgroundGraceMs = 10 * 60 * 1000;
 const QString kMode = QStringLiteral("app/batteryMode");
 const QString kNotify = QStringLiteral("app/notifyFinished");
 const QString kRoomMedia = QStringLiteral("app/roomMedia");
+const QString kNotifyClosed = QStringLiteral("app/notifyClosed");
+constexpr int kCheckMinutes = 30;      ///< closed-app look; Android runs a job at most every 15
 
 } // namespace
 
@@ -62,6 +64,21 @@ void AppSettings::setNotifyFinished(bool on)
         platform::requestNotifications();
 }
 
+void AppSettings::setNotifyClosed(bool on)
+{
+    if (on == m_notifyClosed)
+        return;
+    m_notifyClosed = on;
+    save();
+    emit changed();
+}
+
+int AppSettings::checkMinutes() const
+{
+    // Auto: the check itself skips while the phone saves power
+    return m_notifyFinished && m_notifyClosed && m_mode != BatteryMode::On ? kCheckMinutes : 0;
+}
+
 void AppSettings::setRoomMedia(bool on)
 {
     if (on == m_roomMedia)
@@ -97,6 +114,7 @@ AppSettings::AppSettings()
     m_mode = static_cast<BatteryMode>(std::clamp(s.value(kMode, int(BatteryMode::Auto)).toInt(), 0, 2));
     m_notifyFinished = s.value(kNotify, true).toBool();
     m_roomMedia = s.value(kRoomMedia, true).toBool();
+    m_notifyClosed = s.value(kNotifyClosed, true).toBool();
     m_systemSaving = platform::systemPowerSave();
 
     m_systemPoll.setInterval(kSystemPollMs);
@@ -127,6 +145,7 @@ void AppSettings::save()
     s.setValue(kMode, int(m_mode));
     s.setValue(kNotify, m_notifyFinished);
     s.setValue(kRoomMedia, m_roomMedia);
+    s.setValue(kNotifyClosed, m_notifyClosed);
 }
 
 } // namespace qdonkey

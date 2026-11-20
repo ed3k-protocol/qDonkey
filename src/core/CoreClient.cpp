@@ -19,6 +19,7 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QHostAddress>
+#include <QNetworkInformation>
 #include <QSslConfiguration>
 #include <QSslSocket>
 
@@ -48,6 +49,9 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
 {
     m_reconnectTimer.setSingleShot(true);
     connect(&m_reconnectTimer, &QTimer::timeout, this, &CoreClient::openSocket);
+    // Wi-Fi or mobile data (lanOnMobileData); no backend on some desktops: dial as always
+    if (!QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::TransportMedium))
+        logInfo(QStringLiteral("No network information backend: the direct dial always runs"));
 
     connect(&m_pingTimer, &QTimer::timeout, this, [this] { request(IpcMessage(IpcMsgType::Ping)); });
     m_silenceTimer.setSingleShot(true);
@@ -230,6 +234,23 @@ QString CoreClient::errorText(const IpcMessage& reply)
     return d.toString();
 }
 
+void CoreClient::holdForCheck(bool on)
+{
+    if (!m_suspended)
+        return;   // in front, or never suspended (check process): the link is managed as usual
+    if (on) {
+        m_backgroundTimer.stop();
+        if (m_state == State::Disconnected && (m_wanted || connectLast())) {
+            m_backoffMs = 1000;
+            m_suspended = false;
+            openSocket();
+            m_suspended = true;   // no reconnects after a drop
+        }
+    } else {
+        dropForBackground();
+    }
+}
+
 void CoreClient::openUrl(const QUrl& url)
 {
     if (url.scheme() == u"qdonkey") {
@@ -256,6 +277,11 @@ void CoreClient::openSocket()
     const bool tunnel = profile && TunnelLink::possible(*profile);
     if (m_tunnelOnly && tunnel) {
         startTunnel(tr("tunnel only"));
+        return;
+    }
+    if (tunnel && lanOnMobileData()) {
+        // a home LAN address is out of reach on mobile data: no dial, no 300 ms wait
+        startTunnel(QStringLiteral("mobile data, %1 is a LAN address").arg(m_host));
         return;
     }
     logInfo(QStringLiteral("Connecting to %1:%2").arg(m_host).arg(m_port));
@@ -679,12 +705,23 @@ void CoreClient::stopIdleLeaf()
 {
 #ifdef QDONKEY_HAVE_PACKMULE
     // the leaf only carries the tunnel: on a direct link it waits for the next one. Battery
-    // saving stops it; the next tunnel starts it again.
+    // saving suspends it; the next tunnel resumes it.
     if (!AppSettings::instance().saving() || m_viaTunnel || m_tunnel || !m_conn || !LeafNode::instance().isRunning())
         return;
-    LeafNode::instance().stop();
-    logInfo(QStringLiteral("ed3k leaf stopped: direct link, battery saving"));
+    LeafNode::instance().suspend();
+    logInfo(QStringLiteral("ed3k leaf suspended: direct link, battery saving"));
 #endif
+}
+
+bool CoreClient::lanOnMobileData() const
+{
+    // Tailscale & co. (100.64/10) stay: a VPN reaches them on any network
+    const QHostAddress a(m_host);
+    if (a.isNull() || !(a.isPrivateUse() || a.isLinkLocal()))
+        return false;
+    const QNetworkInformation* info = QNetworkInformation::instance();
+    return info && info->supports(QNetworkInformation::Feature::TransportMedium)
+        && info->transportMedium() == QNetworkInformation::TransportMedium::Cellular;
 }
 
 void CoreClient::dropForBackground()
@@ -696,7 +733,7 @@ void CoreClient::dropForBackground()
 #ifdef QDONKEY_HAVE_PACKMULE
     if (LeafNode::instance().isRunning()) {
         logInfo(QStringLiteral("ed3k leaf: app in the background, node down"));
-        LeafNode::instance().stop();
+        LeafNode::instance().suspend();
     }
 #endif
 }

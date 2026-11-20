@@ -52,12 +52,15 @@ public:
     Q_INVOKABLE void mute(const QString& room, const QString& memberId, bool on);
     /// Owner: largest file (bytes, 0 none), history (hours, posts), small files allowed
     Q_INVOKABLE void setLimits(const QString& room, qint64 mediaMax, int keepHours, int keepPosts, bool files);
+    /// Own member key of the open room to the clipboard (a closed room: send it to a moderator)
+    Q_INVOKABLE void copyMemberKey() const;
 
 signals:
     void roomsChanged();
     void currentChanged();
     /// a post arrived in a room not on screen (for a banner)
     void postElsewhere(const QString& roomTitle, const QString& nick, const QString& text);
+    /// what happened in the open room (Ed3kRooms::Notice, worded as on the desktop)
     void notice(const QString& text);
     void joined(const QString& room);
 
@@ -71,6 +74,8 @@ private:
     void applyRooms(const QCborValue& v);
     void applyMembers();
     [[nodiscard]] QString myMemberKey() const;
+    /// Ed3kRooms::Notice kind as text, "" for one the lists show already
+    [[nodiscard]] QString noticeText(int kind, qint64 value, bool flag, const QString& who) const;
 
     RowModel* m_rooms = nullptr;
     RowModel* m_posts = nullptr;

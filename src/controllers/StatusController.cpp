@@ -6,6 +6,7 @@
 #include "IpcProtocol.h"
 
 #include <QCborArray>
+#include <QHostAddress>
 #include <QLocale>
 #include <QPointer>
 
@@ -108,6 +109,7 @@ void StatusController::setLimits(int upKb, int downKb)
             m_maxDownKb = static_cast<int>(m.value(QStringLiteral("maxDownload")).toInteger());
             emit prefsChanged();
         }
+        loadPrefs();   // the pair in force
     });
 }
 
@@ -141,7 +143,17 @@ void StatusController::setAltLimits(int upKb, int downKb)
     m_altUpKb = std::max(upKb, 0);
     m_altDownKb = std::max(downKb, 0);
     emit prefsChanged();
-    call(std::move(msg));
+    call(std::move(msg), [this](const QCborValue&) { loadPrefs(); });
+}
+
+void StatusController::setIpcUPnP(bool on)
+{
+    IpcMessage msg(IpcMsgType::SetPreferences);
+    msg.append(QStringLiteral("ipcUPnP"));
+    msg.append(on);
+    m_ipcUPnP = on;
+    emit prefsChanged();
+    call(std::move(msg), [this](const QCborValue&) { loadPrefs(); });
 }
 
 void StatusController::testPorts(int network)
@@ -265,6 +277,16 @@ void StatusController::loadPrefs()
         m_altSpeed = p.value(QStringLiteral("altSpeed")).toBool();
         m_altUpKb = static_cast<int>(p.value(QStringLiteral("altSpeedUp")).toInteger(m_altUpKb));
         m_altDownKb = static_cast<int>(p.value(QStringLiteral("altSpeedDown")).toInteger(m_altDownKb));
+        // older cores: what is set, turtle or not
+        m_inForceUpKb = static_cast<int>(p.value(QStringLiteral("inForceUpload"))
+                                             .toInteger(m_altSpeed ? m_altUpKb : m_maxUpKb));
+        m_inForceDownKb = static_cast<int>(p.value(QStringLiteral("inForceDownload"))
+                                               .toInteger(m_altSpeed ? m_altDownKb : m_maxDownKb));
+        m_ipcUPnP = p.value(QStringLiteral("ipcUPnP")).toBool();
+        m_portMapping = p.value(QStringLiteral("enableUPnP")).toBool();
+        // as CoreSession::buildPortMapRequests: "" or loopback = this computer only
+        const QString listen = p.value(QStringLiteral("ipcListenAddress")).toString().trimmed();
+        m_ipcListensOut = !listen.isEmpty() && !QHostAddress(listen).isLoopback();
         emit prefsChanged();
     });
 }

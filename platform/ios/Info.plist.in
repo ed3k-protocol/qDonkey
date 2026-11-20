@@ -57,6 +57,15 @@
         <key>NSAllowsLocalNetworking</key>
         <true/>
     </dict>
+    <!-- finish notifications while the app is closed: background app refresh (FinishCheck) -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+    </array>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>org.emule-qt.qdonkey.check</string>
+    </array>
     <key>UIFileSharingEnabled</key>
     <false/>
     <key>LSSupportsOpeningDocumentsInPlace</key>

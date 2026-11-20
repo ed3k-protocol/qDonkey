@@ -9,35 +9,20 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Quick QuickControls2 Multimedia LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
-# eMuleQt checkout this lives in: its IPC library (Qt Core/Network + OpenSSL only)
+# eMuleQt checkout this lives in: its IPC library (Qt Core/Network only)
 set(QDONKEY_EMULEQT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "eMuleQt source tree")
 if(NOT EXISTS "${QDONKEY_EMULEQT_DIR}/src/ipc/IpcProtocol.h")
     message(FATAL_ERROR "QDONKEY_EMULEQT_DIR does not point at an eMuleQt tree: ${QDONKEY_EMULEQT_DIR}")
 endif()
-# Homebrew OpenSSL on macOS, as the main build
-if(APPLE AND NOT IOS AND NOT OPENSSL_ROOT_DIR)
-    foreach(_ssl_dir /opt/homebrew/opt/openssl@3 /usr/local/opt/openssl@3)
-        if(EXISTS "${_ssl_dir}/include/openssl/ssl.h")
-            set(OPENSSL_ROOT_DIR "${_ssl_dir}" CACHE PATH "OpenSSL root")
-            break()
-        endif()
-    endforeach()
-endif()
 if(ANDROID)
     # Qt Network's TLS (direct links to the core) loads libssl/libcrypto 3 at run time: KDAB's
-    # prebuilt ones from the SDK, which also give OpenSSL::Crypto to emuleipc
+    # prebuilt ones from the SDK go into the APK. Nothing links them; iOS and desktop use the
+    # system TLS backends.
     set(_ssl_cmake "${ANDROID_SDK_ROOT}/android_openssl/android_openssl.cmake")
     if(NOT EXISTS "${_ssl_cmake}")
         message(FATAL_ERROR "no android_openssl in the SDK: git clone https://github.com/KDAB/android_openssl ${ANDROID_SDK_ROOT}/android_openssl")
     endif()
     include("${_ssl_cmake}")
-elseif(IOS)
-    # emuleipc links OpenSSL::Crypto but calls nothing of it; iOS has Qt's own TLS backend
-    if(NOT TARGET OpenSSL::Crypto)
-        add_library(OpenSSL::Crypto INTERFACE IMPORTED)
-    endif()
-else()
-    find_package(OpenSSL REQUIRED)
 endif()
 add_subdirectory("${QDONKEY_EMULEQT_DIR}/src/ipc" "${CMAKE_CURRENT_BINARY_DIR}/emuleipc")
 
@@ -82,6 +67,8 @@ endif()
 # backend (no QML files): the app and the live test build it
 set(QDONKEY_BACKEND_SOURCES
     src/app/AppSettings.cpp src/app/AppSettings.h
+    src/app/FinishWatch.cpp src/app/FinishWatch.h
+    src/app/FinishCheck.cpp src/app/FinishCheck.h
     src/platform/Platform.h
     src/core/Log.cpp src/core/Log.h
     src/core/QmlInstance.h
@@ -105,7 +92,7 @@ if(QDONKEY_WITH_PACKMULE)
     list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h)
 endif()
 if(IOS)
-    # power saver and notifications through Foundation / UserNotifications
+    # power saver, notifications, Keychain, share sheet, app refresh: Objective-C++
     enable_language(OBJCXX)
     list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform_ios.mm)
 else()
@@ -158,7 +145,9 @@ if(QDONKEY_WITH_SCANNER)
     target_link_libraries(qdonkey PRIVATE ZXing::ZXing)
 endif()
 if(IOS)
-    target_link_libraries(qdonkey PRIVATE "-framework UserNotifications" "-framework Foundation")
+    # Keychain (Security), share sheet (UIKit), background app refresh (BackgroundTasks)
+    target_link_libraries(qdonkey PRIVATE "-framework UserNotifications" "-framework Foundation"
+                          "-framework Security" "-framework UIKit" "-framework BackgroundTasks")
 endif()
 
 # Translations: lang/qdonkey_<lang>.ts, same languages as eMuleQt
@@ -193,6 +182,9 @@ if(ANDROID)
         QT_ANDROID_TARGET_SDK_VERSION 36
         QT_ANDROID_COMPILE_SDK_VERSION 36
         QT_ANDROID_MIN_SDK_VERSION 28)
+    # QAndroidService for the closed-app check process (FinishCheck)
+    find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
+    target_link_libraries(qdonkey PRIVATE Qt6::CorePrivate)
     add_android_openssl_libraries(qdonkey)
 endif()
 
@@ -216,6 +208,12 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
         endif()
     endforeach()
     set_tests_properties(tst_Live PROPERTIES LABELS live)
+    # finish news told once (app, push, closed-app check share it); secrets on the desktop
+    qt_add_executable(tst_FinishWatch tests/tst_FinishWatch.cpp src/app/FinishWatch.cpp src/app/FinishWatch.h
+        src/platform/Platform.cpp src/platform/Platform.h src/core/Log.cpp src/core/Log.h)
+    target_include_directories(tst_FinishWatch PRIVATE src)
+    target_link_libraries(tst_FinishWatch PRIVATE Qt6::Gui Qt6::Test)
+    add_test(NAME tst_FinishWatch COMMAND tst_FinishWatch)
     if(QDONKEY_WITH_SCANNER)
         # codes drawn with the same qrcodegen as eMuleQt's Pair Phone dialog
         qt_add_executable(tst_Scanner tests/tst_Scanner.cpp src/scan/QrScanner.cpp src/scan/QrScanner.h

@@ -76,7 +76,8 @@ Page {
             }
 
             GroupBox {
-                title: qsTr("Speed Limits")
+                // turtle on: the sliders show and set the turtle pair, the stored one waits
+                title: Status.altSpeed ? qsTr("Speed Limits (Turtle Mode)") : qsTr("Speed Limits")
                 Layout.fillWidth: true
                 Layout.leftMargin: 12
                 Layout.rightMargin: 12
@@ -87,31 +88,28 @@ Page {
                     Slider {
                         id: upSlider
                         from: 1
-                        to: Math.max(Status.capUpKb, Status.maxUpKb, 1)
+                        to: Math.max(Status.capUpKb, page.editUpKb, 1)
                         stepSize: 1
-                        value: Status.maxUpKb > 0 ? Status.maxUpKb : to
-                        enabled: !Status.altSpeed
+                        value: page.editUpKb > 0 ? page.editUpKb : to
                         Layout.fillWidth: true
                         onPressedChanged: if (!pressed) page.commitLimits()
                     }
-                    Label { text: Status.maxUpKb > 0 ? qsTr("%1 KiB/s").arg(Math.round(upSlider.value)) : qsTr("unlimited"); Layout.preferredWidth: 90 }
+                    Label { text: page.editUpKb > 0 || upSlider.pressed ? qsTr("%1 KiB/s").arg(Math.round(upSlider.value)) : qsTr("unlimited"); Layout.preferredWidth: 90 }
                     Label { text: qsTr("Download") }
                     Slider {
                         id: downSlider
                         from: 1
-                        to: Math.max(Status.capDownKb, Status.maxDownKb, 1)
+                        to: Math.max(Status.capDownKb, page.editDownKb, 1)
                         stepSize: 1
-                        value: Status.maxDownKb > 0 ? Status.maxDownKb : to
-                        enabled: !Status.altSpeed
+                        value: page.editDownKb > 0 ? page.editDownKb : to
                         Layout.fillWidth: true
                         onPressedChanged: if (!pressed) page.commitLimits()
                     }
-                    Label { text: Status.maxDownKb > 0 ? qsTr("%1 KiB/s").arg(Math.round(downSlider.value)) : qsTr("unlimited"); Layout.preferredWidth: 90 }
+                    Label { text: page.editDownKb > 0 || downSlider.pressed ? qsTr("%1 KiB/s").arg(Math.round(downSlider.value)) : qsTr("unlimited"); Layout.preferredWidth: 90 }
                     Button {
                         text: qsTr("Unlimited")
                         Layout.columnSpan: 3
-                        enabled: !Status.altSpeed
-                        onClicked: Status.setLimits(0, 0)
+                        onClicked: Status.altSpeed ? Status.setAltLimits(0, 0) : Status.setLimits(0, 0)
                     }
                     // alternative speed: the turtle limits replace the ones above (and schedules)
                     Switch {
@@ -131,10 +129,22 @@ Page {
                         wrapMode: Text.WordWrap
                         opacity: 0.7
                         font.pixelSize: 12
-                        text: (Status.altSpeed ? qsTr("In force: ") : qsTr("When on: "))
-                              + qsTr("upload %1, download %2")
-                                    .arg(Status.altUpKb > 0 ? qsTr("%1 KiB/s").arg(Status.altUpKb) : qsTr("unlimited"))
-                                    .arg(Status.altDownKb > 0 ? qsTr("%1 KiB/s").arg(Status.altDownKb) : qsTr("unlimited"))
+                        text: Status.altSpeed
+                              ? qsTr("Normal limits when off: upload %1, download %2")
+                                    .arg(page.kbText(Status.maxUpKb)).arg(page.kbText(Status.maxDownKb))
+                              : qsTr("Turtle limits when on: upload %1, download %2")
+                                    .arg(page.kbText(Status.altUpKb)).arg(page.kbText(Status.altDownKb))
+                    }
+                    // a schedule or the UL:DL ratio rule can make the core apply other values
+                    Label {
+                        Layout.columnSpan: 3
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        visible: Status.inForceUpKb >= 0
+                                 && (Status.inForceUpKb !== page.editUpKb || Status.inForceDownKb !== page.editDownKb)
+                        text: qsTr("In force now: upload %1, download %2")
+                                  .arg(page.kbText(Status.inForceUpKb)).arg(page.kbText(Status.inForceDownKb))
                     }
                 }
             }
@@ -222,6 +232,24 @@ Page {
                         checked: Settings.notifyFinished
                         onToggled: Settings.notifyFinished = checked
                     }
+                    // closed-app check: Android job, iOS background refresh (FinishCheck)
+                    Switch {
+                        text: qsTr("Also while the app is closed")
+                        enabled: Settings.notifyFinished
+                        checked: Settings.notifyClosed
+                        onToggled: Settings.notifyClosed = checked
+                        Layout.leftMargin: 24
+                    }
+                    Label {
+                        visible: Settings.notifyFinished && Settings.notifyClosed
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 24
+                        wrapMode: Text.WordWrap
+                        opacity: 0.7
+                        font.pixelSize: 12
+                        text: qsTr("The app looks at the core about every 30 minutes; the phone may wait longer. "
+                                   + "Not while battery saving is on.")
+                    }
                     Switch {
                         text: qsTr("Load room pictures by themselves")
                         checked: Settings.roomMedia
@@ -238,6 +266,24 @@ Page {
                 ColumnLayout {
                     anchors.fill: parent
                     Button { text: qsTr("Switch Core / Disconnect"); onClicked: Core.disconnectFromCore() }
+                    // reach the core from anywhere without the tunnel: a router mapping of its
+                    // IPC port (TLS and the token guard it)
+                    Switch {
+                        text: qsTr("Open the app port on the router (UPnP)")
+                        checked: Status.ipcUPnP
+                        onToggled: Status.setIpcUPnP(checked)
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        opacity: 0.7
+                        font.pixelSize: 12
+                        text: !Status.ipcUPnP ? qsTr("Off: from outside, the ed3k tunnel or a VPN reaches the core.")
+                              : !Status.portMapping ? qsTr("Port mapping (UPnP) is off in the core's settings: nothing is opened.")
+                              : !Status.ipcListensOut ? qsTr("The core listens on its computer only: nothing is opened. "
+                                                             + "Set its listen address (Create Connect Script) first.")
+                              : qsTr("Opened while the router allows it. Encrypted, and the token is still needed.")
+                    }
                     Button { text: qsTr("Restart Core..."); onClicked: restartDialog.open() }
                     Button {
                         text: qsTr("App Log")
@@ -249,10 +295,18 @@ Page {
         }
     }
 
+    // the pair the sliders edit: turtle while it is on
+    readonly property int editUpKb: Status.altSpeed ? Status.altUpKb : Status.maxUpKb
+    readonly property int editDownKb: Status.altSpeed ? Status.altDownKb : Status.maxDownKb
+
+    function kbText(kb) { return kb > 0 ? qsTr("%1 KiB/s").arg(kb) : qsTr("unlimited") }
     function commitLimits() {
-        const up = Math.round(upSlider.value) >= upSlider.to && Status.maxUpKb === 0 ? 0 : Math.round(upSlider.value)
-        const down = Math.round(downSlider.value) >= downSlider.to && Status.maxDownKb === 0 ? 0 : Math.round(downSlider.value)
-        Status.setLimits(up, down)
+        const up = Math.round(upSlider.value) >= upSlider.to && editUpKb === 0 ? 0 : Math.round(upSlider.value)
+        const down = Math.round(downSlider.value) >= downSlider.to && editDownKb === 0 ? 0 : Math.round(downSlider.value)
+        if (Status.altSpeed)
+            Status.setAltLimits(up, down)
+        else
+            Status.setLimits(up, down)
     }
 
     Dialog {

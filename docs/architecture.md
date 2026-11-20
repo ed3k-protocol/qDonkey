@@ -4,7 +4,7 @@ Phone remote for an eMuleQt core, ed3k first. Qt Quick, Android + iOS (desktop b
 
 Two modes:
 - **Remote mode** (built): the phone talks to the user's own core over eMuleQt's IPC.
-- **Chat-only mode** (designed, not built): the phone uses ed3k rooms through a public gateway node, no own core. See [gateway-extension.md](gateway-extension.md) and [packmule-prompt.md](packmule-prompt.md).
+- **Chat-only mode** (designed, not built): the phone uses ed3k rooms through a public room gateway node (bit 22 `GATEWAY`), no own core. See [gateway-extension.md](gateway-extension.md) and [packmule-prompt.md](packmule-prompt.md).
 
 ## Repo layout
 
@@ -12,17 +12,17 @@ Nested repo at `eMuleQt/libs/qDonkey` (origin `ed3k-protocol/qDonkey`). Like pac
 
 ```
 CMakeLists.txt      builds eMuleQt/src/ipc (QDONKEY_EMULEQT_DIR, default ../..) + the app
-src/app/            AppSettings (Settings): battery saving, notifications, room media switch
+src/app/            AppSettings (Settings), FinishWatch (finish told once), FinishCheck (closed-app look)
 src/core/           CoreClient (IPC link), CoreProfiles, PairLink, Format (Fmt), Log, QmlInstance
 src/models/         RowModel: one list model for all lists (CBOR rows, keyed, in-place updates)
 src/controllers/    PollingController base + Status, Transfers, Search, Rooms, RoomMedia, Shared
 src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / hand-off)
 src/scan/           QrScanner (camera frames → ZXing-C++)
-src/platform/       power saver + local notifications (Android JNI, iOS .mm, desktop no-op)
+src/platform/       power saver, notifications, check scheduling, secrets, open-in (JNI + Java, iOS .mm)
 src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
 qml/                pages + components
-platform/           ios/Info.plist.in, macos/Info.plist.in, android/AndroidManifest.xml
-tests/              tst_PairLink, tst_Scanner, tst_Live (needs a running core)
+platform/           ios/Info.plist.in, macos/Info.plist.in, android/ (manifest, src/ Java: CheckJob, CheckService, SecretBox)
+tests/              tst_PairLink, tst_Scanner, tst_FinishWatch, tst_Live (needs a running core)
 ```
 
 The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `RoomMedia`, `Shared`, `Streams`, `Opener`, `Profiles`, `Settings`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
@@ -36,8 +36,7 @@ QDONKEY_TEST_CORE=127.0.0.1:4799:<token> QDONKEY_TEST_SHARED=<shared dir> build/
 ```
 
 - Android: `qt-cmake` from `Qt/6.10.2/android_arm64_v8a`, with `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` and `android_openssl` for OpenSSL.
-- iOS: `qt-cmake -G Xcode` from `Qt/6.10.2/ios`. OpenSSL for iOS is needed by `emuleipc` (`certFingerprint` only).
-  - ToDo: replace that one OpenSSL use with `QCryptographicHash` so mobile builds drop OpenSSL.
+- iOS: `qt-cmake -G Xcode` from `Qt/6.10.2/ios`. No OpenSSL: `emuleipc` pins with `QCryptographicHash` and links Qt only.
 - Both kits must be installed with MaintenanceTool. They were missing when this was written.
 
 ## Link to the core
@@ -110,8 +109,7 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
   - Video and audio: `MediaPlayer` (FFmpeg backend on Android, AVFoundation on iOS).
   - Images: `Image`, with pinch zoom.
   - Text (`text/*`, .nfo, .srt, .log, ...): the first 2 MiB, UTF-8 or else Latin-1.
-  - Anything else: copied to the cache, then `QDesktopServices::openUrl` (Android FileProvider `qtprovider`).
-  - ToDo: an iOS document interaction "Open in" sheet.
+  - Anything else: copied to the cache, then `platform::openFile`: Android `QDesktopServices::openUrl` (FileProvider `qtprovider`), iOS the share sheet (Open in, Save to Files).
 - **Why not the web server's preview route (:4711)?** It binds to loopback unless the web UI, REST or MCP is on. Using it would mean a second port and a second credential.
 
 ## Reaching the core from outside
@@ -120,7 +118,7 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 |---|---|---|
 | Same Wi-Fi / LAN | works | set `ipc.listenAddress` (Create Connect Script › Listen on This Address) |
 | VPN: Tailscale, WireGuard, ZeroTier | works | installed separately on both devices (see below), core listens on the tailnet IP |
-| Port forward / UPnP | manual | TLS + token protect it; ToDo: opt-in UPnP mapping of the IPC port in eMuleQt |
+| Port forward / UPnP | manual or opt-in | TLS + token protect it; core pref `ipcUPnP` (app: Core › Open the app port on the router) maps the IPC port when port mapping is on and IPC listens beyond loopback ([app-management.md](app-management.md)) |
 | **ed3k tunnel** | built | the phone links packmule and dials the core's node ID through relays, hole punching and QUIC NAT-T; ALPN `emuleqt-ipc/1` carries the same IPC bytes. Zero config, same QR pairing (`n=` node ID, `ps=` pair secret), shares code with chat-only mode. Design: [ed3k-tunnel.md](ed3k-tunnel.md); packmule step 2 in [packmule-prompt.md](packmule-prompt.md) |
 | Cloudflare Tunnel / ngrok | doc only | third party sees metadata |
 

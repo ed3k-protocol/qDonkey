@@ -2,6 +2,7 @@
 /// @brief qDonkey: phone remote for an eMuleQt core, ed3k first.
 
 #include "app/AppSettings.h"
+#include "app/FinishCheck.h"
 #include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -28,6 +29,10 @@ using namespace qdonkey;
 
 int main(int argc, char* argv[])
 {
+    // Android's closed-app check service (CheckService, process ":check"): no GUI
+    if (FinishCheck::isCheckProcess(argc, argv))
+        return FinishCheck::runCheckProcess(argc, argv);
+
     QGuiApplication app(argc, argv);
     QGuiApplication::setOrganizationName(QStringLiteral("eMuleQt"));
     QGuiApplication::setOrganizationDomain(QStringLiteral("emule-qt.org"));
@@ -69,10 +74,10 @@ int main(int argc, char* argv[])
 
     // finished downloads: a system notification while the app is not in front (the page shows
     // a toast otherwise); the right to notify is asked for on the first login
+    // same id per name as the check process: a finish told twice replaces itself
     const auto notify = [&settings](const QString& title, const QString& text) {
-        static int id = 1;
         if (settings.notifyFinished() && QGuiApplication::applicationState() != Qt::ApplicationActive)
-            platform::notify(id++, title, text);
+            platform::notify(int(qHash(text) & 0x7fffffff), title, text);
     };
     QObject::connect(transfers, &TransfersController::downloadFinished, &app, [notify](const QString& name) {
         notify(QCoreApplication::translate("main", "Download finished"), name);
@@ -85,6 +90,15 @@ int main(int argc, char* argv[])
         if (!asked && settings.notifyFinished())
             platform::requestNotifications();
         asked = true;
+    });
+
+    // while closed: Android job + check process, iOS app refresh inside the app
+    platform::scheduleCheck(settings.checkMinutes());
+    QObject::connect(&settings, &AppSettings::changed, &app,
+                     [&settings] { platform::scheduleCheck(settings.checkMinutes()); });
+    auto* check = new FinishCheck(client, transfers, &app);
+    platform::setCheckHandler([check](std::function<void()> finished) {
+        check->run(25'000, std::move(finished));   // iOS gives about 30 s
     });
 
     // pair links (QR code / share) and ed3k links from other apps

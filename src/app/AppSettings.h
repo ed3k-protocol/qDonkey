@@ -23,6 +23,8 @@ class AppSettings : public QObject, public QmlInstance<AppSettings> {
     /// the phone's own power saver is on
     Q_PROPERTY(bool systemSaving READ systemSaving NOTIFY savingChanged)
     Q_PROPERTY(bool notifyFinished READ notifyFinished WRITE setNotifyFinished NOTIFY changed)
+    /// also while the app is closed: a look at the core now and then (FinishCheck)
+    Q_PROPERTY(bool notifyClosed READ notifyClosed WRITE setNotifyClosed NOTIFY changed)
     /// room images (and videos when the core fetched them) load by themselves
     Q_PROPERTY(bool roomMedia READ roomMedia WRITE setRoomMedia NOTIFY changed)
     /// roomMedia and not saving
@@ -41,6 +43,10 @@ public:
     [[nodiscard]] bool systemSaving() const { return m_systemSaving; }
     [[nodiscard]] bool notifyFinished() const { return m_notifyFinished; }
     void setNotifyFinished(bool on);
+    [[nodiscard]] bool notifyClosed() const { return m_notifyClosed; }
+    void setNotifyClosed(bool on);
+    /// Closed-app check interval: 0 off (either switch off, battery saving On)
+    [[nodiscard]] int checkMinutes() const;
     [[nodiscard]] bool roomMedia() const { return m_roomMedia; }
     void setRoomMedia(bool on);
     [[nodiscard]] bool roomMediaAuto() const { return m_roomMedia && !saving(); }
@@ -52,6 +58,7 @@ public:
     [[nodiscard]] int backgroundGraceMs() const;
 
 signals:
+    /// any setting (checkMinutes may differ)
     void changed();
     void savingChanged();
 
@@ -63,6 +70,7 @@ private:
     BatteryMode m_mode = BatteryMode::Auto;
     bool m_systemSaving = false;
     bool m_notifyFinished = true;
+    bool m_notifyClosed = true;
     bool m_roomMedia = true;
     QTimer m_systemPoll;
 };

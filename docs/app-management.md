@@ -1,13 +1,16 @@
 # App management: core extras, notifications, battery, QR scanner, room media
 
-Built 2026-11-19. What the Core and Transfers pages offer beyond the tray, and how the app keeps
-its own cost on the phone low.
+Built 2026-11-19, extended 2026-11-20 (turtle limits in force, closed-app notifications, slim eD2K
+rows, IPC UPnP, room notices, secret store). What the Core and Transfers pages offer beyond the
+tray, and how the app keeps its own cost on the phone low.
 
 ## Core page
 
 | Item | How |
 |---|---|
-| **Turtle mode** | core prefs `altSpeed`, `altSpeedUp`, `altSpeedDown` (KiB/s, 0 = unlimited; defaults 10 / 50). While on, `Preferences::maxUpload()` / `maxDownload()` return the turtle pair over the scheduler and the stored limits; the stored pair is not touched, so off restores it. The UL:DL ratio rule holds the turtle pair too. Saved in `bandwidth:`. Any GUI sees it through Get/SetPreferences; the app re-reads prefs every 15th status poll. |
+| **Turtle mode** | core prefs `altSpeed`, `altSpeedUp`, `altSpeedDown` (KiB/s, 0 = unlimited; defaults 10 / 50). While on, `Preferences::maxUpload()` / `maxDownload()` return the turtle pair over the scheduler and the stored limits; the stored pair is not touched, so off restores it. The UL:DL ratio rule holds the turtle pair too. Saved in `bandwidth:`. Any GUI sees it through Get/SetPreferences; the app re-reads prefs every 15th status poll. While on, the page's sliders show and set the turtle pair (title "Speed Limits (Turtle Mode)"), the line below names the normal pair waiting. |
+| Limits in force | GetPreferences `inForceUpload` / `inForceDownload` (read-only): `maxUpload()` / `maxDownload()`, so turtle, schedule and ratio rule applied. The page shows "In force now" when they differ from the pair on the sliders. |
+| **IPC port mapping** | core pref `ipcUPnP` (YAML `ipc: upnp`, default off, read-only for REST): `CoreSession::buildPortMapRequests` maps the IPC port (purpose `Ipc`) when port mapping is on and `ipc.listenAddress` is not loopback. GetPreferences also gives `ipcListenAddress` read-only, so the switch under Core says why nothing is opened. TLS and the token guard the port. |
 | Free space | GetStats `saveFolderSpace.incoming` (`free`, `path`), shown under Session; red under 2 GiB |
 | ed3k credits | GetEd3kStatus `credit` (`configured`, `balance` µ, `overdrawn`): "12.345678 credits" as on the desktop |
 | Port test | TestPorts 224 `[network]` (1 BitTorrent, 2 ed3k, 3 eD2K), up to ~20 s; result per address and port, or why it could not run (network off: 4001/4002/4008) |
@@ -29,15 +32,24 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
   when there is more than category 0; a row's sheet moves it to another category (ed3k: action 4).
   A link added while a category is filtered goes into it. Pause All / Resume All / Clear
   Completed act on the list on screen, within the filter.
-- ToDo: eD2K rows without part maps (a slim GetDownloads) for big queues over the tunnel.
+- **Slim eD2K rows:** GetDownloads `[slim: true]` gives only the fields a list shows (hash, name,
+  sizes, rate, sources, status, priority, category, error...), no part maps, gaps or sources. The
+  app asks slim always, so the eD2K list is polled whenever the page is active (tab count), and
+  the background and closed-app checks read it too.
 
 ## Finish notifications
 
-- **ed3k:** a row seen turning to state 3. The last state per root is kept across reconnects, so a
-  download that finished while the app was away is told on the next list. Off the Transfers page
-  the ed3k list is fetched every 60 s (pushes may be off, see battery saving).
-- **eD2K:** PushNotifierEvent 413 `DownloadFinished` (ungrouped: always sent). `OutOfDiskSpace`
-  is told the same way.
+- **FinishWatch** (`src/app/FinishWatch`): per core (`host:port`) and list (`ed3k`, `ed2k`) the
+  downloads not finished at the last look, in QSettings `finish/<core>/<list>`. A row complete
+  now that was open then is news, once: the app and the closed-app check share the store, so
+  whoever looks first tells it. The first look of a core tells nothing; a loading core (or an
+  ed3k node still starting) is no look.
+- **ed3k:** the list (pushes or polls). Off the Transfers page both lists are fetched every 60 s
+  (pushes may be off, see battery saving).
+- **eD2K:** PushNotifierEvent 413 `DownloadFinished` (ungrouped: always sent); the slim list then
+  updates the watch silently. `OutOfDiskSpace` is told the same way. In the closed-app check the
+  eD2K list tells too (no pushes there).
+- Notification ids are the name's hash, so one finish told by two processes replaces itself.
 - In front: a toast. Not in front: a system notification (`src/platform`): Android
   `NotificationManager` through JNI (channel "Downloads", POST_NOTIFICATIONS asked on the first
   login, API 33+), iOS `UNUserNotificationCenter`; desktop logs only.
@@ -45,7 +57,24 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
   went to the background (`AppSettings::backgroundGraceMs`), pages are not polled meanwhile;
   pushes still arrive, so a finish is notified then. iOS suspends the app within seconds: the
   link drops at once and the next login tells what finished.
-- ToDo: notifications while the app is closed (needs the gateway or OS push, see
+- **While the app is closed** (`src/app/FinishCheck`, setting "Also while the app is closed",
+  default on; off with notifications off or battery saving On, skipped at run time while the
+  phone saves power):
+  - **Android:** `CheckJob` (JobScheduler, periodic 30 min, any network, persisted over reboots;
+    skipped while the app is visible) binds `CheckService`, a Qt service. Both run in process
+    `:check`; Qt starts `main()` there with `-check` → `FinishCheck::runCheckProcess`: a
+    `QAndroidService` (Qt's service `onCreate` waits for one; a plain QCoreApplication hangs
+    it), the last core over the direct link or the ed3k tunnel, both lists once, notifications,
+    `CheckJob.done()` → unbind → Qt ends the process. Test: `adb shell cmd jobscheduler run -f
+    org.emuleqt.qdonkey 4712` (a `force-stop` also cancels the job; start the app once).
+  - **iOS:** background app refresh `org.emule-qt.qdonkey.check` (Info.plist
+    `BGTaskSchedulerPermittedIdentifiers`, `UIBackgroundModes fetch`), registered before launch
+    ends (`Platform_ios.mm`), asked again when the app goes to the background. iOS starts the app
+    in the background; `FinishCheck::run` holds the link up for about 25 s
+    (`CoreClient::holdForCheck`) and the app's usual notifications fire. iOS picks the time
+    (often hours).
+  - Desktop: `qDonkey -check` runs one look by hand.
+- ToDo: push while closed without polling (needs the gateway or OS push, see
   [gateway-extension.md](gateway-extension.md)).
 
 ## Battery saving
@@ -62,8 +91,10 @@ While saving:
 - room pictures are not copied to the phone by themselves (a tap does it)
 - Android: the link drops at once when the app goes to the background
 
-ToDo: packmule's power profile and suspend/resume API ([packmule-prompt.md](packmule-prompt.md)
-step 1) for a leaf that sleeps instead of stopping.
+The leaf runs packmule's mobile power profile (`Config::mobile`: relays at index nodes, PING every
+60 s instead of 20 s) and is **suspended** instead of stopped (app in the background, or idle on a
+direct link while saving): connections and the socket close, keys, Kad table and friends stay;
+the next tunnel resumes it on a new socket (`LeafNode::suspend`, `Engine::suspend/resume`).
 
 ## QR scanner
 
@@ -79,6 +110,26 @@ step 1) for a leaf that sleeps instead of stopping.
   desktop bundle `platform/macos/Info.plist.in` (same key, or macOS refuses the camera).
 - `tst_Scanner`: codes drawn with eMuleQt's own qrcodegen (Pair Phone dialog), plain and
   rotated in a larger picture, and a blank picture.
+
+## Room notices
+
+PushEd3kRoomNotice `[room, kind, value, flag, who]` for the open room is worded as the desktop's
+`IrcPanel::onEd3kRoomNotice` (joined / re-joined as, banned, key generation taken, key missing,
+moderator key does not open, refused: closed room or banned, bad item) and shown as a toast. A
+closed room tells to send the member key: room menu › Copy My Member Key.
+
+## Secrets
+
+Core tokens, pair secrets and the leaf's key seed go through `platform::secret` / `setSecret`:
+iOS Keychain (generic password, this device only, after first unlock: the background check
+needs them), Android an AES-GCM key in the AndroidKeyStore (`SecretBox.java`) sealing them into
+QSettings `secrets/<name>` (`ks1:`), desktop plain QSettings (development). Plain values of
+older versions move over on the first load; if the store refuses one, it stays plain.
+
+## Opening a file elsewhere
+
+iOS: the share sheet (`UIActivityViewController`: Open in, Save to Files), `platform::openFile`.
+Android: `QDesktopServices::openUrl` through the manifest's FileProvider.
 
 ## Room media
 

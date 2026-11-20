@@ -2,7 +2,7 @@
 
 **Status:** built 2026-11-18: desktop, Android and iOS (packmule links on all three; how to build:
 [mobile-builds.md](mobile-builds.md)). packmule side: `libs/packmule/docs/tunnel.md`.
-**ALPN:** `emuleqt-ipc/1`, on ed3k's own QUIC transport (`Protocol.md` §4). No new ed3k wire messages.
+**ALPN:** `emuleqt-ipc/1`, a host ALPN on ed3k's own QUIC transport (`Protocol.md` §4.1, budget §4.6). No new ed3k wire messages.
 
 ## Idea
 
@@ -75,7 +75,7 @@ qdonkey://pair?h=<host>&p=<port>&fp=<cert sha256>&t=<token>
     editable), and drops `ps`.
   - Then the normal IPC handshake follows, with the token.
 - **Known phones** skip the proof: the allow-list is checked when the QUIC handshake ends (packmule
-  `ed3k_stream_listen(alpn, allow)`).
+  `tunnel_listen` / `tunnel_allow`).
 - **Unknown keys** with no valid proof: the stream is closed after the first frame. At most 4 *(initial)*
   unpaired streams at a time, so nobody can make the core do the HMAC check at will.
 - **Pairing on the LAN first:** after every direct login the phone sends its node ID and node
@@ -97,7 +97,9 @@ Happy eyeballs (RFC 8305 style):
    port connects. The other is dropped (its tunnel closed).
 4. Only when both failed is the link lost; a reconnect races both again.
 
-ToDo: Wi-Fi awareness (skip the direct dial on mobile data when `h` is a LAN address).
+**Mobile data:** when `h` is a LAN address (RFC 1918, ULA, link-local) and the phone is on
+mobile data (`QNetworkInformation` transport medium Cellular), the direct dial is skipped and
+the tunnel starts at once. VPN ranges such as Tailscale's 100.64/10 are dialled as always.
 
 The connect page says "(direct and via ed3k)" while both race; the header shows "via ed3k"
 while the tunnel carries the link, as a reminder that the path may be slower.
@@ -147,9 +149,9 @@ Options › General › Core › Paired phones: the list with Remove.
 - `QDONKEY_WITH_PACKMULE` (default on when cargo is there, phones included; packmule's CMake
   picks the Rust target from the Android ABI / iOS SDK).
 - `src/tunnel/LeafNode`: the phone's node (leaf, extensions off but friend and flood
-  protection, Kad only for a look), key in QSettings (ToDo: Keychain/Keystore); down when the
-  app is suspended (Android: after the background grace) or, with battery saving, on a direct
-  link; up again with the next tunnel.
+  protection, Kad only for a look, packmule mobile power profile), key seed in the secret store
+  (iOS Keychain / Android Keystore); suspended when the app is (Android: after the background
+  grace) or, with battery saving, on a direct link; resumed with the next tunnel.
 - `src/tunnel/TunnelLink`: dial, look by key, preamble, loopback port for `CoreClient` (plain
   there).
 - `CoreClient`: direct and tunnel race (happy eyeballs); `viaTunnel`; after login refreshes the

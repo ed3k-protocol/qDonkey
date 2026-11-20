@@ -2,10 +2,15 @@
 
 /// @file Platform.h
 /// @brief The few phone services Qt has no API for: the system power saver, local
-///        notifications. Android: JNI (Platform.cpp), iOS: Objective-C++ (Platform_ios.mm),
-///        desktop: no-ops.
+///        notifications, the closed-app finish check, secrets, handing a file to another app.
+///        Android: JNI + platform/android/src (Platform.cpp), iOS: Objective-C++
+///        (Platform_ios.mm), desktop: stand-ins.
 
+#include <QByteArray>
 #include <QString>
+
+#include <functional>
+#include <optional>
 
 namespace qdonkey::platform {
 
@@ -17,5 +22,29 @@ void requestNotifications();
 
 /// A local notification; tapping it opens the app. @p id: same id replaces the last one.
 void notify(int id, const QString& title, const QString& text);
+
+/// Closed-app finish check (FinishCheck) about every @p minutes; 0 = off. Android: a
+/// JobScheduler job (any network, kept over reboots), iOS: background app refresh (the system
+/// picks the time), desktop: nothing
+void scheduleCheck(int minutes);
+/// The check process is done: Android ends the job and the service process; elsewhere quits
+/// the event loop
+void checkDone();
+/// iOS: the app refresh task calls @p handler inside the app, which calls `finished` when
+/// done (or the system cut it off). Elsewhere unused.
+void setCheckHandler(std::function<void(std::function<void()> finished)> handler);
+
+/// A secret (core token, pair secret, node key seed) by @p name: iOS Keychain (this device
+/// only, after first unlock), Android sealed with an AndroidKeyStore AES key into QSettings,
+/// desktop plain QSettings (development). nullopt: none.
+[[nodiscard]] std::optional<QByteArray> secret(const QString& name);
+bool setSecret(const QString& name, const QByteArray& value);
+void removeSecret(const QString& name);
+/// The secrets are in a hardware-backed store (iOS Keychain, Android Keystore)
+[[nodiscard]] bool secretsProtected();
+
+/// Hands a local file to another app: iOS share sheet (Open in, Save to Files), elsewhere
+/// QDesktopServices::openUrl (Android through the FileProvider). False: nothing took it.
+bool openFile(const QString& path);
 
 } // namespace qdonkey::platform

@@ -3,10 +3,10 @@
 /// @file LeafNode.h
 /// @brief The phone's own ed3k node (packmule): a leaf, never ROUTER, optional extensions
 ///        off but friend (finding the core by key) and flood protection. It dials the core's
-///        tunnel (docs/ed3k-tunnel.md), up while a tunnel is wanted, stopped when the app is
-///        suspended. Kad only when the core must be looked up (seeds from the core). The node
-///        key is kept in QSettings (ToDo: Keychain / Keystore), so the core recognises the
-///        phone after pairing.
+///        tunnel (docs/ed3k-tunnel.md), up while a tunnel is wanted, suspended (packmule power
+///        profile) when the app is. Kad only when the core must be looked up (seeds from the core). The node
+///        key's seed is kept in the secret store (iOS Keychain / Android Keystore,
+///        platform::secret), so the core recognises the phone after pairing.
 
 #include <QByteArray>
 #include <QElapsedTimer>
@@ -35,10 +35,15 @@ public:
     static LeafNode& instance();
     ~LeafNode() override;
 
-    /// Starts it if not running. False: no socket or no engine (logged).
+    /// Starts it if not running, or resumes it when suspended. False: no socket or no engine
+    /// (logged).
     bool start();
     void stop();
-    [[nodiscard]] bool isRunning() const { return m_engine != nullptr; }
+    /// App in the background / idle: connections closed, socket closed, keys, Kad table and
+    /// friends kept (packmule ed3k_node_suspend); start() resumes
+    void suspend();
+    /// Up and not suspended
+    [[nodiscard]] bool isRunning() const;
 
     /// This phone's node ID (16 bytes); creates the key on first use, node running or not
     [[nodiscard]] QByteArray nodeId();
@@ -68,6 +73,7 @@ private:
     void onReadyRead();
     void pump();
     void armTimer();
+    [[nodiscard]] QUdpSocket* openSocket();
 
     std::unique_ptr<::ed3k::Engine> m_engine;
     QUdpSocket* m_socket = nullptr;

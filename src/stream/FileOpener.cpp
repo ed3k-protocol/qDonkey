@@ -1,5 +1,7 @@
 #include "stream/FileOpener.h"
 
+#include "platform/Platform.h"
+
 #include "core/CoreClient.h"
 #include "core/Log.h"
 
@@ -96,9 +98,9 @@ void FileOpener::saveAndOpen(const QString& id, const QString& name)
                     QFile::remove(path);
                     return;
                 }
-                // ToDo: Android needs a FileProvider (manifest) and iOS a document interaction
-                // controller for a nice "Open in" sheet; openUrl covers the basics
-                if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+                // iOS: share sheet (Open in, Save to Files); Android: openUrl via the
+                // FileProvider in the manifest (qtprovider)
+                if (!platform::openFile(path))
                     emit failed(tr("No app on this device opens this file type"));
                 else
                     emit opened(path);

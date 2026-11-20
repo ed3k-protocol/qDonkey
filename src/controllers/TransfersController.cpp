@@ -1,4 +1,5 @@
 #include "controllers/TransfersController.h"
+#include "app/FinishWatch.h"
 
 #include "core/CoreClient.h"
 #include "models/RowModel.h"
@@ -8,6 +9,8 @@
 #include <QCborArray>
 #include <QCborMap>
 #include <QRegularExpression>
+
+#include <memory>
 
 namespace qdonkey {
 
@@ -235,6 +238,31 @@ QString TransfersController::categoryTitle(int index) const
     return m_categories->byKey(QString::number(index)).value(QStringLiteral("title")).toString();
 }
 
+void TransfersController::checkOnce(std::function<void()> done)
+{
+    m_ed2kFromList = true;
+    auto left = std::make_shared<int>(2);
+    auto finish = [this, left, done = std::move(done)](const IpcMessage&) {
+        if (--*left != 0)
+            return;
+        m_ed2kFromList = false;   // in the app the pushes tell again
+        if (done)
+            done();
+    };
+    client()->request(IpcMessage(IpcMsgType::GetEd3kDownloads), [this, finish](const IpcMessage& r) {
+        if (CoreClient::ok(r))
+            applyDownloads(CoreClient::data(r));
+        finish(r);
+    });
+    IpcMessage msg(IpcMsgType::GetDownloads);
+    msg.append(true);   // slim
+    client()->request(std::move(msg), [this, finish](const IpcMessage& r) {
+        if (CoreClient::ok(r))
+            applyEd2k(CoreClient::data(r));
+        finish(r);
+    });
+}
+
 // ---------------------------------------------------------------------------
 // Protected
 // ---------------------------------------------------------------------------
@@ -244,9 +272,8 @@ void TransfersController::reload()
     call(IpcMessage(IpcMsgType::GetEd3kDownloads), [this](const QCborValue& v) { applyDownloads(v); });
     if (!isActive())
         return;
-    // eD2K rows carry part maps: only while that list is on screen
-    if (m_view == View::Ed2k)
-        call(IpcMessage(IpcMsgType::GetDownloads), [this](const QCborValue& v) { applyEd2k(v); });
+    // slim rows (no part maps): cheap enough for the tab count too
+    loadEd2k();
     // uploads have no push the phone wants (Transfers group is per client row): poll while shown
     if (m_view == View::Uploads)
         call(IpcMessage(IpcMsgType::GetUploads), [this](const QCborValue& v) { applyUploads(v); });
@@ -262,13 +289,10 @@ void TransfersController::onPush(const IpcMessage& msg)
         loadCategories();
         break;
     case IpcMsgType::PushNotifierEvent:
-        // eD2K only: ed3k completions are seen in the list (noteStates)
+        // eD2K only: ed3k completions are seen in the list (noteFinished)
         if (msg.fieldInt(0) == int(NotifierEvent::DownloadFinished)) {
-            const QString name = msg.fieldString(1);
-            for (auto it = m_ed2kStates.begin(); it != m_ed2kStates.end(); ++it)
-                if (m_ed2k->byKey(it.key()).value(QStringLiteral("name")).toString() == name)
-                    it.value() = kStateComplete;   // not again from the list
-            emit downloadFinished(name);
+            emit downloadFinished(msg.fieldString(1));
+            loadEd2k();   // FinishWatch: not again from the closed-app check
         } else if (msg.fieldInt(0) == int(NotifierEvent::OutOfDiskSpace)) {
             emit diskFull(msg.fieldString(1));
         }
@@ -291,7 +315,8 @@ void TransfersController::applyDownloads(const QCborValue& v)
         emit changed();
     }
     m_ed3kAll = m.value(QStringLiteral("downloads")).toArray();
-    noteStates(m_ed3kAll, m_ed3kStates, QStringLiteral("root"));
+    if (running)   // a node still starting lists nothing: that is no news
+        noteFinished(m_ed3kAll, QStringLiteral("ed3k"), QStringLiteral("root"), true);
     m_downloads->setRows(filtered(m_ed3kAll));
 }
 
@@ -301,12 +326,8 @@ void TransfersController::applyEd2k(const QCborValue& v)
     for (const QCborValue& f : v.toArray())
         rows.append(ed2kRow(f.toMap()));
     m_ed2kAll = rows;
-    // eD2K finish news comes as PushNotifierEvent: the list only fills the map
-    QHash<QString, int> states;
-    for (const QCborValue& r : rows)
-        states.insert(r.toMap().value(QStringLiteral("hash")).toString(),
-                      int(r.toMap().value(QStringLiteral("state")).toInteger()));
-    m_ed2kStates = std::move(states);
+    // eD2K finish news comes as PushNotifierEvent: in the app the list only keeps the watch
+    noteFinished(rows, QStringLiteral("ed2k"), QStringLiteral("hash"), m_ed2kFromList);
     m_ed2k->setRows(filtered(m_ed2kAll));
 }
 
@@ -394,19 +415,16 @@ QCborArray TransfersController::filtered(const QCborArray& rows) const
     return out;
 }
 
-void TransfersController::noteStates(const QCborArray& rows, QHash<QString, int>& seen, const QString& keyField)
+void TransfersController::noteFinished(const QCborArray& rows, const QString& list, const QString& keyField,
+                                       bool tell)
 {
-    QHash<QString, int> now;
-    for (const QCborValue& v : rows) {
-        const QCborMap r = v.toMap();
-        const QString key = r.value(keyField).toString();
-        const int state = int(r.value(QStringLiteral("state")).toInteger());
-        now.insert(key, state);
-        const auto was = seen.constFind(key);
-        if (was != seen.cend() && *was != kStateComplete && state == kStateComplete)
-            emit downloadFinished(r.value(QStringLiteral("name")).toString());
-    }
-    seen = std::move(now);
+    if (client()->host().isEmpty() || client()->coreLoading())   // a loading core lists nothing yet
+        return;
+    FinishWatch watch(client()->host() + u':' + QString::number(client()->port()), list);
+    const QStringList names = watch.update(rows, keyField);
+    if (tell)
+        for (const QString& name : names)
+            emit downloadFinished(name);
 }
 
 void TransfersController::backgroundCheck()
@@ -414,6 +432,14 @@ void TransfersController::backgroundCheck()
     if (isActive() || !client()->isConnected() || client()->coreLoading())
         return;
     call(IpcMessage(IpcMsgType::GetEd3kDownloads), [this](const QCborValue& v) { applyDownloads(v); });
+    loadEd2k();
+}
+
+void TransfersController::loadEd2k()
+{
+    IpcMessage msg(IpcMsgType::GetDownloads);
+    msg.append(true);   // slim
+    call(std::move(msg), [this](const QCborValue& v) { applyEd2k(v); });
 }
 
 RowModel* TransfersController::currentList() const
