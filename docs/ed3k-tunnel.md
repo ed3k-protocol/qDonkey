@@ -126,7 +126,11 @@ work in §16). So the tunnel works when:
 | open (ed3k UDP port forwarded or UPnP) | anything | yes, direct dial |
 | cone NAT | cone NAT or open | yes, hole punch |
 | cone NAT | symmetric (many mobile CGNATs) | usually yes: the core's side is predictable (§9.5 lead rules) |
-| symmetric | symmetric | **no**. Fallbacks: IPv6 (mobile networks mostly have it, and a v6 core is often directly dialable), a `hops` path once that extension exists (a 0-hop path relays a stream), or a gateway node (see [gateway-extension.md](gateway-extension.md)) that also forwards this ALPN, an open point |
+| symmetric | symmetric | **no**. Fallbacks: IPv6 (mobile networks mostly have it, and a v6 core is often directly dialable), a `hops` path once that extension exists (a 0-hop path relays a stream), or a gateway node (see [gateway-extension.md](gateway-extension.md); chat only, it forwards no ALPN) |
+
+After 3 failed punch tries the core is marked unreachable for 30 min (§9.5 step 5); the mark ends
+when the phone's own address changes (local socket or adopted endpoint), so switching Wi-Fi ↔
+mobile retries at once. packmule: `Reach::moved`.
 
 ## What was built (2026-11-18)
 

@@ -19,7 +19,9 @@ Page {
                 placeholderText: qsTr("Filter %n shared file(s)", "", Shared.total)
                 inputMethodHints: Qt.ImhNoPredictiveText
                 Layout.fillWidth: true
+                EnterKey.type: Qt.EnterKeyDone
                 onTextChanged: Shared.filter = text
+                onAccepted: focus = false
             }
             BusyIndicator { running: Shared.loading; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
         }

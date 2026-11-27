@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Chat-only mode: rooms through a public ed3k gateway node, no own core.
-// ToDo: build once packmule has the ed3k-gw/1 gateway (docs/gateway-extension.md,
+// ToDo: build once packmule has the room gateway (ed3k-spec extensions/gateway.md,
 // docs/packmule-prompt.md) and QDONKEY_WITH_PACKMULE links packmule-ffi.
 Page {
     id: page

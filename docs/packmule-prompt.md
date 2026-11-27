@@ -49,21 +49,28 @@ The goal is to support **qDonkey**, the phone app for eMuleQt (`libs/qDonkey`, s
 - Spec: host ALPNs are in `Protocol.md` §4.1, their budget in §4.6 (ruled 2026-11-20); packmule counts them in the host-address row.
 - **Tests:** two in-process engines, one behind a simulated NAT behind a relay; open a stream, move 10 MiB both ways, refuse a peer not in the allow-list.
 
-## Step 3: room gateway (only after the draft is ruled)
+## Step 3: room gateway
 
-The draft is `docs/ed3k-spec/docs/gateway-extension.local.md` 0.2: bit 22 `GATEWAY`, message types 64 `GwRequest` / 65 `GwEvent` on `ed3k/1` (no own ALPN), delegated presence and closed-room proof, `gw` flag in `RoomJoin`/`RoomState`.
+> **Status 2026-11-26:** built in packmule: server in `room_service::gw` with
+> `ext::gateway::server` (the room service holds the rooms, so the server lives beside it),
+> client `ext::gateway::client`, FFI `ed3k_gw_*` (`docs/ffi.md` "Room gateway"), C++
+> `Engine::gw*`, `packmule-node --gateway`. Tests in `tests/engine/gateway.rs`. A delegation can
+> be shorter than 7 d (`set_delegation_secs`). ToDo: `ChatOnlyPage.qml` as the client; the
+> client's room state is not in a state blob yet (closed-room keys come again with wraps).
+
+The spec is `docs/ed3k-spec/extensions/gateway.md` (draft 0.2, vectors in `tests/vectors-v1.md` *Room gateway*): bit 22 `GATEWAY`, message types 64 `GwRequest` / 65 `GwEvent` on `ed3k/1` (no own ALPN), delegated presence and closed-room proof, `gw` flag in `RoomJoin`/`RoomState`.
 
 **Server side**, in a new `src/ext/gateway/`, sans-I/O like `room_service`:
 - accounts keyed by the phone's node key, with a key puzzle on `hello`, limits and quotas
 - `GwDelegation` checks (signature, `not_after` ≤ 7 d, ban ends it)
 - holding rooms through `room_service` for the delegating member: `RoomJoin`, presence and `SUB` re-store carry the delegation
-- delegated presence and delegated `member_proof` (draft §3.2), only towards neighbours that set `gw` (§3.3)
+- delegated presence and delegated `member_proof` (gateway.md §3.2), only towards neighbours that set `gw` (§3.3)
 - history = room.md §4.3 history (room info's `keep_hours`/`keep_posts`, sealed stays sealed), `since` resume
 
-**Neighbour side** (every `ROOM` node): set `gw`, accept delegated presence and proof (§3 of the draft).
+**Neighbour side** (every `ROOM` node): set `gw`, accept delegated presence and proof (gateway.md §3).
 
 **Client side:**
-- FFI `ed3k_gw_*`: connect, hold, release, post, since, members, key_ack, and events; account puzzle (draft §1.1).
+- FFI `ed3k_gw_*`: connect, hold, release, post, since, members, key_ack, and events; account puzzle (gateway.md §1.1).
 - Posts are signed and sealed locally with the existing `ed3k_room_*` helpers.
 - The member key never leaves the phone.
 

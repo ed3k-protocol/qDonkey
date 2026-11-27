@@ -18,11 +18,13 @@ Page {
                 id: query
                 placeholderText: liveBox.checked ? qsTr("Search live channels") : qsTr("Search ed3k")
                 inputMethodHints: Qt.ImhNoPredictiveText
+                // Android: default is "Next" (Tab to the button) when another control can take focus
+                EnterKey.type: Qt.EnterKeySearch
                 Layout.fillWidth: true
-                onAccepted: Search.start(text, liveBox.checked)
+                onAccepted: { Search.start(text, liveBox.checked); focus = false }
             }
             ToolButton {
-                text: Search.running ? "■" : "⌕"
+                text: Search.running ? "■" : "🔍"
                 onClicked: Search.running ? Search.stop() : Search.start(query.text, liveBox.checked)
             }
         }

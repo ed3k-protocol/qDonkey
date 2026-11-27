@@ -23,6 +23,10 @@ Emulators:
 
 ## Android
 
+One step from the eMuleQt root: `scripts/qdonkey-run.sh [android] [--no-build] [--log] [--fresh]`.
+It builds, signs, boots the AVD, starts the local core if none listens, and pairs the app with
+`qdonkey://pair?h=10.0.2.2&p=<ipc.port>&t=<first ipc token>`. By hand:
+
 ```sh
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home
 SDK=~/Library/Android/sdk
