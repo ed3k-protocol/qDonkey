@@ -4,7 +4,7 @@ Phone remote for an eMuleQt core, ed3k first. Qt Quick, Android + iOS (desktop b
 
 Two modes:
 - **Remote mode** (built): the phone talks to the user's own core over eMuleQt's IPC.
-- **Chat-only mode** (designed, not built): the phone uses ed3k rooms through a public room gateway node (bit 22 `GATEWAY`), no own core. See [gateway-extension.md](gateway-extension.md) and [packmule-prompt.md](packmule-prompt.md).
+- **Chat-only mode** (built): the phone uses ed3k rooms through a public room gateway node (bit 22 `GATEWAY`), no own core. See [gateway-extension.md](gateway-extension.md).
 
 ## Repo layout
 
@@ -20,12 +20,13 @@ src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / h
 src/scan/           QrScanner (camera frames → ZXing-C++)
 src/platform/       power saver, notifications, check scheduling, secrets, open-in (JNI + Java, iOS .mm)
 src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
+src/chat/           ChatController (chat-only mode: rooms at a room gateway)
 qml/                pages + components
 platform/           ios/Info.plist.in, macos/Info.plist.in, android/ (manifest, src/ Java: CheckJob, CheckService, SecretBox)
-tests/              tst_PairLink, tst_Scanner, tst_FinishWatch, tst_Live (needs a running core)
+tests/              tst_PairLink, tst_Scanner, tst_FinishWatch, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
 ```
 
-The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `RoomMedia`, `Shared`, `Streams`, `Opener`, `Profiles`, `Settings`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
+The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `RoomMedia`, `Shared`, `Streams`, `Opener`, `Profiles`, `Settings`, `Chat`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
 
 ## Build
 

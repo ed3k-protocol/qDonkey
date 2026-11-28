@@ -16,17 +16,17 @@
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="61" />
         <source>Gateway...</source>
-        <translation type="unfinished" />
+        <translation>Gateway...</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="63" />
         <source>Paste Admit Code...</source>
-        <translation type="unfinished" />
+        <translation>Incolla codice di ammissione...</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="67" />
         <source>Nick...</source>
-        <translation type="unfinished" />
+        <translation>Nick...</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="69" />
@@ -37,17 +37,17 @@
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="69" />
         <source>Disconnect</source>
-        <translation type="unfinished" />
+        <translation>Disconnetti</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="105" />
         <source>This build has no ed3k node.</source>
-        <translation type="unfinished" />
+        <translation>Questa build non ha un nodo ed3k.</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="111" />
         <source>Room gateway (node ID@address:port):</source>
-        <translation type="unfinished" />
+        <translation>Gateway delle stanze (ID nodo@indirizzo:porta):</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="124" />
@@ -57,32 +57,32 @@
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="144" />
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
-        <translation type="unfinished" />
+        <translation>Non è un indirizzo di gateway: ID nodo (32 hex)@indirizzo:porta</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="149" />
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
-        <translation type="unfinished" />
+        <translation>Un nuovo account risolve un enigma una sola volta; richiede alcuni minuti.</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="180" />
         <source>banned</source>
-        <translation type="unfinished" />
+        <translation>bandito</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="181" />
         <source>not admitted yet</source>
-        <translation type="unfinished" />
+        <translation>non ancora ammesso</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="182" />
         <source>waiting for the room key</source>
-        <translation type="unfinished" />
+        <translation>in attesa della chiave della stanza</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="183" />
         <source>not reached yet</source>
-        <translation type="unfinished" />
+        <translation>non ancora raggiunta</translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/ChatOnlyPage.qml" line="191" />
@@ -100,7 +100,7 @@
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="212" />
         <source>Join a room with its ed3k:room link. A closed room also needs an admit code from a moderator: join first, then send your member key.</source>
-        <translation type="unfinished" />
+        <translation>Entra in una stanza con il suo link ed3k:room. Una stanza chiusa richiede anche un codice di ammissione da un moderatore: entra prima, poi invia la tua chiave di membro.</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="224" />
@@ -121,42 +121,42 @@
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="240" />
         <source>Admit code (closed room, optional)</source>
-        <translation type="unfinished" />
+        <translation>Codice di ammissione (stanza chiusa, facoltativo)</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="251" />
         <source>Admit Code</source>
-        <translation type="unfinished" />
+        <translation>Codice di ammissione</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="258" />
         <source>Paste the admit code a moderator gave you:</source>
-        <translation type="unfinished" />
+        <translation>Incolla il codice di ammissione che ti ha dato un moderatore:</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="276" />
         <source>Room Gateway</source>
-        <translation type="unfinished" />
+        <translation>Gateway delle stanze</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="284" />
         <source>node ID@address:port</source>
-        <translation type="unfinished" />
+        <translation>ID nodo@indirizzo:porta</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="289" />
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
-        <translation type="unfinished" />
+        <translation>Un altro gateway prende in carico le stanze; un nuovo account lì risolve di nuovo l'enigma.</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="299" />
         <source>Not a gateway address</source>
-        <translation type="unfinished" />
+        <translation>Non è un indirizzo di gateway</translation>
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="308" />
         <source>Nick for New Rooms</source>
-        <translation type="unfinished" />
+        <translation>Nick per le nuove stanze</translation>
     </message>
     <message>
         <source>Coming soon</source>
@@ -181,12 +181,12 @@
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="25" />
         <source>sealed at the gateway</source>
-        <translation type="unfinished" />
+        <translation>sigillata nel gateway</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="25" />
         <source>the gateway can read</source>
-        <translation type="unfinished" />
+        <translation>il gateway può leggere</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="37" />
@@ -209,7 +209,7 @@
         <location filename="../qml/ChatRoomPage.qml" line="40" />
         <location filename="../qml/ChatRoomPage.qml" line="82" />
         <source>Paste Admit Code...</source>
-        <translation type="unfinished" />
+        <translation>Incolla codice di ammissione...</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="41" />
@@ -219,22 +219,22 @@
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="49" />
         <source>Your member key was copied: send it to a moderator to be admitted</source>
-        <translation type="unfinished" />
+        <translation>La tua chiave di membro è stata copiata: inviala a un moderatore per essere ammesso</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="70" />
         <source>You are banned from this room.</source>
-        <translation type="unfinished" />
+        <translation>Sei bandito da questa stanza.</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="71" />
         <source>Not admitted yet: send your member key to a moderator, then paste the admit code.</source>
-        <translation type="unfinished" />
+        <translation>Non ancora ammesso: invia la tua chiave di membro a un moderatore, poi incolla il codice di ammissione.</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="72" />
         <source>Waiting for the room key from a moderator.</source>
-        <translation type="unfinished" />
+        <translation>In attesa della chiave della stanza da un moderatore.</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="123" />
@@ -244,7 +244,7 @@
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="154" />
         <source>No posts yet</source>
-        <translation type="unfinished" />
+        <translation>Ancora nessun messaggio</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="155" />
@@ -269,7 +269,7 @@
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="222" />
         <source>Admit Code</source>
-        <translation type="unfinished" />
+        <translation>Codice di ammissione</translation>
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="234" />
@@ -289,7 +289,7 @@
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="254" />
         <source>The gateway drops the room and this phone forgets its member key.</source>
-        <translation type="unfinished" />
+        <translation>Il gateway lascia la stanza e questo telefono dimentica la sua chiave di membro.</translation>
     </message>
 </context>
 <context>
@@ -1592,47 +1592,47 @@
     <message>
         <location filename="../src/chat/ChatController.cpp" line="102" />
         <source>not a valid room link or admit code</source>
-        <translation type="unfinished" />
+        <translation>link della stanza o codice di ammissione non valido</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="103" />
         <source>not connected to the gateway, or the room key is missing</source>
-        <translation type="unfinished" />
+        <translation>non connesso al gateway, oppure manca la chiave della stanza</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="104" />
         <source>rooms are off on this phone's node</source>
-        <translation type="unfinished" />
+        <translation>le stanze sono disattivate sul nodo di questo telefono</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="105" />
         <source>too many rooms or posts</source>
-        <translation type="unfinished" />
+        <translation>troppe stanze o messaggi</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="106" />
         <source>error %1</source>
-        <translation type="unfinished" />
+        <translation>errore %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="113" />
         <source>the gateway is busy or the limit is reached</source>
-        <translation type="unfinished" />
+        <translation>il gateway è occupato o il limite è raggiunto</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="114" />
         <source>not allowed (not admitted or banned)</source>
-        <translation type="unfinished" />
+        <translation>non consentito (non ammesso o bandito)</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="115" />
         <source>the gateway did not take the request</source>
-        <translation type="unfinished" />
+        <translation>il gateway non ha accettato la richiesta</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="116" />
         <source>refused (%1)</source>
-        <translation type="unfinished" />
+        <translation>rifiutato (%1)</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="193" />
@@ -1642,38 +1642,38 @@
     <message>
         <location filename="../src/chat/ChatController.cpp" line="194" />
         <source>Connecting to the gateway...</source>
-        <translation type="unfinished" />
+        <translation>Connessione al gateway...</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="195" />
         <source>Creating the account (once, %1 %)</source>
-        <translation type="unfinished" />
+        <translation>Creazione dell'account (una volta, %1 %)</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="196" />
         <source>Connected</source>
-        <translation type="unfinished" />
+        <translation>Connesso</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="197" />
         <source>Offline, trying again</source>
-        <translation type="unfinished" />
+        <translation>Offline, nuovo tentativo</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="197" />
         <source>Offline: %1</source>
-        <translation type="unfinished" />
+        <translation>Offline: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="238" />
         <source>no ed3k node on this phone</source>
-        <translation type="unfinished" />
+        <translation>nessun nodo ed3k su questo telefono</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="282" />
         <location filename="../src/chat/ChatController.cpp" line="350" />
         <source>Not a valid admit code</source>
-        <translation type="unfinished" />
+        <translation>Codice di ammissione non valido</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="300" />
@@ -1683,68 +1683,68 @@
     <message>
         <location filename="../src/chat/ChatController.cpp" line="310" />
         <source>Not joined: %1</source>
-        <translation type="unfinished" />
+        <translation>Non entrato: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="356" />
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
-        <translation type="unfinished" />
+        <translation>Questo codice di ammissione è per una stanza non aperta qui: entra con il suo link e il codice</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="364" />
         <source>Admit code taken</source>
-        <translation type="unfinished" />
+        <translation>Codice di ammissione accettato</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="430" />
         <source>Not sent: %1</source>
-        <translation type="unfinished" />
+        <translation>Non inviato: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="470" />
         <source>%1: %2</source>
-        <translation type="unfinished" />
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="470" />
         <location filename="../src/chat/ChatController.cpp" line="616" />
         <source>Room</source>
-        <translation type="unfinished" />
+        <translation>Stanza</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="474" />
         <source>Gateway: %1</source>
-        <translation type="unfinished" />
+        <translation>Gateway: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="479" />
         <source>the gateway dropped the account</source>
-        <translation type="unfinished" />
+        <translation>il gateway ha rimosso l'account</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="616" />
         <source>%1: you were banned</source>
-        <translation type="unfinished" />
+        <translation>%1: sei stato bandito</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="660" />
         <source>A room was not held: %1</source>
-        <translation type="unfinished" />
+        <translation>Una stanza non è stata mantenuta: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="676" />
         <source>no gateway</source>
-        <translation type="unfinished" />
+        <translation>nessun gateway</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="713" />
         <source>no node key</source>
-        <translation type="unfinished" />
+        <translation>nessuna chiave del nodo</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="738" />
         <source>the account puzzle failed</source>
-        <translation type="unfinished" />
+        <translation>l'enigma dell'account non è riuscito</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="893" />

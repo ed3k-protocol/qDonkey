@@ -68,8 +68,10 @@ ApplicationWindow {
     Connections {
         target: Rooms
         function onPostElsewhere(roomTitle, nick, text) {
+            // one-pass fill: chained .arg would eat "%2"/"%3" typed in nick or title
+            const vals = [nick, roomTitle, text]
             if (tabs.currentIndex !== 2)
-                toast.show(qsTr("%1 in %2: %3").arg(nick).arg(roomTitle).arg(text))
+                toast.show(qsTr("%1 in %2: %3").replace(/%([1-3])/g, (m, n) => vals[n - 1]))
         }
         function onNotice(text) { toast.show(text) }
     }
