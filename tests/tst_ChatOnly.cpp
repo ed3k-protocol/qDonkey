@@ -209,6 +209,9 @@ private slots:
             QVERIFY(post.value(QStringLiteral("mine")).toBool());
             chat.stop();   // saves the state blob
             QCOMPARE(chat.state(), ChatController::State::Off);
+            QFile blob(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/chat-rooms.dat"));
+            QVERIFY(blob.open(QIODevice::ReadOnly));
+            QVERIFY(!blob.readAll().contains("hello from the phone"));   // sealed
         }
         // a new engine as after an app restart: the room, its member key and its posts come back
         LeafNode::instance().stop();
