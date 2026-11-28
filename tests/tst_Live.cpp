@@ -278,7 +278,7 @@ void tst_Live::ed3kDownloadStreams()
     const qint64 size = stat.value(QStringLiteral("size")).toLongLong();
     QCOMPARE(size, pick.value(QStringLiteral("size")).toLongLong());
     const bool seekable = stat.value(QStringLiteral("seekable")).toBool();
-    logInfo(QStringLiteral("streaming %1 (%2 bytes, seekable %3)").arg(name).arg(size).arg(seekable));
+    logInfo(QStringLiteral("streaming %1 (%2 bytes, seekable %3)").arg(name, QString::number(size), seekable ? QStringLiteral("true") : QStringLiteral("false")));
 
     QFile part(QDir(tempDir).filePath(root.toLower() + QStringLiteral(".ed3k.part")));
     if (!part.exists())

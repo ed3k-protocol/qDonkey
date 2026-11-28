@@ -169,7 +169,7 @@ bool setSecret(const QString& name, const QByteArray& value)
         st = SecItemAdd((__bridge CFDictionaryRef)q, nullptr);
     }
     if (st != errSecSuccess)
-        logWarning(QStringLiteral("Keychain: %1 not stored (%2)").arg(name).arg(int(st)));
+        logWarning(QStringLiteral("Keychain: %1 not stored (%2)").arg(name, QString::number(int(st))));
     return st == errSecSuccess;
 }
 
