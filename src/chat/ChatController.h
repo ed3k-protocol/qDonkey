@@ -1,0 +1,162 @@
+#pragma once
+
+/// @file ChatController.h
+/// @brief Chat-only mode (docs/gateway-extension.md): ed3k rooms held at a public room
+///        gateway (gateway.md) by the phone's leaf node, no own core. Member keys (one per room)
+///        stay here, in the secret store with the room links; posts are signed and sealed here.
+///        The rooms' state (generation keys, history: packmule ED3K_STATE_GW_ROOMS) is kept
+///        in a file sealed with a key from the secret store. A new account's puzzle is solved
+///        off-thread.
+
+#include "core/QmlInstance.h"
+#include "models/RowModel.h"
+
+#include <QByteArray>
+#include <QCborMap>
+#include <QHash>
+#include <QList>
+#include <QMap>
+#include <QObject>
+#include <QSet>
+#include <QTimer>
+#include <QtQmlIntegration/qqmlintegration.h>
+
+#include <atomic>
+#include <memory>
+
+#ifdef QDONKEY_HAVE_PACKMULE
+#pragma push_macro("emit")
+#undef emit
+#include "ed3k.hpp"
+#pragma pop_macro("emit")
+#endif
+
+namespace qdonkey {
+
+class ChatController : public QObject, public QmlInstance<ChatController> {
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Chat)
+    QML_SINGLETON
+    Q_PROPERTY(bool available READ available CONSTANT)
+    Q_PROPERTY(QString gateway READ gateway NOTIFY settingsChanged)
+    Q_PROPERTY(QString nick READ nick WRITE setNick NOTIFY settingsChanged)
+    Q_PROPERTY(State state READ state NOTIFY stateChanged)
+    Q_PROPERTY(QString stateText READ stateText NOTIFY stateChanged)
+    Q_PROPERTY(double puzzleProgress READ puzzleProgress NOTIFY stateChanged)
+    Q_PROPERTY(int roomsMax READ roomsMax NOTIFY stateChanged)
+    Q_PROPERTY(qdonkey::RowModel* rooms READ rooms CONSTANT)
+    Q_PROPERTY(qdonkey::RowModel* posts READ posts CONSTANT)
+    Q_PROPERTY(qdonkey::RowModel* members READ members CONSTANT)
+    Q_PROPERTY(QString currentRoom READ currentRoom NOTIFY currentChanged)
+    Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
+
+public:
+    /// Off: no gateway set or stopped; Puzzle: a new account's puzzle is being solved
+    enum class State { Off, Connecting, Puzzle, Ready, Down };
+    Q_ENUM(State)
+
+    explicit ChatController(QObject* parent = nullptr);
+    ~ChatController() override;
+
+    [[nodiscard]] static bool available();
+    [[nodiscard]] QString gateway() const { return m_gateway; }
+    [[nodiscard]] QString nick() const { return m_nick; }
+    void setNick(const QString& nick);
+    [[nodiscard]] State state() const { return m_state; }
+    [[nodiscard]] QString stateText() const;
+    [[nodiscard]] double puzzleProgress() const { return m_puzzleProgress; }
+    [[nodiscard]] int roomsMax() const { return m_roomsMax; }
+    [[nodiscard]] RowModel* rooms() const { return m_roomRows; }
+    [[nodiscard]] RowModel* posts() const { return m_postRows; }
+    [[nodiscard]] RowModel* members() const { return m_memberRows; }
+    [[nodiscard]] QString currentRoom() const { return m_current; }
+    [[nodiscard]] QVariantMap current() const;
+
+    /// "<node ID hex>@ip:port" of a room gateway; false when malformed. Connects at once.
+    Q_INVOKABLE bool setGateway(const QString& text);
+    /// Connects to the gateway set and holds the rooms kept (once per run; again: reconnect)
+    Q_INVOKABLE void start();
+    /// Closes the exchange (the gateway keeps the holds) and lets the leaf sleep
+    Q_INVOKABLE void stop();
+    /// Holds the room of an ed3k:room link (a credential: never logged). @p admit: an
+    /// "ed3k-admit:" code a moderator gave for this phone's member key, "" none.
+    Q_INVOKABLE void join(const QString& link, const QString& nick, const QString& admit = {});
+    /// Takes an "ed3k-admit:" code for a held room and holds it again with it
+    Q_INVOKABLE void importAdmit(const QString& text);
+    Q_INVOKABLE void leave(const QString& room);
+    Q_INVOKABLE void setRoomNick(const QString& room, const QString& nick);
+    /// Show @p room's posts ("" closes)
+    Q_INVOKABLE void open(const QString& room);
+    Q_INVOKABLE void send(const QString& text, const QString& replyTo = {});
+    /// This phone's member key of @p room (base32, what a moderator admits) to the clipboard
+    Q_INVOKABLE void copyMemberKey(const QString& room) const;
+
+signals:
+    void settingsChanged();
+    void stateChanged();
+    void currentChanged();
+    /// what happened, for a toast
+    void notice(const QString& text);
+    void joined(const QString& room);
+
+private:
+    struct Member {
+        QString nick;
+        QByteArray id;   ///< 16 bytes, what a room shows
+    };
+    struct Held {
+        QString link;
+        QByteArray seed;     ///< member key seed (32): never leaves the phone
+        QByteArray key;      ///< public member key (32)
+        QString nick;
+        QByteArray admit;    ///< RoomItem bytes, empty none
+        QString title, about;
+        bool closed = false;
+        bool moderated = false;
+        bool joined = false;
+        bool keyMissing = false;
+        bool notAdmitted = false;
+        bool banned = false;
+        QSet<QByteArray> mods;
+        QHash<QByteArray, Member> members;   ///< by member key
+        QList<QCborMap> posts;               ///< oldest first, capped
+        QSet<QString> postIds;
+        int unread = 0;
+    };
+
+    void onEvent(const void* ev);
+    void onGatewayEvent(const void* ev);
+    void onAppStateChanged(Qt::ApplicationState state);
+    void setState(State s, const QString& why = {});
+    bool hold(const QString& room, Held& h);
+    void connectGateway();
+    void scheduleReconnect();
+    void solvePuzzle(const QByteArray& gateway, quint32 epoch, quint32 bits);
+    void loadRooms();
+    void saveRooms() const;
+    void loadState();
+    void saveState();
+    void updateRoomRow(const QString& room);
+    void applyMembers();
+    [[nodiscard]] QCborMap roomRow(const QString& room, const Held& h) const;
+
+    RowModel* m_roomRows = nullptr;
+    RowModel* m_postRows = nullptr;
+    RowModel* m_memberRows = nullptr;
+    QMap<QString, Held> m_rooms;   ///< by room hex
+    QString m_current;
+    QString m_gateway;
+    QString m_nick;
+    State m_state = State::Off;
+    QString m_why;
+    double m_puzzleProgress = 0;
+    int m_roomsMax = 0;
+    bool m_started = false;
+    bool m_stateDirty = false;
+    int m_backoffMs = 0;
+    QTimer m_reconnect;
+    QTimer m_saveTimer;
+    std::shared_ptr<std::atomic<bool>> m_puzzleCancel;
+};
+
+} // namespace qdonkey

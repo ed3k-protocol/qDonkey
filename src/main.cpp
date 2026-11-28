@@ -3,6 +3,7 @@
 
 #include "app/AppSettings.h"
 #include "app/FinishCheck.h"
+#include "chat/ChatController.h"
 #include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -23,6 +24,7 @@
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <QSettings>
 #include <QTranslator>
 
 using namespace qdonkey;
@@ -71,6 +73,7 @@ int main(int argc, char* argv[])
     auto* shared = new SharedController(client, &app);
     auto* streams = new StreamProxy(client, &app);
     auto* opener = new FileOpener(client, &app);
+    auto* chat = new ChatController(&app);
 
     // finished downloads: a system notification while the app is not in front (the page shows
     // a toast otherwise); the right to notify is asked for on the first login
@@ -116,10 +119,15 @@ int main(int argc, char* argv[])
     SharedController::s_instance = shared;
     StreamProxy::s_instance = streams;
     FileOpener::s_instance = opener;
+    ChatController::s_instance = chat;
     AppSettings::s_instance = &settings;
 
     // status bar data is wanted on every page
     status->setActive(true);
+
+    // chat-only mode used last: the rooms come back
+    if (QSettings().value(QStringLiteral("chat/on")).toBool())
+        chat->start();
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

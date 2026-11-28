@@ -2,7 +2,7 @@
 
 /// @file LeafNode.h
 /// @brief The phone's own ed3k node (packmule): a leaf, never ROUTER, optional extensions
-///        off but friend (finding the core by key) and flood protection. It dials the core's
+///        off but friend (finding the core by key), flood protection and rooms (chat-only mode). It dials the core's
 ///        tunnel (docs/ed3k-tunnel.md), up while a tunnel is wanted, suspended (packmule power
 ///        profile) when the app is. Kad only when the core must be looked up (seeds from the core). The node
 ///        key's seed is kept in the secret store (iOS Keychain / Android Keystore,
@@ -62,9 +62,19 @@ public:
     void post(std::function<void(::ed3k::Engine&, ::ed3k::Now)> cmd);
     [[nodiscard]] ::ed3k::Now now() const;
 
+    /// A named network (tests, a LAN): private and loopback addresses allowed (§8.2). Takes
+    /// effect at the next start of a stopped node; empty = the public network.
+    void setNetwork(const QByteArray& name) { m_network = name; }
+
+    /// Chat-only mode wants the node up: no suspend for battery saving on a direct core link
+    void setChatWanted(bool on) { m_chatWanted = on; }
+    [[nodiscard]] bool chatWanted() const { return m_chatWanted; }
+
 signals:
-    /// Every engine event, in order
+    /// Every engine event of this node, in order
     void event(const ::ed3k::Event& ev);
+    /// Room events of rooms held at a room gateway (KeyKind::Gateway)
+    void gatewayEvent(const ::ed3k::Event& ev);
 
 private:
     explicit LeafNode(QObject* parent = nullptr);
@@ -85,6 +95,8 @@ private:
     QByteArray m_nodeId;
     QByteArray m_nodeKey;
     bool m_kadStarted = false;   ///< this run
+    bool m_chatWanted = false;
+    QByteArray m_network;   ///< a secret of a named network: never logged
 };
 
 } // namespace qdonkey

@@ -55,8 +55,11 @@ The goal is to support **qDonkey**, the phone app for eMuleQt (`libs/qDonkey`, s
 > `ext::gateway::server` (the room service holds the rooms, so the server lives beside it),
 > client `ext::gateway::client`, FFI `ed3k_gw_*` (`docs/ffi.md` "Room gateway"), C++
 > `Engine::gw*`, `packmule-node --gateway`. Tests in `tests/engine/gateway.rs`. A delegation can
-> be shorter than 7 d (`set_delegation_secs`). ToDo: `ChatOnlyPage.qml` as the client; the
-> client's room state is not in a state blob yet (closed-room keys come again with wraps).
+> be shorter than 7 d (`set_delegation_secs`). 2026-11-27: spec draft 0.3 rulings built
+> (`GwHold.admit`, time failure, `ROOM_LEFT`); state blobs `ED3K_STATE_GATEWAY` (gateway
+> accounts, delegations) and `ED3K_STATE_GW_ROOMS` (the phone's held rooms: keys, history), and
+> `ed3k_gw_hold(…, admit)`. ToDo: `ChatOnlyPage.qml` as the client (save `GwRooms` with the keys,
+> pass the admit from the moderator into `gwHold`).
 
 The spec is `docs/ed3k-spec/extensions/gateway.md` (draft 0.2, vectors in `tests/vectors-v1.md` *Room gateway*): bit 22 `GATEWAY`, message types 64 `GwRequest` / 65 `GwEvent` on `ed3k/1` (no own ALPN), delegated presence and closed-room proof, `gw` flag in `RoomJoin`/`RoomState`.
 

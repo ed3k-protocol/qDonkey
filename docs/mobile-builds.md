@@ -1,6 +1,6 @@
 # Building qDonkey for Android and iOS
 
-Checked 2026-11-18 on macOS 27.2 (Apple silicon), Qt 6.10.2, Xcode 27.2, Rust 1.98.
+Checked 2026-11-27 on macOS 27.2 (Apple silicon), Qt 6.12.1, Xcode 27.2, Rust 1.98.
 packmule (the ed3k tunnel) is linked on every platform; its CMake picks the Rust target from the
 Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`). Without CMake:
 `libs/packmule/scripts/build-mobile.sh [android|ios]`.
@@ -9,8 +9,8 @@ Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`).
 
 | Piece | Version | Where / how |
 |---|---|---|
-| Qt kits | 6.10.2 `android_arm64_v8a`, `android_x86_64`, `ios`, `macos` | `~/Qt/6.10.2` (MaintenanceTool) |
-| Android NDK | r27c `27.2.12479018`: the one Qt 6.10.2 was built with (`modules/Core.json`) | `sdkmanager "ndk;27.2.12479018"` |
+| Qt kits | 6.12.1 `android_arm64_v8a`, `android_x86_64`, `ios_device`, `ios_simulator_arm64`, `macos` | `~/Qt/6.12.1` (MaintenanceTool, `scripts/upgrade-qt.local.py`) |
+| Android NDK | r30 `30.0.16248370`: the one Qt 6.12.1 was built with (`ndk_version` in `modules/Core.json`) | `sdkmanager "ndk;30.0.16248370"` |
 | Android SDK | platform 36 (compile + target), build-tools 36.1.0, cmdline-tools latest, emulator, platform-tools | `sdkmanager` |
 | OpenSSL for Android | KDAB `android_openssl` (OpenSSL 3), cloned into `$ANDROID_SDK_ROOT/android_openssl` | `git clone https://github.com/KDAB/android_openssl` |
 | JDK | 22 (Gradle 8.14.3 of the Qt template runs on it) | `/Library/Java/JavaVirtualMachines/jdk-22.jdk` |
@@ -19,7 +19,7 @@ Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`).
 
 Emulators:
 - Android: AVD `qDonkey_API_37` (Pixel 9, `system-images;android-37.0;google_apis;arm64-v8a`).
-- iOS: the Xcode simulators (iPhone 18 Pro, iOS 27.2). See the iOS trap below.
+- iOS: the Xcode simulators (iPhone 18 Pro, iOS 27.2): `scripts/qdonkey-run.sh ios`.
 
 ## Android
 
@@ -30,10 +30,10 @@ It builds, signs, boots the AVD, starts the local core if none listens, and pair
 ```sh
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home
 SDK=~/Library/Android/sdk
-~/Qt/6.10.2/android_arm64_v8a/bin/qt-cmake -S . -B build-android -G Ninja \
+~/Qt/6.12.1/android_arm64_v8a/bin/qt-cmake -S . -B build-android -G Ninja \
   -DCMAKE_MAKE_PROGRAM=$HOME/Qt/Tools/Ninja/ninja -DCMAKE_BUILD_TYPE=Release \
-  -DANDROID_SDK_ROOT=$SDK -DANDROID_NDK_ROOT=$SDK/ndk/27.2.12479018 \
-  -DQT_HOST_PATH=$HOME/Qt/6.10.2/macos
+  -DANDROID_SDK_ROOT=$SDK -DANDROID_NDK_ROOT=$SDK/ndk/30.0.16248370 \
+  -DQT_HOST_PATH=$HOME/Qt/6.12.1/macos
 cmake --build build-android
 # release APK is unsigned: sign with the debug key for the emulator
 BT=$SDK/build-tools/36.1.0; APK=build-android/android-build/build/outputs/apk/release/android-build-release-unsigned.apk
@@ -62,8 +62,8 @@ Traps:
 
 ```sh
 # device (sign in Xcode, or CODE_SIGNING_ALLOWED=NO to check the build)
-~/Qt/6.10.2/ios/bin/qt-cmake -S . -B build-ios -G Xcode -DQT_HOST_PATH=$HOME/Qt/6.10.2/macos \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
+~/Qt/6.12.1/ios_device/bin/qt-cmake -S . -B build-ios -G Xcode -DQT_HOST_PATH=$HOME/Qt/6.12.1/macos \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0
 xcodebuild -project build-ios/qDonkey.xcodeproj -scheme qdonkey -sdk iphoneos -configuration Release build
 ```
 
@@ -73,12 +73,22 @@ xcodebuild -project build-ios/qDonkey.xcodeproj -scheme qdonkey -sdk iphoneos -c
   (`aarch64-apple-ios-sim` + `x86_64-apple-ios`). With the Xcode generator the link path follows
   `$(EFFECTIVE_PLATFORM_NAME)`.
 
-**Trap: no simulator run with Qt 6.10.2.** The kit's simulator slices are x86_64 only (`lipo
--info ~/Qt/6.10.2/ios/lib/QtCore.framework/QtCore`: `x86_64 arm64`, the arm64 one is the device),
-and the iOS 27 simulator runs arm64 only. The x86_64 simulator build links
-(`-DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=x86_64`) but won't install
-("does not contain code for any platform ... runnable on this device"). Running on a simulator
-needs a Qt kit with arm64 simulator slices, or a real device.
+Simulator (`scripts/qdonkey-run.sh ios` does all of this, pairs with
+`qdonkey://pair?h=127.0.0.1&...`: the simulator shares the Mac's loopback):
+
+```sh
+~/Qt/6.12.1/ios_simulator_arm64/bin/qt-cmake -S . -B build-ios-sim -G Xcode \
+  -DQT_HOST_PATH=$HOME/Qt/6.12.1/macos -DCMAKE_OSX_SYSROOT=iphonesimulator \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0
+xcodebuild -project build-ios-sim/qDonkey.xcodeproj -scheme qdonkey -configuration Release \
+  -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build
+xcrun simctl install booted build-ios-sim/Release-iphonesimulator/qDonkey.app
+```
+
+**Trap: one kit per SDK since Qt 6.12.** `ios_device`, `ios_simulator_arm64` and
+`ios_simulator_x86_64` replace the single `ios` kit. Qt 6.10 had x86_64-only simulator slices,
+and the iOS 27 simulator runs arm64 only, so no simulator run was possible there. The 6.12 kits are
+built for iOS 18: a lower deployment target gives "built for newer iOS version" link warnings.
 
 ## Scanner, notifications
 

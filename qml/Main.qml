@@ -112,8 +112,13 @@ ApplicationWindow {
         id: chatOnly
         anchors.fill: parent
         z: 3
-        visible: false
+        // chat-only mode used last (started in main) and no core: straight to the rooms
+        visible: Chat.state !== Chat.Off && !Core.connected
         onCloseRequested: visible = false
+    }
+    Connections {
+        target: Chat
+        function onNotice(text) { toast.show(text) }
     }
 
     StackLayout {

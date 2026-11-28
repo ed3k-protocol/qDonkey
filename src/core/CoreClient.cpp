@@ -706,7 +706,8 @@ void CoreClient::stopIdleLeaf()
 #ifdef QDONKEY_HAVE_PACKMULE
     // the leaf only carries the tunnel: on a direct link it waits for the next one. Battery
     // saving suspends it; the next tunnel resumes it.
-    if (!AppSettings::instance().saving() || m_viaTunnel || m_tunnel || !m_conn || !LeafNode::instance().isRunning())
+    if (!AppSettings::instance().saving() || m_viaTunnel || m_tunnel || !m_conn || !LeafNode::instance().isRunning()
+        || LeafNode::instance().chatWanted())
         return;
     LeafNode::instance().suspend();
     logInfo(QStringLiteral("ed3k leaf suspended: direct link, battery saving"));

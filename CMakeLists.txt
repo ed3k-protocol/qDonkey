@@ -76,6 +76,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/core/CoreClient.cpp src/core/CoreClient.h
     src/core/CoreProfiles.cpp src/core/CoreProfiles.h
     src/core/Format.cpp src/core/Format.h
+    src/core/Base32.h
     src/models/RowModel.cpp src/models/RowModel.h
     src/controllers/PollingController.cpp src/controllers/PollingController.h
     src/controllers/StatusController.cpp src/controllers/StatusController.h
@@ -87,6 +88,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
     src/tunnel/TunnelLink.cpp src/tunnel/TunnelLink.h
+    src/chat/ChatController.cpp src/chat/ChatController.h
 )
 if(QDONKEY_WITH_PACKMULE)
     list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h)
@@ -118,6 +120,7 @@ qt_add_qml_module(qdonkey
         qml/TextViewerPage.qml
         qml/ImageViewerPage.qml
         qml/ChatOnlyPage.qml
+        qml/ChatRoomPage.qml
         qml/ScanPopup.qml
         qml/components/RoomMediaView.qml
         qml/components/TransferRow.qml
@@ -126,7 +129,7 @@ qt_add_qml_module(qdonkey
 )
 
 # subdirs too: the generated QML type registrations include headers by bare name
-target_include_directories(qdonkey PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan)
+target_include_directories(qdonkey PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
 target_compile_definitions(qdonkey PRIVATE QDONKEY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(qdonkey PRIVATE
     eMule::Ipc
@@ -195,7 +198,7 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     foreach(_t tst_PairLink tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
-        target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan)
+        target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test)
         if(QDONKEY_WITH_PACKMULE)
             target_compile_definitions(${_t} PRIVATE QDONKEY_HAVE_PACKMULE)
@@ -208,6 +211,18 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
         endif()
     endforeach()
     set_tests_properties(tst_Live PROPERTIES LABELS live)
+    if(QDONKEY_WITH_PACKMULE)
+        # chat-only mode against an in-process room gateway on loopback
+        qt_add_executable(tst_ChatOnly tests/tst_ChatOnly.cpp ${QDONKEY_BACKEND_SOURCES})
+        target_include_directories(tst_ChatOnly PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
+        target_compile_definitions(tst_ChatOnly PRIVATE QDONKEY_HAVE_PACKMULE)
+        target_link_libraries(tst_ChatOnly PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test packmule::ffi)
+        if(QDONKEY_WITH_SCANNER)
+            target_compile_definitions(tst_ChatOnly PRIVATE QDONKEY_HAVE_SCANNER)
+            target_link_libraries(tst_ChatOnly PRIVATE ZXing::ZXing)
+        endif()
+        add_test(NAME tst_ChatOnly COMMAND tst_ChatOnly)
+    endif()
     # finish news told once (app, push, closed-app check share it); secrets on the desktop
     qt_add_executable(tst_FinishWatch tests/tst_FinishWatch.cpp src/app/FinishWatch.cpp src/app/FinishWatch.h
         src/platform/Platform.cpp src/platform/Platform.h src/core/Log.cpp src/core/Log.h)

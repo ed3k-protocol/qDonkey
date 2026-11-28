@@ -1,0 +1,909 @@
+#include "chat/ChatController.h"
+
+#include "core/Base32.h"
+#include "core/Log.h"
+#include "platform/Platform.h"
+
+#ifdef QDONKEY_HAVE_PACKMULE
+#include "tunnel/LeafNode.h"
+#endif
+
+#include <QCborArray>
+#include <QCborValue>
+#include <QClipboard>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QPointer>
+#include <QRandomGenerator>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QThread>
+
+#include <algorithm>
+#include <cmath>
+#include <variant>
+
+namespace qdonkey {
+
+namespace {
+
+const QString kRoomsSecret = QStringLiteral("chat/rooms");
+const QString kStateKeySecret = QStringLiteral("chat/stateKey");
+const QString kAdmitPrefix = QStringLiteral("ed3k-admit:");
+constexpr int kPostsKept = 1000;
+constexpr int kSaveEveryMs = 5 * 60 * 1000;
+constexpr int kBackoffFirstMs = 5'000;
+constexpr int kBackoffMaxMs = 5 * 60 * 1000;
+/// puzzle tries per call: progress and cancel between them (64 MiB Argon2id each)
+constexpr std::uint64_t kPuzzleChunk = 4;
+
+QString statePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/chat-rooms.dat");
+}
+
+/// "ed3k-admit:<room b32>:<item b32>" as eMuleQt's Ed3kRooms::admitText writes it
+std::optional<std::pair<QByteArray, QByteArray>> parseAdmit(const QString& text)
+{
+    QString t = text;
+    t.remove(QRegularExpression(QStringLiteral("\\s")));   // blanks of a mail or chat
+    if (!t.startsWith(kAdmitPrefix, Qt::CaseInsensitive))
+        return std::nullopt;
+    const QStringList parts = t.mid(kAdmitPrefix.size()).split(QLatin1Char(':'));
+    if (parts.size() != 2)
+        return std::nullopt;
+    const auto room = fromBase32(parts.at(0));
+    const auto item = fromBase32(parts.at(1));
+    if (!room || room->size() != 16 || !item || item->isEmpty())
+        return std::nullopt;
+    return std::pair{*room, *item};
+}
+
+#ifdef QDONKEY_HAVE_PACKMULE
+
+namespace ffi = ::ed3k;
+
+template <std::size_t N>
+QByteArray bytesOf(const std::array<std::uint8_t, N>& a)
+{
+    return QByteArray(reinterpret_cast<const char*>(a.data()), qsizetype(N));
+}
+
+template <std::size_t N>
+QString hexOf(const std::array<std::uint8_t, N>& a)
+{
+    return QString::fromLatin1(bytesOf(a).toHex());
+}
+
+ffi::Key32 key32(const QByteArray& b)
+{
+    ffi::Key32 out{};
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(b.constData()), std::min<qsizetype>(b.size(), 32), out.begin());
+    return out;
+}
+
+std::span<const std::byte> spanOf(const QByteArray& b)
+{
+    return std::as_bytes(std::span(b.constData(), std::size_t(b.size())));
+}
+
+std::string_view viewOf(const QByteArray& utf8)
+{
+    return {utf8.constData(), std::size_t(utf8.size())};
+}
+
+QString errorText(ffi::Error e)
+{
+    switch (e) {
+    case ffi::Error::Malformed: return ChatController::tr("not a valid room link or admit code");
+    case ffi::Error::State: return ChatController::tr("not connected to the gateway, or the room key is missing");
+    case ffi::Error::Unsupported: return ChatController::tr("rooms are off on this phone's node");
+    case ffi::Error::Busy: return ChatController::tr("too many rooms or posts");
+    default: return ChatController::tr("error %1").arg(int(e));
+    }
+}
+
+QString gwCodeText(std::uint32_t code)
+{
+    switch (code) {
+    case ED3K_GW_BUSY: return ChatController::tr("the gateway is busy or the limit is reached");
+    case ED3K_GW_DENIED: return ChatController::tr("not allowed (not admitted or banned)");
+    case ED3K_GW_MALFORMED: return ChatController::tr("the gateway did not take the request");
+    default: return ChatController::tr("refused (%1)").arg(code);
+    }
+}
+
+#endif
+
+} // namespace
+
+ChatController::ChatController(QObject* parent)
+    : QObject(parent)
+    , m_roomRows(new RowModel(QStringLiteral("room"),
+                              {QStringLiteral("room"), QStringLiteral("title"), QStringLiteral("about"),
+                               QStringLiteral("nick"), QStringLiteral("closed"), QStringLiteral("moderated"),
+                               QStringLiteral("moderator"), QStringLiteral("joined"), QStringLiteral("unread"),
+                               QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"), QStringLiteral("banned"),
+                               QStringLiteral("memberCount"), QStringLiteral("memberKey")},
+                              this))
+    , m_postRows(new RowModel(QStringLiteral("id"),
+                              {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
+                               QStringLiteral("nick"), QStringLiteral("moderator"), QStringLiteral("sent"),
+                               QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine")},
+                              this))
+    , m_memberRows(new RowModel(QStringLiteral("key"),
+                                {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator")}, this))
+{
+    QSettings s;
+    m_gateway = s.value(QStringLiteral("chat/gateway")).toString();
+    m_nick = s.value(QStringLiteral("chat/nick")).toString();
+    m_reconnect.setSingleShot(true);
+    connect(&m_reconnect, &QTimer::timeout, this, &ChatController::connectGateway);
+    m_saveTimer.setInterval(kSaveEveryMs);
+    connect(&m_saveTimer, &QTimer::timeout, this, [this] {
+        if (m_stateDirty)
+            saveState();
+    });
+#ifdef QDONKEY_HAVE_PACKMULE
+    loadRooms();
+    LeafNode& leaf = LeafNode::instance();
+    connect(&leaf, &LeafNode::event, this, [this](const ffi::Event& ev) { onEvent(&ev); });
+    connect(&leaf, &LeafNode::gatewayEvent, this, [this](const ffi::Event& ev) { onGatewayEvent(&ev); });
+    if (auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+        connect(app, &QGuiApplication::applicationStateChanged, this, &ChatController::onAppStateChanged);
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this] {
+        if (m_started)
+            saveState();
+    });
+#endif
+}
+
+ChatController::~ChatController()
+{
+    if (m_puzzleCancel)
+        m_puzzleCancel->store(true);
+}
+
+bool ChatController::available()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    return true;
+#else
+    return false;
+#endif
+}
+
+void ChatController::setNick(const QString& nick)
+{
+    const QString n = nick.trimmed();
+    if (n == m_nick)
+        return;
+    m_nick = n;
+    QSettings().setValue(QStringLiteral("chat/nick"), n);
+    emit settingsChanged();
+}
+
+QString ChatController::stateText() const
+{
+    switch (m_state) {
+    case State::Off: return tr("Off");
+    case State::Connecting: return tr("Connecting to the gateway...");
+    case State::Puzzle: return tr("Creating the account (once, %1 %)").arg(int(m_puzzleProgress * 100));
+    case State::Ready: return tr("Connected");
+    case State::Down: return m_why.isEmpty() ? tr("Offline, trying again") : tr("Offline: %1").arg(m_why);
+    }
+    return {};
+}
+
+QVariantMap ChatController::current() const
+{
+    return m_roomRows->byKey(m_current);
+}
+
+bool ChatController::setGateway(const QString& text)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const QString t = text.trimmed();
+    if (!LeafNode::parseNode(t))
+        return false;
+    if (t != m_gateway) {
+        m_gateway = t;
+        QSettings().setValue(QStringLiteral("chat/gateway"), t);
+        emit settingsChanged();
+        logInfo(QStringLiteral("chat: gateway %1").arg(t));
+        m_reconnect.stop();
+        if (m_started)
+            connectGateway();   // the gateway used before is left; the holds go to the new one
+    }
+    start();
+    return true;
+#else
+    Q_UNUSED(text)
+    return false;
+#endif
+}
+
+void ChatController::start()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (m_gateway.isEmpty())
+        return;
+    LeafNode& leaf = LeafNode::instance();
+    leaf.setChatWanted(true);
+    if (!leaf.start()) {
+        setState(State::Down, tr("no ed3k node on this phone"));
+        return;
+    }
+    QSettings().setValue(QStringLiteral("chat/on"), true);   // started again at the next app start
+    if (m_started) {
+        if (m_state != State::Ready && m_state != State::Puzzle)
+            connectGateway();
+        return;
+    }
+    m_started = true;
+    // keys and history first: the rooms take their part at their hold
+    loadState();
+    for (auto it = m_rooms.begin(); it != m_rooms.end(); ++it)
+        hold(it.key(), it.value());
+    m_saveTimer.start();
+    connectGateway();
+#endif
+}
+
+void ChatController::stop()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (!m_started || m_state == State::Off)
+        return;
+    m_reconnect.stop();
+    if (m_puzzleCancel)
+        m_puzzleCancel->store(true);
+    saveState();
+    LeafNode::instance().post([](ffi::Engine& e, ffi::Now now) { (void)e.gwClose(now); });
+    LeafNode::instance().setChatWanted(false);
+    QSettings().setValue(QStringLiteral("chat/on"), false);
+    setState(State::Off);   // the holds stay in the engine: start() only connects again
+#endif
+}
+
+void ChatController::join(const QString& link, const QString& nick, const QString& admit)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const QString l = link.trimmed();
+    const QString n = nick.trimmed().isEmpty() ? m_nick : nick.trimmed();
+    QByteArray item;
+    if (!admit.trimmed().isEmpty()) {
+        const auto parsed = parseAdmit(admit);
+        if (!parsed) {
+            emit notice(tr("Not a valid admit code"));
+            return;
+        }
+        item = parsed->second;
+    }
+    // the same link again: a nick or admit change of that room
+    for (auto it = m_rooms.begin(); it != m_rooms.end(); ++it) {
+        if (it->link == l) {
+            it->nick = n;
+            if (!item.isEmpty())
+                it->admit = item;
+            hold(it.key(), it.value());
+            saveRooms();
+            emit joined(it.key());
+            return;
+        }
+    }
+    if (!LeafNode::instance().start()) {
+        emit notice(tr("No ed3k node on this phone"));
+        return;
+    }
+    QByteArray seed(32, Qt::Uninitialized);
+    QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(seed.data()), 8);
+    LeafNode::instance().post([this, l, n, item, seed](ffi::Engine& e, ffi::Now now) mutable {
+        const QByteArray linkUtf8 = l.toUtf8();
+        const QByteArray nickUtf8 = n.toUtf8();
+        auto room = e.gwHold(now, viewOf(linkUtf8), key32(seed), viewOf(nickUtf8), spanOf(item));
+        if (!room) {
+            emit notice(tr("Not joined: %1").arg(errorText(room.error())));
+            return;
+        }
+        const QString hex = hexOf(room->bytes);
+        if (auto it = m_rooms.find(hex); it != m_rooms.end()) {
+            // held already under another link: keep its member key
+            it->link = l;
+            it->nick = n;
+            if (!item.isEmpty())
+                it->admit = item;
+            hold(hex, *it);
+        } else {
+            Held h;
+            h.link = l;
+            h.seed = seed;
+            if (auto key = ffi::roomMemberKey(key32(seed)))
+                h.key = bytesOf(*key);
+            h.nick = n;
+            h.admit = item;
+            m_rooms.insert(hex, std::move(h));
+            logInfo(QStringLiteral("chat: room %1 held").arg(hex.left(8)));
+        }
+        seed.fill(0);
+        saveRooms();
+        updateRoomRow(hex);
+        if (!m_started)
+            start();
+        emit joined(hex);
+    });
+#else
+    Q_UNUSED(link)
+    Q_UNUSED(nick)
+    Q_UNUSED(admit)
+#endif
+}
+
+void ChatController::importAdmit(const QString& text)
+{
+    const auto parsed = parseAdmit(text);
+    if (!parsed) {
+        emit notice(tr("Not a valid admit code"));
+        return;
+    }
+    const QString hex = QString::fromLatin1(parsed->first.toHex());
+    auto it = m_rooms.find(hex);
+    if (it == m_rooms.end()) {
+        emit notice(tr("This admit code is for a room not joined here: join it with its link and the code"));
+        return;
+    }
+    it->admit = parsed->second;
+    it->notAdmitted = false;
+    saveRooms();
+    hold(hex, *it);
+    updateRoomRow(hex);
+    emit notice(tr("Admit code taken"));
+}
+
+void ChatController::leave(const QString& room)
+{
+    if (!m_rooms.contains(room))
+        return;
+#ifdef QDONKEY_HAVE_PACKMULE
+    std::array<std::uint8_t, 16> r{};
+    const QByteArray raw = QByteArray::fromHex(room.toLatin1());
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::min<qsizetype>(raw.size(), 16), r.begin());
+    LeafNode::instance().post([r](ffi::Engine& e, ffi::Now now) { (void)e.gwRelease(now, ffi::Room{r}); });
+#endif
+    m_rooms.remove(room);
+    m_roomRows->removeKey(room);
+    saveRooms();
+    m_stateDirty = true;
+    if (room == m_current)
+        open({});
+}
+
+void ChatController::setRoomNick(const QString& room, const QString& nick)
+{
+    auto it = m_rooms.find(room);
+    if (it == m_rooms.end() || nick.trimmed().isEmpty())
+        return;
+    it->nick = nick.trimmed();
+    hold(room, *it);   // holding again changes the nick
+    saveRooms();
+    updateRoomRow(room);
+}
+
+void ChatController::open(const QString& room)
+{
+    m_current = m_rooms.contains(room) ? room : QString();
+    QCborArray rows;
+    if (auto it = m_rooms.find(m_current); it != m_rooms.end()) {
+        for (const QCborMap& p : std::as_const(it->posts))
+            rows.append(p);
+        it->unread = 0;
+        updateRoomRow(m_current);
+    }
+    m_postRows->setRows(rows);
+    applyMembers();
+    emit currentChanged();
+}
+
+void ChatController::send(const QString& text, const QString& replyTo)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const QString t = text.trimmed();
+    auto it = m_rooms.find(m_current);
+    if (t.isEmpty() || it == m_rooms.end())
+        return;
+    std::optional<ffi::PostId> reply;
+    if (const QByteArray raw = QByteArray::fromHex(replyTo.toLatin1()); raw.size() == 16) {
+        ffi::PostId id{};
+        std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), 16, id.begin());
+        reply = id;
+    }
+    std::array<std::uint8_t, 16> r{};
+    const QByteArray raw = QByteArray::fromHex(m_current.toLatin1());
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::min<qsizetype>(raw.size(), 16), r.begin());
+    // the post comes back as RoomPost (gateway key)
+    LeafNode::instance().post([this, r, utf8 = t.toUtf8(), reply](ffi::Engine& e, ffi::Now now) {
+        if (auto ok = e.gwPost(now, ffi::Room{r}, viewOf(utf8), reply); !ok)
+            emit notice(tr("Not sent: %1").arg(errorText(ok.error())));
+    });
+#else
+    Q_UNUSED(text)
+    Q_UNUSED(replyTo)
+#endif
+}
+
+void ChatController::copyMemberKey(const QString& room) const
+{
+    const auto it = m_rooms.constFind(room);
+    if (QClipboard* clip = QGuiApplication::clipboard(); clip && it != m_rooms.cend() && !it->key.isEmpty())
+        clip->setText(base32(it->key));
+}
+
+// ---------------------------------------------------------------------------
+// Private
+// ---------------------------------------------------------------------------
+
+void ChatController::onEvent(const void* raw)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const auto& ev = *static_cast<const ffi::Event*>(raw);
+    std::visit(ffi::Overloaded{
+        [this](const ffi::event::GwReady& r) {
+            m_reconnect.stop();
+            m_backoffMs = 0;
+            m_roomsMax = int(r.roomsMax);
+            logInfo(QStringLiteral("chat: gateway ready, %1 rooms, %2 posts/min").arg(r.roomsMax).arg(r.rate));
+            setState(State::Ready);
+        },
+        [this](const ffi::event::GwPuzzle& p) { solvePuzzle(bytesOf(p.gateway.bytes), p.epoch, p.bits); },
+        [this](const ffi::event::GwRefused& r) {
+            QString room;
+            if (r.room) {
+                room = hexOf(r.room->bytes);
+                if (auto it = m_rooms.find(room); it != m_rooms.end()) {
+                    if (r.code == ED3K_GW_DENIED)
+                        it->notAdmitted = true;
+                    updateRoomRow(room);
+                    emit notice(tr("%1: %2").arg(it->title.isEmpty() ? tr("Room") : it->title, gwCodeText(r.code)));
+                    return;
+                }
+            }
+            emit notice(tr("Gateway: %1").arg(gwCodeText(r.code)));
+        },
+        [this](const ffi::event::GwBye& b) {
+            const QString why = QString::fromStdString(b.reason);
+            logWarning(QStringLiteral("chat: gateway dropped the account: %1").arg(why));
+            setState(State::Down, why.isEmpty() ? tr("the gateway dropped the account") : why);
+            scheduleReconnect();
+        },
+        [this](const ffi::event::GwDown&) {
+            if (m_state == State::Off)
+                return;
+            setState(State::Down);
+            scheduleReconnect();
+        },
+        [](const auto&) {},
+    }, ev);
+#else
+    Q_UNUSED(raw)
+#endif
+}
+
+void ChatController::onGatewayEvent(const void* raw)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const auto& ev = *static_cast<const ffi::Event*>(raw);
+    const auto held = [this](const ffi::Room& r) -> std::pair<QString, Held*> {
+        const QString hex = hexOf(r.bytes);
+        auto it = m_rooms.find(hex);
+        return {hex, it == m_rooms.end() ? nullptr : &*it};
+    };
+    std::visit(ffi::Overloaded{
+        [&](const ffi::event::RoomJoined& j) {
+            if (auto [hex, h] = held(j.room); h) {
+                h->joined = true;
+                h->notAdmitted = false;
+                updateRoomRow(hex);
+            }
+        },
+        [&](const ffi::event::RoomLeft& l) {
+            if (auto [hex, h] = held(l.room); h) {
+                h->joined = false;
+                updateRoomRow(hex);
+            }
+        },
+        [&](const ffi::event::RoomPost& p) {
+            auto [hex, h] = held(p.room);
+            const QString id = hexOf(p.id);
+            if (!h || h->postIds.contains(id))
+                return;
+            QCborMap row;
+            row.insert(QStringLiteral("id"), id);
+            row.insert(QStringLiteral("author"), base32(bytesOf(p.author)));
+            row.insert(QStringLiteral("authorId"), hexOf(p.authorId));
+            row.insert(QStringLiteral("nick"), QString::fromStdString(p.nick));
+            row.insert(QStringLiteral("moderator"), p.moderator);
+            row.insert(QStringLiteral("sent"), qint64(p.sent));
+            row.insert(QStringLiteral("text"), QString::fromStdString(p.text));
+            row.insert(QStringLiteral("replyTo"), p.replyTo ? hexOf(*p.replyTo) : QString());
+            row.insert(QStringLiteral("mine"), bytesOf(p.author) == h->key);
+            h->posts.append(row);
+            h->postIds.insert(id);
+            while (h->posts.size() > kPostsKept)
+                h->postIds.remove(h->posts.takeFirst().value(QStringLiteral("id")).toString());
+            m_stateDirty = true;
+            if (hex == m_current)
+                m_postRows->appendRow(row);
+            if (hex != m_current && !row.value(QStringLiteral("mine")).toBool()) {
+                ++h->unread;
+                updateRoomRow(hex);
+            }
+        },
+        [&](const ffi::event::RoomPostsRemoved& r) {
+            auto [hex, h] = held(r.room);
+            if (!h)
+                return;
+            for (const auto& pid : r.ids) {
+                const QString id = hexOf(pid);
+                h->postIds.remove(id);
+                h->posts.removeIf([&id](const QCborMap& m) { return m.value(QStringLiteral("id")).toString() == id; });
+                if (hex == m_current)
+                    m_postRows->removeKey(id);
+            }
+            m_stateDirty = true;
+        },
+        [&](const ffi::event::RoomPresence& p) {
+            auto [hex, h] = held(p.room);
+            if (!h)
+                return;
+            const QByteArray key = bytesOf(p.member);
+            if (p.left)
+                h->members.remove(key);
+            else
+                h->members.insert(key, Member{QString::fromStdString(p.nick), bytesOf(p.memberId)});
+            updateRoomRow(hex);
+            if (hex == m_current)
+                applyMembers();
+        },
+        [&](const ffi::event::RoomInfo& i) {
+            auto [hex, h] = held(i.room);
+            if (!h)
+                return;
+            h->title = QString::fromStdString(i.title);
+            h->about = QString::fromStdString(i.about);
+            h->closed = i.closed;
+            h->moderated = i.moderated;
+            h->mods.clear();
+            for (const auto& m : i.mods)
+                h->mods.insert(bytesOf(m));
+            m_stateDirty = true;
+            updateRoomRow(hex);
+            if (hex == m_current)
+                applyMembers();
+        },
+        [&](const ffi::event::RoomGeneration& g) {
+            if (auto [hex, h] = held(g.room); h && g.held) {
+                h->keyMissing = false;
+                m_stateDirty = true;
+                updateRoomRow(hex);
+            }
+        },
+        [&](const ffi::event::RoomKeyMissing& k) {
+            if (auto [hex, h] = held(k.room); h) {
+                h->keyMissing = true;
+                updateRoomRow(hex);
+            }
+        },
+        [&](const ffi::event::RoomRefused& r) {
+            auto [hex, h] = held(r.room);
+            if (!h)
+                return;
+            if (r.refusal == ED3K_ROOM_MEMBER)
+                h->notAdmitted = true;
+            else if (r.refusal == ED3K_ROOM_BLOCKED)
+                h->banned = true;
+            updateRoomRow(hex);
+        },
+        [&](const ffi::event::RoomBanned& b) {
+            auto [hex, h] = held(b.room);
+            if (!h || bytesOf(b.member) != h->key)
+                return;
+            h->banned = true;
+            updateRoomRow(hex);
+            emit notice(tr("%1: you were banned").arg(h->title.isEmpty() ? tr("Room") : h->title));
+        },
+        [](const auto&) {},
+    }, ev);
+#else
+    Q_UNUSED(raw)
+#endif
+}
+
+void ChatController::onAppStateChanged(Qt::ApplicationState state)
+{
+    if (!m_started || m_state == State::Off)
+        return;
+    if (state == Qt::ApplicationActive) {
+        // the leaf slept with the app: up again, then the gateway (holds renewed, since follows)
+        start();
+        if (m_rooms.contains(m_current)) {
+            m_rooms[m_current].unread = 0;
+            updateRoomRow(m_current);
+        }
+    } else if (m_stateDirty) {
+        saveState();   // before the system may end the app
+    }
+}
+
+void ChatController::setState(State s, const QString& why)
+{
+    if (s == m_state && why == m_why)
+        return;
+    m_state = s;
+    m_why = why;
+    emit stateChanged();
+}
+
+bool ChatController::hold(const QString& room, Held& h)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (h.seed.size() != 32)
+        return false;
+    LeafNode::instance().post([this, room, link = h.link.toUtf8(), seed = h.seed, nick = h.nick.toUtf8(),
+                               admit = h.admit](ffi::Engine& e, ffi::Now now) {
+        auto r = e.gwHold(now, viewOf(link), key32(seed), viewOf(nick), spanOf(admit));
+        if (!r) {
+            logWarning(QStringLiteral("chat: room %1 not held (error %2)").arg(room.left(8)).arg(int(r.error())));
+            emit notice(tr("A room was not held: %1").arg(errorText(r.error())));
+        }
+    });
+    return true;
+#else
+    Q_UNUSED(room)
+    Q_UNUSED(h)
+    return false;
+#endif
+}
+
+void ChatController::connectGateway()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const auto node = LeafNode::parseNode(m_gateway);
+    if (!node || !LeafNode::instance().start()) {
+        setState(State::Down, tr("no gateway"));
+        return;
+    }
+    setState(State::Connecting);
+    ffi::Source s;
+    s.id = node->id;
+    if (node->addr.isV4())
+        s.ep4 = node->addr;
+    else
+        s.ep6 = node->addr;
+    // ToDo: UnifiedPush endpoint (gwSetPush, gateway.md §5) once the app has a push distributor
+    LeafNode::instance().post([this, s](ffi::Engine& e, ffi::Now now) {
+        if (auto ok = e.gwConnect(now, s); !ok) {
+            logWarning(QStringLiteral("chat: gateway dial failed (error %1)").arg(int(ok.error())));
+            setState(State::Down, errorText(ok.error()));
+            scheduleReconnect();
+        }
+    });
+#endif
+}
+
+void ChatController::scheduleReconnect()
+{
+    if (m_state == State::Off || m_reconnect.isActive()
+        || QGuiApplication::applicationState() != Qt::ApplicationActive)
+        return;   // the next foreground connects
+    m_backoffMs = std::clamp(m_backoffMs * 2, kBackoffFirstMs, kBackoffMaxMs);
+    m_reconnect.start(m_backoffMs);
+}
+
+void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint32 bits)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (m_puzzleCancel)
+        m_puzzleCancel->store(true);
+    const QByteArray account = LeafNode::instance().nodeKey();
+    if (account.size() != 32 || gateway.size() != 16) {
+        setState(State::Down, tr("no node key"));
+        return;
+    }
+    logInfo(QStringLiteral("chat: new account, puzzle of %1 bits").arg(bits));
+    m_puzzleProgress = 0;
+    setState(State::Puzzle);
+    auto cancel = std::make_shared<std::atomic<bool>>(false);
+    m_puzzleCancel = cancel;
+    ffi::NodeId gw;
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(gateway.constData()), 16, gw.bytes.begin());
+    const ffi::Key32 acc = key32(account);
+    QPointer<ChatController> self(this);
+    QThread* t = QThread::create([self, cancel, acc, gw, epoch, bits] {
+        const double expected = std::ldexp(1.0, int(std::min<quint32>(bits, 60)));
+        for (std::uint64_t start = 1; !cancel->load(); start += kPuzzleChunk) {
+            const auto r = ffi::gwPuzzleSolve(acc, gw, epoch, bits, start, kPuzzleChunk);
+            if (cancel->load())
+                return;
+            if (!r || *r) {
+                const bool ok = r.has_value();
+                const std::uint64_t nonce = ok ? **r : 0;
+                QMetaObject::invokeMethod(self, [self, ok, nonce, epoch] {
+                    if (!self)
+                        return;
+                    if (!ok) {
+                        self->setState(State::Down, tr("the account puzzle failed"));
+                        return;
+                    }
+                    logInfo(QStringLiteral("chat: puzzle solved"));
+                    self->setState(State::Connecting);
+                    LeafNode::instance().post([nonce, epoch](ffi::Engine& e, ffi::Now now) { (void)e.gwSetPuzzle(now, nonce, epoch); });
+                });
+                return;
+            }
+            const double tried = double(start - 1 + kPuzzleChunk);
+            const double progress = std::min(0.99, 1.0 - std::exp(-tried / expected));
+            QMetaObject::invokeMethod(self, [self, progress] {
+                if (self && self->m_state == State::Puzzle) {
+                    self->m_puzzleProgress = progress;
+                    emit self->stateChanged();
+                }
+            });
+        }
+    });
+    connect(t, &QThread::finished, t, &QObject::deleteLater);
+    t->start(QThread::LowPriority);
+#else
+    Q_UNUSED(gateway)
+    Q_UNUSED(epoch)
+    Q_UNUSED(bits)
+#endif
+}
+
+void ChatController::loadRooms()
+{
+    const QByteArray raw = platform::secret(kRoomsSecret).value_or(QByteArray());
+    const QCborArray list = QCborValue::fromCbor(raw).toArray();
+    for (const QCborValue& v : list) {
+        const QCborMap m = v.toMap();
+        Held h;
+        const QString room = m.value(QStringLiteral("room")).toString();
+        h.link = m.value(QStringLiteral("link")).toString();
+        h.seed = m.value(QStringLiteral("seed")).toByteArray();
+        h.nick = m.value(QStringLiteral("nick")).toString();
+        h.admit = m.value(QStringLiteral("admit")).toByteArray();
+        h.title = m.value(QStringLiteral("title")).toString();
+        if (room.size() != 32 || h.link.isEmpty() || h.seed.size() != 32)
+            continue;
+#ifdef QDONKEY_HAVE_PACKMULE
+        if (auto key = ffi::roomMemberKey(key32(h.seed)))
+            h.key = bytesOf(*key);
+#endif
+        m_rooms.insert(room, std::move(h));
+        updateRoomRow(room);
+    }
+}
+
+void ChatController::saveRooms() const
+{
+    // links (s = a credential) and member key seeds: the secret store only
+    QCborArray list;
+    for (auto it = m_rooms.cbegin(); it != m_rooms.cend(); ++it) {
+        QCborMap m;
+        m.insert(QStringLiteral("room"), it.key());
+        m.insert(QStringLiteral("link"), it->link);
+        m.insert(QStringLiteral("seed"), it->seed);
+        m.insert(QStringLiteral("nick"), it->nick);
+        m.insert(QStringLiteral("admit"), it->admit);
+        m.insert(QStringLiteral("title"), it->title);
+        list.append(m);
+    }
+    if (!platform::setSecret(kRoomsSecret, list.toCborValue().toCbor()))
+        logWarning(QStringLiteral("chat: rooms not saved (secret store)"));
+}
+
+void ChatController::loadState()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    QFile f(statePath());
+    QByteArray key = platform::secret(kStateKeySecret).value_or(QByteArray());
+    if (key.size() != 32 || !f.open(QIODevice::ReadOnly))
+        return;
+    QByteArray blob = f.readAll();
+    auto data = std::span(reinterpret_cast<std::uint8_t*>(blob.data()), std::size_t(blob.size()));
+    const bool opened = ffi::roomMediaCrypt(key32(key), 0, data).has_value();
+    key.fill(0);
+    if (!opened)
+        return;
+    LeafNode::instance().post([blob](ffi::Engine& e, ffi::Now now) mutable {
+        // an error drops the blob: the rooms wait for a wrap as new
+        if (auto ok = e.statePut(now, ffi::State::GwRooms, spanOf(blob)); !ok)
+            logWarning(QStringLiteral("chat: room state not taken (error %1)").arg(int(ok.error())));
+        blob.fill(0);
+    });
+#endif
+}
+
+void ChatController::saveState()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (!m_started)
+        return;
+    LeafNode::instance().post([this](ffi::Engine& e, ffi::Now now) {
+        auto blob = e.stateGet(now, ffi::State::GwRooms);
+        if (!blob)
+            return;
+        // a fresh key each save: ChaCha20 with the zero nonce of roomMediaCrypt
+        QByteArray key(32, Qt::Uninitialized);
+        QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(key.data()), 8);
+        QByteArray sealed(reinterpret_cast<const char*>(blob->bytes().data()), qsizetype(blob->size()));
+        auto data = std::span(reinterpret_cast<std::uint8_t*>(sealed.data()), std::size_t(sealed.size()));
+        if (!ffi::roomMediaCrypt(key32(key), 0, data))
+            return;
+        QDir().mkpath(QFileInfo(statePath()).absolutePath());
+        QSaveFile f(statePath());
+        if (!f.open(QIODevice::WriteOnly) || f.write(sealed) != sealed.size()) {
+            logWarning(QStringLiteral("chat: room state not written"));
+            return;
+        }
+        if (!platform::setSecret(kStateKeySecret, key)) {
+            f.cancelWriting();
+            logWarning(QStringLiteral("chat: room state not saved (secret store)"));
+            return;
+        }
+        key.fill(0);
+        if (f.commit())
+            m_stateDirty = false;
+    });
+#endif
+}
+
+void ChatController::updateRoomRow(const QString& room)
+{
+    const auto it = m_rooms.constFind(room);
+    if (it == m_rooms.cend())
+        return;
+    m_roomRows->mergeRows(QCborArray{roomRow(room, *it)});
+    if (room == m_current)
+        emit currentChanged();
+}
+
+void ChatController::applyMembers()
+{
+    QCborArray rows;
+    if (const auto it = m_rooms.constFind(m_current); it != m_rooms.cend()) {
+        for (auto m = it->members.cbegin(); m != it->members.cend(); ++m) {
+            QCborMap row;
+            row.insert(QStringLiteral("key"), base32(m.key()));
+            row.insert(QStringLiteral("nick"), m->nick.isEmpty() ? QString::fromLatin1(m->id.toHex().left(8)) : m->nick);
+            row.insert(QStringLiteral("moderator"), it->mods.contains(m.key()));
+            rows.append(row);
+        }
+    }
+    m_memberRows->setRows(rows);
+}
+
+QCborMap ChatController::roomRow(const QString& room, const Held& h) const
+{
+    QCborMap row;
+    row.insert(QStringLiteral("room"), room);
+    row.insert(QStringLiteral("title"), h.title.isEmpty() ? tr("Unnamed room") : h.title);
+    row.insert(QStringLiteral("about"), h.about);
+    row.insert(QStringLiteral("nick"), h.nick);
+    row.insert(QStringLiteral("closed"), h.closed);
+    row.insert(QStringLiteral("moderated"), h.moderated);
+    row.insert(QStringLiteral("moderator"), h.mods.contains(h.key));
+    row.insert(QStringLiteral("joined"), h.joined);
+    row.insert(QStringLiteral("unread"), h.unread);
+    row.insert(QStringLiteral("notAdmitted"), h.notAdmitted);
+    row.insert(QStringLiteral("keyMissing"), h.keyMissing);
+    row.insert(QStringLiteral("banned"), h.banned);
+    row.insert(QStringLiteral("memberCount"), h.members.size());
+    row.insert(QStringLiteral("memberKey"), base32(h.key));
+    return row;
+}
+
+} // namespace qdonkey

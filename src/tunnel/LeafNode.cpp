@@ -3,6 +3,7 @@
 #include "platform/Platform.h"
 
 #include "app/AppSettings.h"
+#include "core/Base32.h"
 #include "core/Log.h"
 
 #include <QDateTime>
@@ -103,12 +104,15 @@ bool LeafNode::start()
     ffi::Config cfg;
     cfg.seed = seed();
     cfg.agent = "qDonkey";
+    cfg.network = m_network.toStdString();
     cfg.noRouter = true;
     // power profile: relays at index nodes (PING every 60 s, not 20 s), suspend/resume
     cfg.mobile = true;
-    // a leaf that dials: no optional extension (hops, rooms, ...) but packet flood protection
-    // and friend (the core keeps a sealed record of its addresses for this phone)
-    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND};
+    // a leaf that dials: no optional extension (hops, live, ...) but packet flood protection,
+    // friend (the core keeps a sealed record of its addresses for this phone) and rooms (chat-only
+    // mode: thin client of a room gateway; it holds no room itself)
+    // was: ~(FLOOD_PROTECTION | FRIEND)
+    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND | ED3K_EXT_ROOM};
     cfg.local4 = ffi::Address::v4(0, 0, 0, 0, port);
     cfg.local6 = ffi::Address{{}, port};
     auto engine = ffi::Engine::create(cfg, now());
@@ -185,26 +189,8 @@ QByteArray LeafNode::keyOfFriendLink(const QString& link)
     const qsizetype q = link.indexOf(u'?');
     if (!link.startsWith(QStringLiteral("ed3k:friend"), Qt::CaseInsensitive) || q < 0)
         return {};
-    const QString b32 = QUrlQuery(link.mid(q + 1)).queryItemValue(QStringLiteral("key")).toLower();
-    // RFC 4648 base32, no padding
-    QByteArray out;
-    quint64 acc = 0;
-    int bits = 0;
-    for (const QChar c : b32) {
-        int v = -1;
-        if (c >= u'a' && c <= u'z')
-            v = c.unicode() - u'a';
-        else if (c >= u'2' && c <= u'7')
-            v = c.unicode() - u'2' + 26;
-        if (v < 0)
-            return {};
-        acc = (acc << 5) | quint64(v);
-        bits += 5;
-        if (bits >= 8) {
-            bits -= 8;
-            out.append(char((acc >> bits) & 0xFF));
-        }
-    }
+    const QString b32 = QUrlQuery(link.mid(q + 1)).queryItemValue(QStringLiteral("key"));
+    const QByteArray out = fromBase32(b32).value_or(QByteArray());
     return out.size() == 32 ? out : QByteArray();
 }
 
@@ -354,11 +340,14 @@ void LeafNode::pump()
                 m_socket->writeDatagram(reinterpret_cast<const char*>(buf.data()), qint64(dg.len), toQHostAddress(dg.to), dg.to.port);
             }
             while (m_engine) {
-                auto ev = m_engine->pollEvent();
+                auto ev = m_engine->pollKeyedEvent();
                 if (!ev || !*ev)
                     break;
                 busy = true;
-                emit event(**ev);
+                if ((*ev)->key == ffi::KeyKind::Gateway)
+                    emit gatewayEvent((*ev)->event);
+                else
+                    emit event((*ev)->event);
             }
             while (m_engine && !m_posted.empty()) {
                 auto cmds = std::exchange(m_posted, {});
