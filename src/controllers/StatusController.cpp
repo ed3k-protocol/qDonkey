@@ -80,12 +80,12 @@ QString StatusController::creditText() const
 {
     const QCborMap c = m_ed3k.value(QStringLiteral("credit")).toMap();
     if (!c.value(QStringLiteral("configured")).toBool())
-        return c.value(QStringLiteral("enabled")).toBool() ? tr("not configured") : tr("off");
+        return c.isEmpty() ? tr("off") : tr("not configured");
     const qint64 m = c.value(QStringLiteral("balance")).toInteger(-1);
     if (m < 0)
         return tr("not read yet");
-    // µ credits, as the desktop: 12.345678
-    QString text = tr("%1.%2 credits").arg(QLocale().toString(m / 1'000'000)).arg(m % 1'000'000, 6, 10, QLatin1Char('0'));
+    // µ credits, one decimal rounded down, as the desktop
+    QString text = tr("%1 credits").arg(QLocale().toString(double(m / 100'000) / 10.0, 'f', 1));
     if (c.value(QStringLiteral("overdrawn")).toBool())
         text += u' ' + tr("(overdrawn)");
     return text;
