@@ -306,6 +306,23 @@ private slots:
         chat.open(pm);
         chat.send(QStringLiteral("psst"));
         QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 1, 5000);
+        // a private room joined by its link: its room info is missing, the user decides (room.md §2.1)
+        QSignalSpy asked(&chat, &ChatController::askWithoutInfo);
+        chat.join(QStringLiteral("ed3k:room?key=%1&id=mfrgg&s=%2").arg(base32(QByteArray(32, 9)), base32(QByteArray(32, 7))),
+                  QStringLiteral("phone"));
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 3, 5000);
+        chat.open(joined.at(2).at(0).toString());
+        chat.send(QStringLiteral("anyone?"));
+        QTRY_COMPARE_WITH_TIMEOUT(asked.count(), 1, 5000);
+        QCOMPARE(chat.posts()->count(), 0);
+        QCOMPARE(asked.at(0).at(1).toString(), QStringLiteral("anyone?"));
+        chat.send(QStringLiteral("anyone?"), {}, true);
+        QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 1, 5000);
+        chat.send(QStringLiteral("again"));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 2, 5000);
+        QCOMPARE(asked.count(), 1);
+        chat.leave(chat.currentRoom());
+        joined.removeAt(2);
         // the same member again: the same room
         chat.open(room);
         QCOMPARE(chat.posts()->count(), 0);   // the invite is no post

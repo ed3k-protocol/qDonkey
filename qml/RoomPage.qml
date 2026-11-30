@@ -217,6 +217,7 @@ Page {
     }
 
     PrivateChatDialog { id: privateChatDialog; source: Rooms }
+    WithoutInfoDialog { source: Rooms; onKept: (text) => { if (input.text.length === 0) input.text = text } }
 
     Drawer {
         id: members

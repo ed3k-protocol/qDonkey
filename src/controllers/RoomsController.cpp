@@ -8,9 +8,12 @@
 #include <QCborArray>
 #include <QCborMap>
 #include <QClipboard>
+#include <QDateTime>
 #include <QGuiApplication>
+#include <QPointer>
 
 #include <algorithm>
+#include <utility>
 
 namespace qdonkey {
 
@@ -48,6 +51,9 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
     m_reloadDebounce.setSingleShot(true);
     m_reloadDebounce.setInterval(kDebounceMs);
     connect(&m_reloadDebounce, &QTimer::timeout, this, &RoomsController::refresh);
+    m_reloadPosts.setSingleShot(true);
+    m_reloadPosts.setInterval(kDebounceMs);
+    connect(&m_reloadPosts, &QTimer::timeout, this, &RoomsController::loadPosts);
     m_rooms->setDecorator([this](QVariantMap& row) {
         const QVariantList members = row.value(QStringLiteral("members")).toList();
         row.insert(QStringLiteral("memberCount"), members.size());
@@ -90,7 +96,7 @@ void RoomsController::open(const QString& room)
     loadPosts();
 }
 
-void RoomsController::send(const QString& text, const QString& replyTo)
+void RoomsController::send(const QString& text, const QString& replyTo, bool withoutInfo)
 {
     const QString t = text.trimmed();
     if (m_current.isEmpty() || t.isEmpty())
@@ -99,7 +105,19 @@ void RoomsController::send(const QString& text, const QString& replyTo)
     msg.append(m_current);
     msg.append(t);
     msg.append(replyTo);
-    call(std::move(msg));   // the post comes back as PushEd3kRoomPost
+    msg.append(withoutInfo);
+    // the post comes back as PushEd3kRoomPost
+    const QString room = m_current;
+    client()->request(std::move(msg), [self = QPointer(this), room, t, replyTo](const IpcMessage& r) {
+        if (!self || CoreClient::ok(r)) {
+            if (self)
+                self->setError({});
+        } else if (r.isValid() && r.fieldMap(1).value(QStringLiteral("waitsInfo")).toBool()) {
+            emit self->askWithoutInfo(room, t, replyTo);
+        } else if (r.isValid()) {
+            self->setError(CoreClient::errorText(r));
+        }
+    });
 }
 
 void RoomsController::join(const QString& link, const QString& nick)
@@ -245,12 +263,21 @@ void RoomsController::onPush(const IpcMessage& msg)
     case IpcMsgType::PushEd3kRoomPost: {
         const QString room = msg.fieldString(0);
         const QCborMap post = msg.fieldMap(1);
+        const bool late = post.value(QStringLiteral("sent")).toInteger() < QDateTime::currentSecsSinceEpoch() - 600;
         if (room == m_current) {
-            m_posts->appendRow(post);
+            const int n = m_posts->count();
+            if (n > 0 && m_posts->get(n - 1).value(QStringLiteral("sent")).toLongLong() > post.value(QStringLiteral("sent")).toInteger())
+                m_reloadPosts.start();   // in the order of sent (room.md §6)
+            else
+                m_posts->appendRow(post);
+        } else if (const bool again = std::exchange(m_removedIn, QString()) == room; late && again) {
+            // ToDo: remove once all clients use the new post id formula (a stored post under its new id)
+            m_reloadDebounce.start();
         } else {
             ++m_unread[room];
             const QVariantMap r = m_rooms->byKey(room);
-            emit postElsewhere(r.value(QStringLiteral("title")).toString(),
+            if (!late)
+                emit postElsewhere(r.value(QStringLiteral("title")).toString(),
                                post.value(QStringLiteral("nick")).toString(),
                                post.value(QStringLiteral("text")).toString());
             m_reloadDebounce.start();
@@ -258,6 +285,7 @@ void RoomsController::onPush(const IpcMessage& msg)
         break;
     }
     case IpcMsgType::PushEd3kRoomPostsRemoved:
+        m_removedIn = msg.fieldString(0);
         if (msg.fieldString(0) == m_current)
             for (const QCborValue& id : msg.fieldArray(1))
                 m_posts->removeKey(id.toString());
@@ -302,6 +330,7 @@ void RoomsController::copyMemberKey() const
 void RoomsController::onDisconnected()
 {
     m_reloadDebounce.stop();
+    m_reloadPosts.stop();
     applyInvites({});
 }
 

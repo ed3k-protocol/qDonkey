@@ -54,7 +54,8 @@ public:
 
     /// Show @p room's posts ("" closes)
     Q_INVOKABLE void open(const QString& room);
-    Q_INVOKABLE void send(const QString& text, const QString& replyTo = {});
+    /// @p withoutInfo: the user's yes to askWithoutInfo
+    Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
     /// ed3k:room?... link (a link with s= is a credential: never logged)
     Q_INVOKABLE void join(const QString& link, const QString& nick);
     Q_INVOKABLE void createRoom(const QString& title, const QString& about, int flags, const QString& nick);
@@ -77,6 +78,8 @@ signals:
     void roomsChanged();
     void inviteChanged();
     void currentChanged();
+    /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
+    void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
     /// a post arrived in a room not on screen (for a banner)
     void postElsewhere(const QString& roomTitle, const QString& nick, const QString& text);
     /// what happened in the open room (Ed3kRooms::Notice, worded as on the desktop)
@@ -107,6 +110,8 @@ private:
     QSet<QString> m_invitesLater;   ///< answered or put off in this run
     QHash<QString, int> m_unread;
     QTimer m_reloadDebounce;
+    QTimer m_reloadPosts;   ///< a post that sorts in: the open room's posts again
+    QString m_removedIn;    ///< room of the last posts removed, until its next post
 };
 
 } // namespace qdonkey

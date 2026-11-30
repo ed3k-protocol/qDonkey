@@ -164,10 +164,6 @@
         <translation>Nick voor nieuwe rooms</translation>
     </message>
     <message>
-        <source>Coming soon</source>
-        <translation type="vanished">Binnenkort</translation>
-    </message>
-    <message>
         <location filename="../qml/ChatOnlyPage.qml" line="104"/>
         <source>Chat in ed3k rooms without a computer at home: the phone keeps its own keys, signs and seals its posts, and a public ed3k gateway node relays them and keeps posts while the phone sleeps.</source>
         <translation>Chat in ed3k-rooms zonder computer thuis: de telefoon bewaart zijn eigen sleutels, ondertekent en versleutelt zijn berichten, en een openbare ed3k-gatewaynode stuurt ze door en bewaart berichten terwijl de telefoon slaapt.</translation>
@@ -195,7 +191,7 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="37"/>
-        <location filename="../qml/ChatRoomPage.qml" line="220"/>
+        <location filename="../qml/ChatRoomPage.qml" line="221"/>
         <source>Members</source>
         <translation>Leden</translation>
     </message>
@@ -277,32 +273,32 @@
         <translation>Verzenden</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="234"/>
+        <location filename="../qml/ChatRoomPage.qml" line="235"/>
         <source>Start Private Chat</source>
         <translation>Privéchat starten</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="244"/>
+        <location filename="../qml/ChatRoomPage.qml" line="245"/>
         <source>Admit Code</source>
         <translation>Toelatingscode</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="256"/>
+        <location filename="../qml/ChatRoomPage.qml" line="257"/>
         <source>Paste</source>
         <translation>Plakken</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="264"/>
+        <location filename="../qml/ChatRoomPage.qml" line="265"/>
         <source>Nick in This Room</source>
         <translation>Nick in deze room</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="274"/>
+        <location filename="../qml/ChatRoomPage.qml" line="275"/>
         <source>Leave this room?</source>
         <translation>Deze room verlaten?</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="276"/>
+        <location filename="../qml/ChatRoomPage.qml" line="277"/>
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>De gateway laat de room los en deze telefoon vergeet zijn ledensleutel.</translation>
     </message>
@@ -353,10 +349,6 @@
         <location filename="../qml/ConnectPage.qml" line="109"/>
         <source>Add a core</source>
         <translation>Core toevoegen</translation>
-    </message>
-    <message>
-        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Copy the link and paste it here, or enter the address by hand.</source>
-        <translation type="vanished">Op de computer: eMule Qt › Opties › Algemeen › Core › Verbindingsscript maken › Telefoon koppelen. Kopieer de link en plak hem hier, of voer het adres handmatig in.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectPage.qml" line="115"/>
@@ -556,18 +548,6 @@
         <location filename="../qml/CorePage.qml" line="123"/>
         <source>Limits...</source>
         <translation>Limieten...</translation>
-    </message>
-    <message>
-        <source>In force: </source>
-        <translation type="vanished">Actief: </translation>
-    </message>
-    <message>
-        <source>When on: </source>
-        <translation type="vanished">Indien aan: </translation>
-    </message>
-    <message>
-        <source>upload %1, download %2</source>
-        <translation type="vanished">upload %1, download %2</translation>
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="133"/>
@@ -1025,7 +1005,7 @@
     </message>
     <message>
         <location filename="../qml/RoomPage.qml" line="35"/>
-        <location filename="../qml/RoomPage.qml" line="229"/>
+        <location filename="../qml/RoomPage.qml" line="230"/>
         <source>Members</source>
         <translation>Leden</translation>
     </message>
@@ -1105,78 +1085,78 @@
         <translation>Verzenden</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="243"/>
+        <location filename="../qml/RoomPage.qml" line="244"/>
         <source>Start Private Chat</source>
         <translation>Privéchat starten</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="252"/>
+        <location filename="../qml/RoomPage.qml" line="253"/>
         <source>Send to the Room</source>
         <translation>Naar de kamer sturen</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="253"/>
-        <location filename="../qml/RoomPage.qml" line="255"/>
+        <location filename="../qml/RoomPage.qml" line="254"/>
+        <location filename="../qml/RoomPage.qml" line="256"/>
         <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
         <translation>Afbeeldingen en video&apos;s (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="254"/>
+        <location filename="../qml/RoomPage.qml" line="255"/>
         <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
         <translation>Bestanden (*.txt *.nzb *.dlc *.torrent)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="254"/>
+        <location filename="../qml/RoomPage.qml" line="255"/>
         <source>All files (*)</source>
         <translation>Alle bestanden (*)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="271"/>
+        <location filename="../qml/RoomPage.qml" line="272"/>
         <source>Download this file?</source>
         <translation>Dit bestand downloaden?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="282"/>
+        <location filename="../qml/RoomPage.qml" line="283"/>
         <source>Add to the core&apos;s downloads?</source>
         <translation>Toevoegen aan de downloads van de core?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="287"/>
+        <location filename="../qml/RoomPage.qml" line="288"/>
         <source>%1 goes to the core, which adds what it lists.</source>
         <translation>%1 gaat naar de core, die toevoegt wat erin staat.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="296"/>
+        <location filename="../qml/RoomPage.qml" line="297"/>
         <source>Files and History</source>
         <translation>Bestanden en geschiedenis</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="308"/>
+        <location filename="../qml/RoomPage.qml" line="309"/>
         <source>Largest file (MiB, 0 = none)</source>
         <translation>Grootste bestand (MiB, 0 = geen)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="316"/>
+        <location filename="../qml/RoomPage.qml" line="317"/>
         <source>History (hours)</source>
         <translation>Geschiedenis (uren)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="318"/>
+        <location filename="../qml/RoomPage.qml" line="319"/>
         <source>History (posts)</source>
         <translation>Geschiedenis (berichten)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="322"/>
+        <location filename="../qml/RoomPage.qml" line="323"/>
         <source>Small files too (text, download lists)</source>
         <translation>Ook kleine bestanden (tekst, downloadlijsten)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="333"/>
+        <location filename="../qml/RoomPage.qml" line="334"/>
         <source>Nick in This Room</source>
         <translation>Nick in deze room</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="342"/>
+        <location filename="../qml/RoomPage.qml" line="343"/>
         <source>Leave this room?</source>
         <translation>Deze room verlaten?</translation>
     </message>
@@ -1500,10 +1480,6 @@
         <translation>Zeer laag</translation>
     </message>
     <message>
-        <source>Downloads (%1)</source>
-        <translation type="vanished">Downloads (%1)</translation>
-    </message>
-    <message>
         <location filename="../qml/TransfersPage.qml" line="38"/>
         <source>ed3k (%1)</source>
         <translation>ed3k (%1)</translation>
@@ -1675,10 +1651,23 @@
     </message>
 </context>
 <context>
+    <name>WithoutInfoDialog</name>
+    <message>
+        <location filename="../qml/components/WithoutInfoDialog.qml" line="16"/>
+        <source>Post Anyway?</source>
+        <translation>Toch versturen?</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WithoutInfoDialog.qml" line="23"/>
+        <source>The settings of this room have not arrived yet. It may be a closed room, and someone removed from it could then read your message.</source>
+        <translation>De instellingen van deze ruimte zijn nog niet aangekomen. Het kan een gesloten ruimte zijn, en iemand die eruit is verwijderd zou uw bericht dan kunnen lezen.</translation>
+    </message>
+</context>
+<context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="86"/>
         <location filename="../src/app/FinishCheck.cpp" line="100"/>
+        <location filename="../src/main.cpp" line="86"/>
         <source>Download finished</source>
         <translation>Download klaar</translation>
     </message>
@@ -1691,188 +1680,188 @@
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="114"/>
+        <location filename="../src/chat/ChatController.cpp" line="122"/>
         <source>not a valid room link or admit code</source>
         <translation>geen geldige room-link of toelatingscode</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="115"/>
+        <location filename="../src/chat/ChatController.cpp" line="123"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>niet verbonden met de gateway, of de roomsleutel ontbreekt</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="116"/>
+        <location filename="../src/chat/ChatController.cpp" line="124"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>rooms staan uit op de node van deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="117"/>
+        <location filename="../src/chat/ChatController.cpp" line="125"/>
         <source>too many rooms or posts</source>
         <translation>te veel rooms of berichten</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="118"/>
+        <location filename="../src/chat/ChatController.cpp" line="126"/>
         <source>error %1</source>
         <translation>fout %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="133"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>de gateway is bezet of de limiet is bereikt</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="134"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>niet toegestaan (niet toegelaten of verbannen)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="127"/>
+        <location filename="../src/chat/ChatController.cpp" line="135"/>
         <source>the gateway did not take the request</source>
         <translation>de gateway heeft het verzoek niet aangenomen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="128"/>
+        <location filename="../src/chat/ChatController.cpp" line="136"/>
         <source>refused (%1)</source>
         <translation>geweigerd (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="208"/>
+        <location filename="../src/chat/ChatController.cpp" line="216"/>
         <source>Off</source>
         <translation>Uit</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="209"/>
+        <location filename="../src/chat/ChatController.cpp" line="217"/>
         <source>Connecting to the gateway...</source>
         <translation>Verbinden met de gateway...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="210"/>
+        <location filename="../src/chat/ChatController.cpp" line="218"/>
         <source>Creating the account (once, %1 %)</source>
         <translation>Account aanmaken (eenmalig, %1 %)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="211"/>
+        <location filename="../src/chat/ChatController.cpp" line="219"/>
         <source>Connected</source>
         <translation>Verbonden</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="212"/>
+        <location filename="../src/chat/ChatController.cpp" line="220"/>
         <source>Offline, trying again</source>
         <translation>Offline, opnieuw proberen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="212"/>
+        <location filename="../src/chat/ChatController.cpp" line="220"/>
         <source>Offline: %1</source>
         <translation>Offline: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="284"/>
+        <location filename="../src/chat/ChatController.cpp" line="292"/>
         <source>no ed3k node on this phone</source>
         <translation>geen ed3k-node op deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="329"/>
-        <location filename="../src/chat/ChatController.cpp" line="397"/>
+        <location filename="../src/chat/ChatController.cpp" line="337"/>
+        <location filename="../src/chat/ChatController.cpp" line="405"/>
         <source>Not a valid admit code</source>
         <translation>Geen geldige toelatingscode</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="347"/>
+        <location filename="../src/chat/ChatController.cpp" line="355"/>
         <source>No ed3k node on this phone</source>
         <translation>Geen ed3k-node op deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="357"/>
-        <location filename="../src/chat/ChatController.cpp" line="563"/>
+        <location filename="../src/chat/ChatController.cpp" line="365"/>
+        <location filename="../src/chat/ChatController.cpp" line="580"/>
         <source>Not joined: %1</source>
         <translation>Niet deelgenomen: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="403"/>
+        <location filename="../src/chat/ChatController.cpp" line="411"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>Deze toelatingscode hoort bij een room die hier niet is toegevoegd: neem deel met zijn link en de code</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="411"/>
+        <location filename="../src/chat/ChatController.cpp" line="419"/>
         <source>Admit code taken</source>
         <translation>Toelatingscode aangenomen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="479"/>
+        <location filename="../src/chat/ChatController.cpp" line="493"/>
         <source>Not sent: %1</source>
         <translation>Niet verzonden: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="528"/>
-        <location filename="../src/chat/ChatController.cpp" line="534"/>
+        <location filename="../src/chat/ChatController.cpp" line="543"/>
+        <location filename="../src/chat/ChatController.cpp" line="550"/>
         <source>Not started: %1</source>
         <translation>Niet gestart: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="533"/>
+        <location filename="../src/chat/ChatController.cpp" line="549"/>
         <source>This member takes no private messages</source>
         <translation>Dit lid accepteert geen privéberichten</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="540"/>
+        <location filename="../src/chat/ChatController.cpp" line="556"/>
         <source>Private chat</source>
         <translation>Privéchat</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="540"/>
-        <location filename="../src/chat/ChatController.cpp" line="571"/>
+        <location filename="../src/chat/ChatController.cpp" line="556"/>
+        <location filename="../src/chat/ChatController.cpp" line="589"/>
         <source>%1 (private)</source>
         <translation>%1 (privé)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="629"/>
+        <location filename="../src/chat/ChatController.cpp" line="648"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="629"/>
-        <location filename="../src/chat/ChatController.cpp" line="803"/>
+        <location filename="../src/chat/ChatController.cpp" line="648"/>
+        <location filename="../src/chat/ChatController.cpp" line="822"/>
         <source>Room</source>
         <translation>Room</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="633"/>
+        <location filename="../src/chat/ChatController.cpp" line="652"/>
         <source>Gateway: %1</source>
         <translation>Gateway: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="638"/>
+        <location filename="../src/chat/ChatController.cpp" line="657"/>
         <source>the gateway dropped the account</source>
         <translation>de gateway heeft het account verwijderd</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="803"/>
+        <location filename="../src/chat/ChatController.cpp" line="822"/>
         <source>%1: you were banned</source>
         <translation>%1: je bent verbannen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="899"/>
+        <location filename="../src/chat/ChatController.cpp" line="918"/>
         <source>A room was not held: %1</source>
         <translation>Een room werd niet vastgehouden: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="915"/>
+        <location filename="../src/chat/ChatController.cpp" line="934"/>
         <source>no gateway</source>
         <translation>geen gateway</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="952"/>
+        <location filename="../src/chat/ChatController.cpp" line="971"/>
         <source>no node key</source>
         <translation>geen nodesleutel</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="977"/>
+        <location filename="../src/chat/ChatController.cpp" line="996"/>
         <source>the account puzzle failed</source>
         <translation>de accountpuzzel is mislukt</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="242"/>
-        <location filename="../src/chat/ChatController.cpp" line="1139"/>
+        <location filename="../src/chat/ChatController.cpp" line="250"/>
+        <location filename="../src/chat/ChatController.cpp" line="1158"/>
         <source>Unnamed room</source>
         <translation>Naamloze room</translation>
     </message>
@@ -1883,10 +1872,6 @@
         <location filename="../src/core/CoreClient.cpp" line="61"/>
         <source>The core does not answer</source>
         <translation>De core antwoordt niet</translation>
-    </message>
-    <message>
-        <source>No direct answer</source>
-        <translation type="vanished">Geen direct antwoord</translation>
     </message>
     <message>
         <location filename="../src/core/CoreClient.cpp" line="75"/>
@@ -2058,58 +2043,54 @@
 <context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="61"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="67"/>
         <source>Unnamed room</source>
         <translation>Naamloze room</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="380"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
         <source>You re-joined the room as %1</source>
         <translation>Je bent opnieuw lid van de room als %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="380"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
         <source>You joined the room as %1</source>
         <translation>Je bent lid geworden van de room als %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="383"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="412"/>
         <source>%1 was banned</source>
         <translation>%1 is verbannen</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="385"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="414"/>
         <source>Room key of generation %1 taken</source>
         <translation>Roomsleutel van generatie %1 ontvangen</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="387"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="416"/>
         <source>The room key of generation %1 is missing: posting waits for a moderator</source>
         <translation>De roomsleutel van generatie %1 ontbreekt: berichten wachten op een moderator</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="389"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="418"/>
         <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>De roomsleutel van een moderator (generatie %1) gaat niet open</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="393"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="422"/>
         <source>This room is closed and you are not admitted yet. Send your member key (room menu › Copy My Member Key) to a moderator</source>
         <translation>Deze room is gesloten en je bent nog niet toegelaten. Stuur je ledensleutel (roommenu › Mijn ledensleutel kopiëren) naar een moderator</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="396"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="425"/>
         <source>A member refused us: banned in this room</source>
         <translation>Een lid weigerde ons: verbannen in deze room</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="399"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="428"/>
         <source>A member sent a bad item</source>
         <translation>Een lid stuurde een ongeldig item</translation>
-    </message>
-    <message>
-        <source>Room state changed</source>
-        <translation type="vanished">Roomstatus gewijzigd</translation>
     </message>
 </context>
 <context>
@@ -2156,10 +2137,6 @@
         <location filename="../src/controllers/StatusController.cpp" line="86"/>
         <source>not read yet</source>
         <translation>nog niet gelezen</translation>
-    </message>
-    <message>
-        <source>%1.%2 credits</source>
-        <translation type="vanished">%1,%2 tegoed</translation>
     </message>
     <message>
         <location filename="../src/controllers/StatusController.cpp" line="88"/>

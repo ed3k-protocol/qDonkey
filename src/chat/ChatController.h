@@ -97,7 +97,8 @@ public:
     Q_INVOKABLE void setRoomNick(const QString& room, const QString& nick);
     /// Show @p room's posts ("" closes)
     Q_INVOKABLE void open(const QString& room);
-    Q_INVOKABLE void send(const QString& text, const QString& replyTo = {});
+    /// @p withoutInfo: the user's yes to askWithoutInfo
+    Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
     /// A private room with a member of the open room (its row says `invites`)
     Q_INVOKABLE void startPrivateChat(const QString& memberKey);
     Q_INVOKABLE void acceptInvite(const QString& id);
@@ -111,6 +112,8 @@ signals:
     void settingsChanged();
     void stateChanged();
     void currentChanged();
+    /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
+    void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
     void inviteChanged();
     /// what happened, for a toast
     void notice(const QString& text);

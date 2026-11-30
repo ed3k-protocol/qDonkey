@@ -98,6 +98,14 @@ ffi::Key32 key32(const QByteArray& b)
     return out;
 }
 
+std::array<std::uint8_t, 16> bytes16(const QString& hex)
+{
+    std::array<std::uint8_t, 16> out{};
+    const QByteArray b = QByteArray::fromHex(hex.toLatin1());
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(b.constData()), std::min<qsizetype>(b.size(), 16), out.begin());
+    return out;
+}
+
 std::span<const std::byte> spanOf(const QByteArray& b)
 {
     return std::as_bytes(std::span(b.constData(), std::size_t(b.size())));
@@ -457,7 +465,7 @@ void ChatController::open(const QString& room)
     emit currentChanged();
 }
 
-void ChatController::send(const QString& text, const QString& replyTo)
+void ChatController::send(const QString& text, const QString& replyTo, bool withoutInfo)
 {
 #ifdef QDONKEY_HAVE_PACKMULE
     const QString t = text.trimmed();
@@ -474,13 +482,20 @@ void ChatController::send(const QString& text, const QString& replyTo)
     const QByteArray raw = QByteArray::fromHex(m_current.toLatin1());
     std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::min<qsizetype>(raw.size(), 16), r.begin());
     // the post comes back as RoomPost (gateway key)
-    LeafNode::instance().post([this, r, utf8 = t.toUtf8(), reply](ffi::Engine& e, ffi::Now now) {
-        if (auto ok = e.gwPost(now, ffi::Room{r}, viewOf(utf8), reply); !ok)
+    LeafNode::instance().post([this, r, hex = m_current, t, utf8 = t.toUtf8(), reply, replyTo, withoutInfo](ffi::Engine& e, ffi::Now now) {
+        if (withoutInfo && e.gwPostWithoutInfo(now, ffi::Room{r}))
+            m_stateDirty = true;
+        if (auto ok = e.gwPost(now, ffi::Room{r}, viewOf(utf8), reply); ok)
+            return;
+        else if (m_state == State::Ready && e.gwWaitsInfo(now, ffi::Room{r}).value_or(false))
+            emit askWithoutInfo(hex, t, replyTo);
+        else
             emit notice(tr("Not sent: %1").arg(errorText(ok.error())));
     });
 #else
     Q_UNUSED(text)
     Q_UNUSED(replyTo)
+    Q_UNUSED(withoutInfo)
 #endif
 }
 
@@ -528,6 +543,7 @@ void ChatController::startPrivateChat(const QString& memberKey)
             emit notice(tr("Not started: %1").arg(why));
             return;
         }
+        (void)e.gwPostWithoutInfo(now, ffi::Room{bytes16(room)});   // made here
         if (auto sent = invite(room); !sent) {
             leave(room);
             emit notice(sent.error() == ffi::Error::Denied ? tr("This member takes no private messages")
@@ -564,6 +580,7 @@ void ChatController::acceptInvite(const QString& id)
             emit notice(tr("Not joined: %1").arg(why));
             return;
         }
+        (void)e.gwPostWithoutInfo(now, ffi::Room{bytes16(room)});   // by an invite, accepted
         answeredInvite(inv, false);
         if (auto it = m_rooms.find(room); it != m_rooms.end()) {
             it->chatPeer = inv.author;
