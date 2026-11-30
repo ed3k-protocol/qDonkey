@@ -85,6 +85,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/RoomsController.cpp src/controllers/RoomsController.h
     src/controllers/RoomMediaController.cpp src/controllers/RoomMediaController.h
     src/controllers/SharedController.cpp src/controllers/SharedController.h
+    src/controllers/ArchiveController.cpp src/controllers/ArchiveController.h
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
     src/tunnel/TunnelLink.cpp src/tunnel/TunnelLink.h
@@ -115,6 +116,7 @@ qt_add_qml_module(qdonkey
         qml/RoomsPage.qml
         qml/RoomPage.qml
         qml/SharedPage.qml
+        qml/ArchivePage.qml
         qml/CorePage.qml
         qml/PlayerPage.qml
         qml/TextViewerPage.qml
@@ -194,12 +196,12 @@ if(ANDROID)
     add_android_openssl_libraries(qdonkey)
 endif()
 
-# Tests: tst_PairLink always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
+# Tests: tst_PairLink, tst_Archive always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
 option(QDONKEY_TESTS "Build qDonkey tests" ON)
 if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(_t tst_PairLink tst_Live)
+    foreach(_t tst_PairLink tst_Archive tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
         target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test)

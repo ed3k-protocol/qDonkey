@@ -7,6 +7,7 @@ import qDonkey
 Page {
     id: page
     signal openRequested(string id, string name)
+    signal contentsRequested(string id, string name)
 
     Binding { target: Shared; property: "active"; value: page.visible && Core.connected }
 
@@ -51,7 +52,10 @@ Page {
                     font.pixelSize: 12
                 }
             }
-            onClicked: page.openRequested(row.hash, row.fileName)
+            // an archive: tap looks inside, a long press opens the file
+            onClicked: Archive.isArchive(row.fileName) ? page.contentsRequested(row.hash, row.fileName)
+                                                       : page.openRequested(row.hash, row.fileName)
+            onPressAndHold: page.openRequested(row.hash, row.fileName)
         }
         EmptyState {
             visible: list.count === 0 && !Shared.loading

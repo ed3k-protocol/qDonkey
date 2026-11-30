@@ -28,6 +28,11 @@ ApplicationWindow {
             Opener.saveAndOpen(id, name)
     }
 
+    // what an archive holds
+    function showContents(id, name) {
+        tabs.currentStack().push(Qt.resolvedUrl("ArchivePage.qml"), { fileId: id, fileName: name })
+    }
+
     // ed3k link from another app: a room joins, a file downloads
     function handleLink(link) {
         if (link.startsWith("ed3k:room")) {
@@ -132,7 +137,10 @@ ApplicationWindow {
         function currentStack() { return children[currentIndex] }
 
         StackView {
-            initialItem: TransfersPage { onOpenRequested: (id, name) => window.openFile(id, name) }
+            initialItem: TransfersPage {
+                onOpenRequested: (id, name) => window.openFile(id, name)
+                onContentsRequested: (id, name) => window.showContents(id, name)
+            }
         }
         StackView {
             initialItem: SearchPage {}
@@ -145,7 +153,10 @@ ApplicationWindow {
             }
         }
         StackView {
-            initialItem: SharedPage { onOpenRequested: (id, name) => window.openFile(id, name) }
+            initialItem: SharedPage {
+                onOpenRequested: (id, name) => window.openFile(id, name)
+                onContentsRequested: (id, name) => window.showContents(id, name)
+            }
         }
         StackView {
             initialItem: CorePage {}

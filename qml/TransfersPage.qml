@@ -7,6 +7,7 @@ import qDonkey
 Page {
     id: page
     signal openRequested(string id, string name)
+    signal contentsRequested(string id, string name)
 
     function stateText(state, sources, transferring, error) {
         switch (state) {
@@ -178,6 +179,15 @@ Page {
                     if (actions.row.state !== 3 && !Status.downloadSeeking)
                         seekHint.open()
                     page.openRequested(actions.row.streamId, actions.row.name)
+                }
+            }
+            Button {
+                text: qsTr("Contents")
+                visible: (actions.row.streamId || "").length > 0 && Archive.isArchive(actions.row.name || "")
+                Layout.fillWidth: true
+                onClicked: {
+                    actions.close()
+                    page.contentsRequested(actions.row.streamId, actions.row.name)
                 }
             }
             Button {

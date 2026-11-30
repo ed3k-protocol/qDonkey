@@ -2,6 +2,17 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="nl_NL">
 <context>
+    <name>ArchivePage</name>
+    <message numerus="yes">
+        <location filename="../qml/ArchivePage.qml" line="29"/>
+        <source>%n file(s)</source>
+        <translation>
+            <numerusform>%n bestand</numerusform>
+            <numerusform>%n bestanden</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ChatOnlyPage</name>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="42"/>
@@ -824,72 +835,72 @@
         <translation>Dit bestand kan hier niet worden geopend</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="52"/>
+        <location filename="../qml/Main.qml" line="57"/>
         <source>Downloading %1</source>
         <translation>%1 downloaden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="59"/>
+        <location filename="../qml/Main.qml" line="64"/>
         <source>Download finished: %1</source>
         <translation>Download klaar: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="61"/>
+        <location filename="../qml/Main.qml" line="66"/>
         <source>Out of disk space: %1</source>
         <translation>Schijfruimte op: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="74"/>
+        <location filename="../qml/Main.qml" line="79"/>
         <source>%1 in %2: %3</source>
         <translation>%1 in %2: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="94"/>
+        <location filename="../qml/Main.qml" line="99"/>
         <source>via ed3k</source>
         <translation>via ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="98"/>
+        <location filename="../qml/Main.qml" line="103"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>Verbonden via de ed3k-tunnel (geen directe verbinding met de core)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="158"/>
+        <location filename="../qml/Main.qml" line="169"/>
         <source>Transfers</source>
         <translation>Overdrachten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="159"/>
+        <location filename="../qml/Main.qml" line="170"/>
         <source>Search</source>
         <translation>Zoeken</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="160"/>
+        <location filename="../qml/Main.qml" line="171"/>
         <source>Rooms (%1)</source>
         <translation>Rooms (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="160"/>
+        <location filename="../qml/Main.qml" line="171"/>
         <source>Rooms</source>
         <translation>Rooms</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="161"/>
+        <location filename="../qml/Main.qml" line="172"/>
         <source>Shared</source>
         <translation>Gedeeld</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="162"/>
+        <location filename="../qml/Main.qml" line="173"/>
         <source>Core</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>Fetching file...</source>
         <translation>Bestand ophalen...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="183"/>
+        <location filename="../qml/Main.qml" line="194"/>
         <source>Cancel</source>
         <translation>Annuleren</translation>
     </message>
@@ -1371,7 +1382,7 @@
 <context>
     <name>SharedPage</name>
     <message numerus="yes">
-        <location filename="../qml/SharedPage.qml" line="19"/>
+        <location filename="../qml/SharedPage.qml" line="20"/>
         <source>Filter %n shared file(s)</source>
         <translation>
             <numerusform>%n gedeeld bestand filteren</numerusform>
@@ -1379,22 +1390,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/SharedPage.qml" line="47"/>
+        <location filename="../qml/SharedPage.qml" line="48"/>
         <source>downloading</source>
         <translation>downloaden</translation>
     </message>
     <message>
-        <location filename="../qml/SharedPage.qml" line="49"/>
+        <location filename="../qml/SharedPage.qml" line="50"/>
         <source>↑ %1</source>
         <translation>↑ %1</translation>
     </message>
     <message>
-        <location filename="../qml/SharedPage.qml" line="58"/>
+        <location filename="../qml/SharedPage.qml" line="62"/>
         <source>No match</source>
         <translation>Geen overeenkomst</translation>
     </message>
     <message>
-        <location filename="../qml/SharedPage.qml" line="58"/>
+        <location filename="../qml/SharedPage.qml" line="62"/>
         <source>Nothing shared</source>
         <translation>Niets gedeeld</translation>
     </message>
@@ -1410,242 +1421,247 @@
 <context>
     <name>TransfersPage</name>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="13"/>
+        <location filename="../qml/TransfersPage.qml" line="14"/>
         <source>Paused</source>
         <translation>Gepauzeerd</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="14"/>
+        <location filename="../qml/TransfersPage.qml" line="15"/>
         <source>Verifying</source>
         <translation>Controleren</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="15"/>
+        <location filename="../qml/TransfersPage.qml" line="16"/>
         <source>Complete</source>
         <translation>Voltooid</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="16"/>
+        <location filename="../qml/TransfersPage.qml" line="17"/>
         <source>Failed</source>
         <translation>Mislukt</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="16"/>
+        <location filename="../qml/TransfersPage.qml" line="17"/>
         <source>Failed: %1</source>
         <translation>Mislukt: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="17"/>
+        <location filename="../qml/TransfersPage.qml" line="18"/>
         <source>%1 of %2 sources</source>
         <translation>%1 van %2 bronnen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="18"/>
+        <location filename="../qml/TransfersPage.qml" line="19"/>
         <source>%1 sources</source>
         <translation>%1 bronnen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="18"/>
+        <location filename="../qml/TransfersPage.qml" line="19"/>
         <source>Looking for sources</source>
         <translation>Bronnen zoeken</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="196"/>
+        <location filename="../qml/TransfersPage.qml" line="23"/>
+        <location filename="../qml/TransfersPage.qml" line="206"/>
         <source>Low</source>
         <translation>Laag</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="196"/>
+        <location filename="../qml/TransfersPage.qml" line="23"/>
+        <location filename="../qml/TransfersPage.qml" line="206"/>
         <source>Normal</source>
         <translation>Normaal</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="196"/>
+        <location filename="../qml/TransfersPage.qml" line="23"/>
+        <location filename="../qml/TransfersPage.qml" line="206"/>
         <source>High</source>
         <translation>Hoog</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="196"/>
+        <location filename="../qml/TransfersPage.qml" line="23"/>
+        <location filename="../qml/TransfersPage.qml" line="206"/>
         <source>Very high</source>
         <translation>Zeer hoog</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="22"/>
-        <location filename="../qml/TransfersPage.qml" line="196"/>
+        <location filename="../qml/TransfersPage.qml" line="23"/>
+        <location filename="../qml/TransfersPage.qml" line="206"/>
         <source>Very low</source>
         <translation>Zeer laag</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="38"/>
+        <location filename="../qml/TransfersPage.qml" line="39"/>
         <source>ed3k (%1)</source>
         <translation>ed3k (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="39"/>
+        <location filename="../qml/TransfersPage.qml" line="40"/>
         <source>eD2K (%1)</source>
         <translation>eD2K (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="40"/>
+        <location filename="../qml/TransfersPage.qml" line="41"/>
         <source>Uploads (%1)</source>
         <translation>Uploads (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="47"/>
+        <location filename="../qml/TransfersPage.qml" line="48"/>
         <source>Add ed3k Link...</source>
         <translation>ed3k-link toevoegen...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="48"/>
+        <location filename="../qml/TransfersPage.qml" line="49"/>
         <source>Pause All</source>
         <translation>Alles pauzeren</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="49"/>
+        <location filename="../qml/TransfersPage.qml" line="50"/>
         <source>Resume All</source>
         <translation>Alles hervatten</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="50"/>
+        <location filename="../qml/TransfersPage.qml" line="51"/>
         <source>Clear Completed</source>
         <translation>Voltooide wissen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="62"/>
+        <location filename="../qml/TransfersPage.qml" line="63"/>
         <source>All categories</source>
         <translation>Alle categorieën</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="101"/>
+        <location filename="../qml/TransfersPage.qml" line="102"/>
         <source>No ed3k downloads</source>
         <translation>Geen ed3k-downloads</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="101"/>
+        <location filename="../qml/TransfersPage.qml" line="102"/>
         <source>The ed3k node is off</source>
         <translation>De ed3k-node staat uit</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="102"/>
+        <location filename="../qml/TransfersPage.qml" line="103"/>
         <source>Find files under Search, or add an ed3k link.</source>
         <translation>Zoek bestanden onder Zoeken, of voeg een ed3k-link toe.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="103"/>
+        <location filename="../qml/TransfersPage.qml" line="104"/>
         <source>Turn it on under Core.</source>
         <translation>Zet hem aan onder Core.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="115"/>
+        <location filename="../qml/TransfersPage.qml" line="116"/>
         <source>No eD2K downloads</source>
         <translation>Geen eD2K-downloads</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="116"/>
+        <location filename="../qml/TransfersPage.qml" line="117"/>
         <source>eD2K downloads are added on the computer or by link.</source>
         <translation>eD2K-downloads worden op de computer of via een link toegevoegd.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="128"/>
+        <location filename="../qml/TransfersPage.qml" line="129"/>
         <source>Waiting</source>
         <translation>Wachtend</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="128"/>
+        <location filename="../qml/TransfersPage.qml" line="129"/>
         <source>Uploading</source>
         <translation>Uploaden</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="138"/>
+        <location filename="../qml/TransfersPage.qml" line="139"/>
         <source>#%1 in queue</source>
         <translation>#%1 in wachtrij</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="143"/>
+        <location filename="../qml/TransfersPage.qml" line="144"/>
         <source>Nothing uploading</source>
         <translation>Geen uploads</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="169"/>
+        <location filename="../qml/TransfersPage.qml" line="170"/>
         <source>Priority: %1</source>
         <translation>Prioriteit: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="173"/>
+        <location filename="../qml/TransfersPage.qml" line="174"/>
         <source>Open</source>
         <translation>Openen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="173"/>
+        <location filename="../qml/TransfersPage.qml" line="174"/>
         <source>Play / Open While Downloading</source>
         <translation>Afspelen / openen tijdens download</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="184"/>
+        <location filename="../qml/TransfersPage.qml" line="185"/>
+        <source>Contents</source>
+        <translation>Inhoud</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="194"/>
         <source>Resume</source>
         <translation>Hervatten</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="184"/>
+        <location filename="../qml/TransfersPage.qml" line="194"/>
         <source>Pause</source>
         <translation>Pauzeren</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="205"/>
+        <location filename="../qml/TransfersPage.qml" line="215"/>
         <source>Category</source>
         <translation>Categorie</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="219"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
         <source>Remove from List</source>
         <translation>Uit lijst verwijderen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="219"/>
+        <location filename="../qml/TransfersPage.qml" line="229"/>
         <source>Cancel Download</source>
         <translation>Download annuleren</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="229"/>
+        <location filename="../qml/TransfersPage.qml" line="239"/>
         <source>Cancel this download?</source>
         <translation>Deze download annuleren?</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="229"/>
+        <location filename="../qml/TransfersPage.qml" line="239"/>
         <source>Remove from the list?</source>
         <translation>Uit de lijst verwijderen?</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="237"/>
+        <location filename="../qml/TransfersPage.qml" line="247"/>
         <source>Seeking is off</source>
         <translation>Zoeken staat uit</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="242"/>
+        <location filename="../qml/TransfersPage.qml" line="252"/>
         <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
         <translation>Nog niet gedownloade delen spelen af als stilte of ruis. Zet &quot;Zoeken in downloads&quot; aan onder Core om ze eerst op te halen.</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="250"/>
+        <location filename="../qml/TransfersPage.qml" line="260"/>
         <source>Add ed3k Link</source>
         <translation>ed3k-link toevoegen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="262"/>
+        <location filename="../qml/TransfersPage.qml" line="272"/>
         <source>Paste</source>
         <translation>Plakken</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="263"/>
+        <location filename="../qml/TransfersPage.qml" line="273"/>
         <source>Scan QR Code</source>
         <translation>QR-code scannen</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="271"/>
+        <location filename="../qml/TransfersPage.qml" line="281"/>
         <source>Point the camera at the ed3k link&apos;s QR code</source>
         <translation>Richt de camera op de QR-code van de ed3k-link</translation>
     </message>
@@ -1667,14 +1683,52 @@
     <name>main</name>
     <message>
         <location filename="../src/app/FinishCheck.cpp" line="100"/>
-        <location filename="../src/main.cpp" line="86"/>
+        <location filename="../src/main.cpp" line="88"/>
         <source>Download finished</source>
         <translation>Download klaar</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="89"/>
+        <location filename="../src/main.cpp" line="91"/>
         <source>Out of disk space</source>
         <translation>Schijfruimte op</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::ArchiveController</name>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="75"/>
+        <source>Complete list</source>
+        <translation>Volledige lijst</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="76"/>
+        <source>The list may be incomplete</source>
+        <translation>De lijst is mogelijk onvolledig</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="77"/>
+        <source>The file names are encrypted</source>
+        <translation>De bestandsnamen zijn versleuteld</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="78"/>
+        <source>Not enough of the file is here yet</source>
+        <translation>Er is nog niet genoeg van het bestand</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="79"/>
+        <source>No table of contents found</source>
+        <translation>Geen inhoudsopgave gevonden</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="82"/>
+        <source>Fetching the table of contents...</source>
+        <translation>Inhoudsopgave wordt opgehaald...</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/ArchiveController.cpp" line="124"/>
+        <source>The file is not available yet</source>
+        <translation>Het bestand is nog niet beschikbaar</translation>
     </message>
 </context>
 <context>

@@ -8,6 +8,7 @@
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
 #include "controllers/SharedController.h"
+#include "controllers/ArchiveController.h"
 #include "controllers/StatusController.h"
 #include "controllers/TransfersController.h"
 #include "core/CoreClient.h"
@@ -71,6 +72,7 @@ int main(int argc, char* argv[])
     auto* rooms = new RoomsController(client, &app);
     auto* roomMedia = new RoomMediaController(client, &app);
     auto* shared = new SharedController(client, &app);
+    auto* archive = new ArchiveController(client, &app);
     auto* streams = new StreamProxy(client, &app);
     auto* opener = new FileOpener(client, &app);
     auto* chat = new ChatController(&app);
@@ -117,6 +119,7 @@ int main(int argc, char* argv[])
     RoomsController::s_instance = rooms;
     RoomMediaController::s_instance = roomMedia;
     SharedController::s_instance = shared;
+    ArchiveController::s_instance = archive;
     StreamProxy::s_instance = streams;
     FileOpener::s_instance = opener;
     ChatController::s_instance = chat;
