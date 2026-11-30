@@ -123,6 +123,8 @@ qt_add_qml_module(qdonkey
         qml/ChatRoomPage.qml
         qml/ScanPopup.qml
         qml/components/RoomMediaView.qml
+        qml/components/InviteDialog.qml
+        qml/components/PrivateChatDialog.qml
         qml/components/TransferRow.qml
         qml/components/SpeedBadge.qml
         qml/components/EmptyState.qml

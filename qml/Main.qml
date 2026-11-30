@@ -118,6 +118,7 @@ ApplicationWindow {
         visible: Chat.state !== Chat.Off && !Core.connected
         onCloseRequested: visible = false
     }
+    InviteDialog { source: Rooms }
     Connections {
         target: Chat
         function onNotice(text) { toast.show(text) }

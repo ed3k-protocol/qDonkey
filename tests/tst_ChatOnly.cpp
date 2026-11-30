@@ -5,6 +5,7 @@
 ///        second controller on a new engine.
 
 #include "chat/ChatController.h"
+#include "core/Base32.h"
 #include "tunnel/LeafNode.h"
 
 #include <QCoreApplication>
@@ -79,6 +80,35 @@ public:
         return true;
     }
 
+    /// A public room this node is in itself, taking invites; its link
+    QString ownRoom()
+    {
+        const QByteArray id = QByteArrayLiteral("own");
+        (void)m_engine->roomSetInvites(ffi::KeyKind::Node, now(), true);
+        auto made = m_engine->roomCreate(now(), randomKey(), randomKey(), "owner",
+                                         std::as_bytes(std::span(id.constData(), std::size_t(id.size()))), 0, "Lobby");
+        pump();
+        if (!made)
+            return {};
+        room = made->room;
+        const auto t = made->link.text();
+        return QString::fromUtf8(t.data(), qsizetype(t.size()));
+    }
+
+    ffi::Result<ffi::PostId> invite(const ffi::Key32& member, const QString& link)
+    {
+        const QByteArray l = link.toUtf8();
+        auto r = m_engine->roomInvite(ffi::KeyKind::Node, now(), room, member, std::string_view(l.constData(), std::size_t(l.size())));
+        pump();
+        if (!r && qEnvironmentVariableIsSet("TST_LOG"))
+            qInfo("invite: error %d", int(r.error()));
+        return r;
+    }
+
+    ffi::Room room;
+    std::vector<ffi::event::RoomInvite> invites;
+    std::vector<ffi::event::RoomPresence> presences;
+
     [[nodiscard]] QString address() const
     {
         const auto id = m_engine->nodeId();
@@ -112,6 +142,10 @@ private:
                 if (!ev || !*ev)
                     break;
                 busy = true;
+                if (auto* i = std::get_if<ffi::event::RoomInvite>(&**ev))
+                    invites.push_back(*i);
+                if (auto* p = std::get_if<ffi::event::RoomPresence>(&**ev))
+                    presences.push_back(*p);
                 if (auto* l = std::get_if<ffi::event::Log>(&**ev); l && qEnvironmentVariableIsSet("TST_LOG"))
                     qInfo("gateway: %s", l->text.c_str());
             }
@@ -225,6 +259,79 @@ private slots:
         again.leave(room);
         QCOMPARE(again.rooms()->count(), 0);
         again.stop();
+    }
+
+    // room.md §2.7 through a gateway that is a member itself
+    void privateChatInvites()
+    {
+        LeafNode::instance().stop();
+        Gateway gw;
+        QVERIFY(gw.start());
+        const QString link = gw.ownRoom();
+        QVERIFY(!link.isEmpty());
+        ChatController chat;
+        QVERIFY(!chat.privateMessages());   // default off
+        QVERIFY(chat.setGateway(gw.address()));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+        QSignalSpy joined(&chat, &ChatController::joined);
+        chat.join(link, QStringLiteral("phone"));
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 5000);
+        const QString room = joined.at(0).at(0).toString();
+        chat.open(room);
+        const auto phoneKey = fromBase32(chat.current().value(QStringLiteral("memberKey")).toString());
+        QVERIFY(phoneKey && phoneKey->size() == 32);
+        ffi::Key32 phone{};
+        std::copy_n(reinterpret_cast<const std::uint8_t*>(phoneKey->constData()), 32, phone.begin());
+
+        // the owner takes invites: its row says so, our own never
+        const auto ownerRow = [&]() -> QVariantMap {
+            for (int i = 0; i < chat.members()->count(); ++i)
+                if (const QVariantMap m = chat.members()->get(i); m.value(QStringLiteral("nick")).toString() == QStringLiteral("owner"))
+                    return m;
+            return {};
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(ownerRow().value(QStringLiteral("invites")).toBool(), 10000);
+        QVERIFY(!gw.invite(phone, QStringLiteral("ed3k:room?key=%1&id=mfrgg&s=%2")
+                               .arg(base32(QByteArray(32, 9)), base32(QByteArray(32, 8)))));   // the phone is off
+
+        // phone -> owner
+        chat.startPrivateChat(ownerRow().value(QStringLiteral("key")).toString());
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 2, 5000);
+        const QString pm = joined.at(1).at(0).toString();
+        QVERIFY(pm != room);
+        QTRY_COMPARE_WITH_TIMEOUT(gw.invites.size(), std::size_t(1), 10000);
+        QVERIFY(gw.invites.front().link.starts_with("ed3k:room?key="));
+        QCOMPARE(chat.rooms()->byKey(pm).value(QStringLiteral("privateChat")).toBool(), true);
+        QCOMPARE(chat.rooms()->byKey(pm).value(QStringLiteral("title")).toString(), QStringLiteral("owner (private)"));
+        chat.open(pm);
+        chat.send(QStringLiteral("psst"));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 1, 5000);
+        // the same member again: the same room
+        chat.open(room);
+        QCOMPARE(chat.posts()->count(), 0);   // the invite is no post
+        chat.startPrivateChat(ownerRow().value(QStringLiteral("key")).toString());
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 3, 5000);
+        QCOMPARE(joined.at(2).at(0).toString(), pm);
+
+        // owner -> phone, once the phone's delegated presence says so (60 s apart)
+        chat.setPrivateMessages(true);
+        // was: QTRY_VERIFY on invite() itself: it is evaluated again after success (Busy)
+        bool sent = false;
+        const QString pairLink = QStringLiteral("ed3k:room?key=%1&id=mfrgg&s=%2").arg(base32(QByteArray(32, 9)), base32(QByteArray(32, 8)));
+        QTRY_VERIFY_WITH_TIMEOUT((sent = sent || gw.invite(phone, pairLink).has_value()), 90000);
+        QTRY_VERIFY_WITH_TIMEOUT(!chat.invite().isEmpty(), 10000);
+        const QString id = chat.invite().value(QStringLiteral("id")).toString();
+        QCOMPARE(chat.invite().value(QStringLiteral("room")).toString(), room);
+        QVERIFY(chat.invite().value(QStringLiteral("nick")).toString().startsWith(QStringLiteral("owner#")));
+        QVERIFY(!chat.invite().contains(QStringLiteral("link")));
+        const int before = chat.rooms()->count();   // never joined by itself
+        chat.acceptInvite(id);
+        QTRY_COMPARE_WITH_TIMEOUT(chat.rooms()->count(), before + 1, 5000);
+        QVERIFY(chat.invite().isEmpty());
+        chat.setPrivateMessages(false);
+        for (const QString& r : {room, pm, joined.last().at(0).toString()})
+            chat.leave(r);
+        chat.stop();
     }
 
     void cleanupTestCase()

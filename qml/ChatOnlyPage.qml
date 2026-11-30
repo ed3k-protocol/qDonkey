@@ -20,6 +20,8 @@ Page {
         }
     }
 
+    InviteDialog { source: Chat }
+
     StackView {
         id: stack
         anchors.fill: parent
@@ -65,6 +67,12 @@ Page {
                                 onTriggered: admitDialog.open()
                             }
                             MenuItem { text: qsTr("Nick..."); onTriggered: nickDialog.open() }
+                            MenuItem {
+                                text: qsTr("Allow room members to send me private messages")
+                                checkable: true
+                                checked: Chat.privateMessages
+                                onTriggered: Chat.privateMessages = checked
+                            }
                             MenuItem {
                                 text: Chat.state === Chat.Off ? qsTr("Connect") : qsTr("Disconnect")
                                 enabled: Chat.gateway.length > 0

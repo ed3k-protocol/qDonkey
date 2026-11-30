@@ -64,6 +64,15 @@ Page {
             background: Rectangle { color: "#40ffa500" }
         }
 
+        Label {
+            visible: Rooms.current.notAlone === true
+            text: qsTr("This private chat has more than two members: someone passed its link on.")
+            wrapMode: Text.WordWrap
+            padding: 8
+            Layout.fillWidth: true
+            background: Rectangle { color: "#40ffa500" }
+        }
+
         ListView {
             id: posts
             clip: true
@@ -207,6 +216,8 @@ Page {
         }
     }
 
+    PrivateChatDialog { id: privateChatDialog; source: Rooms }
+
     Drawer {
         id: members
         edge: Qt.RightEdge
@@ -217,9 +228,21 @@ Page {
             model: Rooms.members
             header: Label { text: qsTr("Members"); font.bold: true; padding: 12 }
             delegate: ItemDelegate {
+                id: memberItem
                 required property var row
+                // room.md §2.7: only members that take private messages
+                readonly property bool canChat: memberItem.row.invites === true && memberItem.row.key !== Rooms.current.memberKey
                 width: ListView.view.width
-                text: (row.nick || row.key.substring(0, 10)) + (row.moderator ? " ★" : "")
+                text: (memberItem.row.nick || memberItem.row.key.substring(0, 10)) + (memberItem.row.moderator ? " ★" : "")
+                ToolButton {
+                    visible: memberItem.canChat
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "💬"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Start Private Chat")
+                    onClicked: { members.close(); privateChatDialog.ask(memberItem.row) }
+                }
             }
         }
     }

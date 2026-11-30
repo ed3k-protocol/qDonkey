@@ -33,7 +33,7 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
                             QStringLiteral("joined"), QStringLiteral("neighbours"), QStringLiteral("memberCount"),
                             QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"),
                             QStringLiteral("mediaMax"), QStringLiteral("keepHours"), QStringLiteral("keepPosts"),
-                            QStringLiteral("files")},
+                            QStringLiteral("files"), QStringLiteral("privateChat"), QStringLiteral("notAlone")},
                            this))
     , m_posts(new RowModel(QStringLiteral("id"),
                            {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
@@ -42,13 +42,20 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
                             QStringLiteral("media")},
                            this))
     , m_members(new RowModel(QStringLiteral("key"),
-                             {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator")}, this))
+                             {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator"),
+                              QStringLiteral("invites")}, this))
 {
     m_reloadDebounce.setSingleShot(true);
     m_reloadDebounce.setInterval(kDebounceMs);
     connect(&m_reloadDebounce, &QTimer::timeout, this, &RoomsController::refresh);
     m_rooms->setDecorator([this](QVariantMap& row) {
-        row.insert(QStringLiteral("memberCount"), row.value(QStringLiteral("members")).toList().size());
+        const QVariantList members = row.value(QStringLiteral("members")).toList();
+        row.insert(QStringLiteral("memberCount"), members.size());
+        // a private chat someone passed the link of (room.md §2.7)
+        const auto others = std::ranges::count_if(members, [&](const QVariant& m) {
+            return m.toMap().value(QStringLiteral("key")) != row.value(QStringLiteral("memberKey"));
+        });
+        row.insert(QStringLiteral("notAlone"), row.value(QStringLiteral("privateChat")).toBool() && others > 1);
         row.insert(QStringLiteral("unread"), m_unread.value(row.value(QStringLiteral("room")).toString()));
         if (row.value(QStringLiteral("title")).toString().isEmpty())
             row.insert(QStringLiteral("title"), tr("Unnamed room"));
@@ -161,6 +168,62 @@ void RoomsController::setLimits(const QString& room, qint64 mediaMax, int keepHo
     call(std::move(msg), [this](const QCborValue&) { refresh(); });
 }
 
+void RoomsController::setPrivateMessages(bool on)
+{
+    IpcMessage msg(IpcMsgType::SetPreferences);
+    msg.append(QStringLiteral("chatRoomPrivateMessages"));
+    msg.append(on);
+    m_privateMessages = on;
+    emit roomsChanged();
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
+}
+
+void RoomsController::startPrivateChat(const QString& memberKey)
+{
+    if (m_current.isEmpty())
+        return;
+    IpcMessage msg(IpcMsgType::Ed3kRoomPrivateChat);
+    msg.append(qint64(0));
+    msg.append(m_current);
+    msg.append(memberKey);
+    call(std::move(msg), [this](const QCborValue& v) {
+        refresh();
+        emit joined(v.toMap().value(QStringLiteral("room")).toString());
+    });
+}
+
+void RoomsController::acceptInvite(const QString& id)
+{
+    IpcMessage msg(IpcMsgType::Ed3kRoomPrivateChat);
+    msg.append(qint64(1));
+    msg.append(id);
+    msg.append(QString());   // the shared room's nick
+    laterInvite(id);
+    call(std::move(msg), [this](const QCborValue& v) {
+        refresh();
+        emit joined(v.toMap().value(QStringLiteral("room")).toString());
+    });
+}
+
+void RoomsController::declineInvite(const QString& id)
+{
+    IpcMessage msg(IpcMsgType::Ed3kRoomPrivateChat);
+    msg.append(qint64(2));
+    msg.append(id);
+    laterInvite(id);
+    call(std::move(msg), [this](const QCborValue&) { refresh(); });
+}
+
+void RoomsController::laterInvite(const QString& id)
+{
+    m_invitesLater.insert(id);
+    if (m_invite.value(QStringLiteral("id")).toString() == id) {
+        m_invite.clear();
+        emit inviteChanged();
+        refresh();   // the next one
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Protected
 // ---------------------------------------------------------------------------
@@ -239,6 +302,7 @@ void RoomsController::copyMemberKey() const
 void RoomsController::onDisconnected()
 {
     m_reloadDebounce.stop();
+    applyInvites({});
 }
 
 // ---------------------------------------------------------------------------
@@ -264,9 +328,33 @@ void RoomsController::applyRooms(const QCborValue& v)
     const QCborMap m = v.toMap();
     m_running = m.value(QStringLiteral("running")).toBool();
     m_rooms->setRows(m.value(QStringLiteral("rooms")).toArray());
+    m_privateMessages = m.value(QStringLiteral("privateMessages")).toBool();
     applyMembers();
+    applyInvites(m.value(QStringLiteral("invites")).toArray());
     emit roomsChanged();
     emit currentChanged();
+}
+
+void RoomsController::applyInvites(const QCborArray& invites)
+{
+    QVariantMap next;
+    for (const QCborValue& v : invites) {
+        const QCborMap m = v.toMap();
+        const QString id = m.value(QStringLiteral("id")).toString();
+        if (m_invitesLater.contains(id))
+            continue;
+        const QString nick = m.value(QStringLiteral("nick")).toString();
+        next = {{QStringLiteral("id"), id},
+                {QStringLiteral("room"), m.value(QStringLiteral("room")).toString()},
+                {QStringLiteral("title"), m.value(QStringLiteral("title")).toString()},
+                {QStringLiteral("nick"), nick + u'#' + m.value(QStringLiteral("authorId")).toString().left(4)},
+                {QStringLiteral("anon"), m.value(QStringLiteral("key")).toString() == QLatin1String("Anonymous")}};
+        break;
+    }
+    if (next == m_invite)
+        return;
+    m_invite = next;
+    emit inviteChanged();
 }
 
 void RoomsController::applyMembers()

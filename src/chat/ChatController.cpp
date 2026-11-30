@@ -11,6 +11,7 @@
 #include <QCborArray>
 #include <QCborValue>
 #include <QClipboard>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -22,6 +23,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
+#include <QUrlQuery>
 
 #include <algorithm>
 #include <cmath>
@@ -35,6 +37,9 @@ const QString kRoomsSecret = QStringLiteral("chat/rooms");
 const QString kStateKeySecret = QStringLiteral("chat/stateKey");
 const QString kAdmitPrefix = QStringLiteral("ed3k-admit:");
 constexpr int kPostsKept = 1000;
+constexpr qint64 kInviteAge = 24 * 3600;   // room.md §2.7 (initial)
+constexpr qsizetype kMaxInvites = 16;
+constexpr qsizetype kMaxDeclined = 256;
 constexpr int kSaveEveryMs = 5 * 60 * 1000;
 constexpr int kBackoffFirstMs = 5'000;
 constexpr int kBackoffMaxMs = 5 * 60 * 1000;
@@ -61,6 +66,13 @@ std::optional<std::pair<QByteArray, QByteArray>> parseAdmit(const QString& text)
     if (!room || room->size() != 16 || !item || item->isEmpty())
         return std::nullopt;
     return std::pair{*room, *item};
+}
+
+/// `key`/`id` of a room link, no secret: what a declined invite is remembered by
+QString linkIdent(const QString& link)
+{
+    const QUrlQuery q(link.mid(link.indexOf(u'?') + 1));
+    return q.queryItemValue(QStringLiteral("key")).toLower() + u'/' + q.queryItemValue(QStringLiteral("id")).toLower();
 }
 
 #ifdef QDONKEY_HAVE_PACKMULE
@@ -128,7 +140,8 @@ ChatController::ChatController(QObject* parent)
                                QStringLiteral("nick"), QStringLiteral("closed"), QStringLiteral("moderated"),
                                QStringLiteral("moderator"), QStringLiteral("joined"), QStringLiteral("unread"),
                                QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"), QStringLiteral("banned"),
-                               QStringLiteral("memberCount"), QStringLiteral("memberKey")},
+                               QStringLiteral("memberCount"), QStringLiteral("memberKey"),
+                               QStringLiteral("privateChat"), QStringLiteral("notAlone")},
                               this))
     , m_postRows(new RowModel(QStringLiteral("id"),
                               {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
@@ -136,11 +149,13 @@ ChatController::ChatController(QObject* parent)
                                QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine")},
                               this))
     , m_memberRows(new RowModel(QStringLiteral("key"),
-                                {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator")}, this))
+                                {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator"),
+                                 QStringLiteral("invites")}, this))
 {
     QSettings s;
     m_gateway = s.value(QStringLiteral("chat/gateway")).toString();
     m_nick = s.value(QStringLiteral("chat/nick")).toString();
+    m_privateMessages = s.value(QStringLiteral("chat/privateMessages"), false).toBool();
     m_reconnect.setSingleShot(true);
     connect(&m_reconnect, &QTimer::timeout, this, &ChatController::connectGateway);
     m_saveTimer.setInterval(kSaveEveryMs);
@@ -199,6 +214,37 @@ QString ChatController::stateText() const
     return {};
 }
 
+void ChatController::setPrivateMessages(bool on)
+{
+    if (on == m_privateMessages)
+        return;
+    m_privateMessages = on;
+    QSettings().setValue(QStringLiteral("chat/privateMessages"), on);
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (m_started)   // else with start()
+        LeafNode::instance().post([on](ffi::Engine& e, ffi::Now now) { (void)e.gwSetInvites(now, on); });
+#endif
+    if (!on) {
+        m_invites.clear();
+        emit inviteChanged();
+    }
+    emit settingsChanged();
+}
+
+QVariantMap ChatController::invite() const
+{
+    for (const Invite& i : m_invites) {
+        if (m_invitesLater.contains(i.id))
+            continue;
+        const auto it = m_rooms.constFind(i.room);
+        return {{QStringLiteral("id"), i.id},
+                {QStringLiteral("room"), i.room},
+                {QStringLiteral("title"), it == m_rooms.cend() || it->title.isEmpty() ? tr("Unnamed room") : it->title},
+                {QStringLiteral("nick"), i.nick}};
+    }
+    return {};
+}
+
 QVariantMap ChatController::current() const
 {
     return m_roomRows->byKey(m_current);
@@ -247,6 +293,7 @@ void ChatController::start()
     m_started = true;
     // keys and history first: the rooms take their part at their hold
     loadState();
+    leaf.post([on = m_privateMessages](ffi::Engine& e, ffi::Now now) { (void)e.gwSetInvites(now, on); });
     for (auto it = m_rooms.begin(); it != m_rooms.end(); ++it)
         hold(it.key(), it.value());
     m_saveTimer.start();
@@ -375,6 +422,8 @@ void ChatController::leave(const QString& room)
     LeafNode::instance().post([r](ffi::Engine& e, ffi::Now now) { (void)e.gwRelease(now, ffi::Room{r}); });
 #endif
     m_rooms.remove(room);
+    if (m_invites.removeIf([&](const Invite& i) { return i.room == room; }) > 0)
+        emit inviteChanged();
     m_roomRows->removeKey(room);
     saveRooms();
     m_stateDirty = true;
@@ -433,6 +482,118 @@ void ChatController::send(const QString& text, const QString& replyTo)
     Q_UNUSED(text)
     Q_UNUSED(replyTo)
 #endif
+}
+
+void ChatController::startPrivateChat(const QString& memberKey)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const auto raw = fromBase32(memberKey);
+    const auto shared = m_rooms.constFind(m_current);
+    if (!raw || raw->size() != 32 || shared == m_rooms.cend() || *raw == shared->key)
+        return;
+    const QString from = m_current;
+    const QByteArray peer = *raw;
+    const QString nick = shared->nick;
+    const QString other = shared->members.value(peer).nick;
+    // a chat with this member exists: no second room
+    QString chat;
+    for (auto it = m_rooms.cbegin(); it != m_rooms.cend() && chat.isEmpty(); ++it)
+        if (it->chatPeer == peer && it->chatFrom == from)
+            chat = it.key();
+    LeafNode::instance().post([this, from, peer, nick, other, chat](ffi::Engine& e, ffi::Now now) {
+        const auto invite = [&](const QString& room) {
+            const QByteArray link = m_rooms.value(room).link.toUtf8();
+            ffi::Room shared;
+            const QByteArray id = QByteArray::fromHex(from.toLatin1());
+            std::copy_n(reinterpret_cast<const std::uint8_t*>(id.constData()), std::min<qsizetype>(id.size(), 16), shared.bytes.begin());
+            return e.gwInvite(now, shared, key32(peer), viewOf(link));
+        };
+        if (!chat.isEmpty()) {
+            (void)invite(chat);   // again when it never came; refused when asked just now
+            emit joined(chat);
+            return;
+        }
+        // room key, id, secret of a new private room; it needs no room info (room.md §2.1)
+        QByteArray rnd(32 + 8 + 32, Qt::Uninitialized);
+        QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(rnd.data()), rnd.size() / 4);
+        const auto key = ffi::roomMemberKey(key32(rnd.first(32)));
+        if (!key)
+            return;
+        const QString link = QStringLiteral("ed3k:room?key=%1&id=%2&s=%3")
+                                 .arg(base32(bytesOf(*key)), base32(rnd.mid(32, 8)), base32(rnd.last(32)));
+        rnd.fill(0);
+        QString why;
+        const QString room = holdNew(e, now, link, nick, &why);
+        if (room.isEmpty()) {
+            emit notice(tr("Not started: %1").arg(why));
+            return;
+        }
+        if (auto sent = invite(room); !sent) {
+            leave(room);
+            emit notice(sent.error() == ffi::Error::Denied ? tr("This member takes no private messages")
+                                                           : tr("Not started: %1").arg(errorText(sent.error())));
+            return;
+        }
+        if (auto it = m_rooms.find(room); it != m_rooms.end()) {
+            it->chatPeer = peer;
+            it->chatFrom = from;
+            it->title = other.isEmpty() ? tr("Private chat") : tr("%1 (private)").arg(other);
+        }
+        m_stateDirty = true;   // the room is posted in without a room info (packmule's state)
+        saveRooms();
+        updateRoomRow(room);
+        emit joined(room);
+    });
+#else
+    Q_UNUSED(memberKey)
+#endif
+}
+
+void ChatController::acceptInvite(const QString& id)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    const auto found = std::ranges::find_if(m_invites, [&](const Invite& i) { return i.id == id; });
+    if (found == m_invites.end())
+        return;
+    const Invite inv = *found;
+    dropInvite(id);
+    LeafNode::instance().post([this, inv](ffi::Engine& e, ffi::Now now) {
+        QString why;
+        const QString room = holdNew(e, now, inv.link, m_rooms.value(inv.room).nick, &why);
+        if (room.isEmpty()) {
+            emit notice(tr("Not joined: %1").arg(why));
+            return;
+        }
+        answeredInvite(inv, false);
+        if (auto it = m_rooms.find(room); it != m_rooms.end()) {
+            it->chatPeer = inv.author;
+            it->chatFrom = inv.room;
+            if (it->title.isEmpty())
+                it->title = tr("%1 (private)").arg(inv.nick);
+        }
+        m_stateDirty = true;   // the room is posted in without a room info (packmule's state)
+        saveRooms();
+        updateRoomRow(room);
+        emit joined(room);
+    });
+#else
+    Q_UNUSED(id)
+#endif
+}
+
+void ChatController::declineInvite(const QString& id)
+{
+    const auto found = std::ranges::find_if(m_invites, [&](const Invite& i) { return i.id == id; });
+    if (found == m_invites.end())
+        return;
+    answeredInvite(*found, true);
+    dropInvite(id);
+}
+
+void ChatController::laterInvite(const QString& id)
+{
+    m_invitesLater.insert(id);
+    emit inviteChanged();
 }
 
 void ChatController::copyMemberKey(const QString& room) const
@@ -563,10 +724,34 @@ void ChatController::onGatewayEvent(const void* raw)
             if (p.left)
                 h->members.remove(key);
             else
-                h->members.insert(key, Member{QString::fromStdString(p.nick), bytesOf(p.memberId)});
+                h->members.insert(key, Member{QString::fromStdString(p.nick), bytesOf(p.memberId), p.invites});
             updateRoomRow(hex);
             if (hex == m_current)
                 applyMembers();
+        },
+        [&](const ffi::event::RoomInvite& i) {
+            auto [hex, h] = held(i.room);
+            const QString link = QString::fromStdString(i.link);
+            const QString id = hexOf(i.id);
+            QSettings s;
+            if (!h || !m_privateMessages || qint64(i.sent) + kInviteAge < QDateTime::currentSecsSinceEpoch()
+                || s.value(QStringLiteral("chat/invitesSeen")).toMap().contains(id)
+                || s.value(QStringLiteral("chat/invitesDeclined")).toStringList().contains(linkIdent(link)))
+                return;
+            const bool member = std::ranges::any_of(m_rooms, [&](const Held& r) { return linkIdent(r.link) == linkIdent(link); });
+            const QByteArray author = bytesOf(i.author);
+            const bool older = std::ranges::any_of(m_invites, [&](const Invite& x) {
+                return x.id == id || (x.author == author && x.room == hex && x.sent > qint64(i.sent));
+            });
+            if (member || older)
+                return;
+            // one per author, the newer one
+            m_invites.removeIf([&](const Invite& x) { return x.author == author && x.room == hex; });
+            if (m_invites.size() >= kMaxInvites)
+                return;
+            m_invites.append(Invite{id, hex, QString::fromStdString(i.nick) + u'#' + hexOf(i.authorId).left(4), author, link,
+                                    qint64(i.sent)});
+            emit inviteChanged();
         },
         [&](const ffi::event::RoomInfo& i) {
             auto [hex, h] = held(i.room);
@@ -609,7 +794,11 @@ void ChatController::onGatewayEvent(const void* raw)
         },
         [&](const ffi::event::RoomBanned& b) {
             auto [hex, h] = held(b.room);
-            if (!h || bytesOf(b.member) != h->key)
+            if (!h)
+                return;
+            if (m_invites.removeIf([&](const Invite& x) { return x.room == hex && x.author == bytesOf(b.member); }) > 0)
+                emit inviteChanged();
+            if (bytesOf(b.member) != h->key)
                 return;
             h->banned = true;
             updateRoomRow(hex);
@@ -620,6 +809,58 @@ void ChatController::onGatewayEvent(const void* raw)
 #else
     Q_UNUSED(raw)
 #endif
+}
+
+#ifdef QDONKEY_HAVE_PACKMULE
+QString ChatController::holdNew(ffi::Engine& e, ffi::Now now, const QString& link, const QString& nick, QString* why)
+{
+    QByteArray seed(32, Qt::Uninitialized);
+    QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(seed.data()), 8);
+    const QByteArray linkUtf8 = link.toUtf8();
+    const QByteArray nickUtf8 = nick.toUtf8();
+    auto room = e.gwHold(now, viewOf(linkUtf8), key32(seed), viewOf(nickUtf8), {});
+    if (!room) {
+        *why = errorText(room.error());
+        return {};
+    }
+    const QString hex = hexOf(room->bytes);
+    if (!m_rooms.contains(hex)) {
+        Held h;
+        h.link = link;
+        h.seed = seed;
+        if (auto key = ffi::roomMemberKey(key32(seed)))
+            h.key = bytesOf(*key);
+        h.nick = nick;
+        m_rooms.insert(hex, std::move(h));
+        logInfo(QStringLiteral("chat: room %1 held").arg(hex.left(8)));
+    }
+    seed.fill(0);
+    return hex;
+}
+#endif
+
+void ChatController::dropInvite(const QString& id)
+{
+    if (m_invites.removeIf([&](const Invite& i) { return i.id == id; }) > 0)
+        emit inviteChanged();
+}
+
+void ChatController::answeredInvite(const Invite& inv, bool declined)
+{
+    // no secrets: post ids, and key/id of declined rooms
+    QSettings s;
+    QVariantMap seen = s.value(QStringLiteral("chat/invitesSeen")).toMap();
+    const qint64 oldest = QDateTime::currentSecsSinceEpoch() - kInviteAge - 3600;
+    seen.removeIf([oldest](const std::pair<const QString&, QVariant&>& e) { return e.second.toLongLong() < oldest; });
+    seen.insert(inv.id, inv.sent);
+    s.setValue(QStringLiteral("chat/invitesSeen"), seen);
+    if (!declined)
+        return;
+    QStringList list = s.value(QStringLiteral("chat/invitesDeclined")).toStringList();
+    list.append(linkIdent(inv.link));
+    while (list.size() > kMaxDeclined)
+        list.removeFirst();
+    s.setValue(QStringLiteral("chat/invitesDeclined"), list);
 }
 
 void ChatController::onAppStateChanged(Qt::ApplicationState state)
@@ -776,6 +1017,8 @@ void ChatController::loadRooms()
         h.nick = m.value(QStringLiteral("nick")).toString();
         h.admit = m.value(QStringLiteral("admit")).toByteArray();
         h.title = m.value(QStringLiteral("title")).toString();
+        h.chatPeer = m.value(QStringLiteral("chatPeer")).toByteArray();
+        h.chatFrom = m.value(QStringLiteral("chatFrom")).toString();
         if (room.size() != 32 || h.link.isEmpty() || h.seed.size() != 32)
             continue;
 #ifdef QDONKEY_HAVE_PACKMULE
@@ -799,6 +1042,10 @@ void ChatController::saveRooms() const
         m.insert(QStringLiteral("nick"), it->nick);
         m.insert(QStringLiteral("admit"), it->admit);
         m.insert(QStringLiteral("title"), it->title);
+        if (!it->chatPeer.isEmpty()) {
+            m.insert(QStringLiteral("chatPeer"), it->chatPeer);
+            m.insert(QStringLiteral("chatFrom"), it->chatFrom);
+        }
         list.append(m);
     }
     if (!platform::setSecret(kRoomsSecret, list.toCborValue().toCbor()))
@@ -880,6 +1127,7 @@ void ChatController::applyMembers()
             row.insert(QStringLiteral("key"), base32(m.key()));
             row.insert(QStringLiteral("nick"), m->nick.isEmpty() ? QString::fromLatin1(m->id.toHex().left(8)) : m->nick);
             row.insert(QStringLiteral("moderator"), it->mods.contains(m.key()));
+            row.insert(QStringLiteral("invites"), m->invites && m.key() != it->key);
             rows.append(row);
         }
     }
@@ -903,6 +1151,8 @@ QCborMap ChatController::roomRow(const QString& room, const Held& h) const
     row.insert(QStringLiteral("banned"), h.banned);
     row.insert(QStringLiteral("memberCount"), h.members.size());
     row.insert(QStringLiteral("memberKey"), base32(h.key));
+    row.insert(QStringLiteral("privateChat"), !h.chatPeer.isEmpty());
+    row.insert(QStringLiteral("notAlone"), !h.chatPeer.isEmpty() && h.members.size() - (h.members.contains(h.key) ? 1 : 0) > 1);
     return row;
 }
 

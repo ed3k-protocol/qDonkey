@@ -9,7 +9,9 @@
 #include "controllers/PollingController.h"
 #include "models/RowModel.h"
 
+#include <QCborArray>
 #include <QHash>
+#include <QSet>
 #include <QTimer>
 
 namespace qdonkey {
@@ -25,6 +27,9 @@ class RoomsController : public PollingController, public QmlInstance<RoomsContro
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY roomsChanged)
     Q_PROPERTY(int totalUnread READ totalUnread NOTIFY roomsChanged)
+    Q_PROPERTY(bool privateMessages READ privateMessages NOTIFY roomsChanged)
+    Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
+    Q_PROPERTY(bool gatewayChat READ gatewayChat CONSTANT)
 
 public:
     /// CreateEd3kRoom flags
@@ -40,6 +45,12 @@ public:
     [[nodiscard]] QVariantMap current() const;
     [[nodiscard]] bool isRunning() const { return m_running; }
     [[nodiscard]] int totalUnread() const;
+    /// The core's option: room members may invite it to a private chat (room.md §2.7)
+    [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
+    /// The invite to ask about: {id, room, title, nick, anon}, {} none
+    [[nodiscard]] QVariantMap invite() const { return m_invite; }
+    /// As ChatController: rooms here are the core's own
+    [[nodiscard]] static bool gatewayChat() { return false; }
 
     /// Show @p room's posts ("" closes)
     Q_INVOKABLE void open(const QString& room);
@@ -52,11 +63,19 @@ public:
     Q_INVOKABLE void mute(const QString& room, const QString& memberId, bool on);
     /// Owner: largest file (bytes, 0 none), history (hours, posts), small files allowed
     Q_INVOKABLE void setLimits(const QString& room, qint64 mediaMax, int keepHours, int keepPosts, bool files);
+    Q_INVOKABLE void setPrivateMessages(bool on);
+    /// A private chat with a member of the open room (its row says `invites`)
+    Q_INVOKABLE void startPrivateChat(const QString& memberKey);
+    Q_INVOKABLE void acceptInvite(const QString& id);
+    Q_INVOKABLE void declineInvite(const QString& id);
+    /// Not now: asked again at the next app start
+    Q_INVOKABLE void laterInvite(const QString& id);
     /// Own member key of the open room to the clipboard (a closed room: send it to a moderator)
     Q_INVOKABLE void copyMemberKey() const;
 
 signals:
     void roomsChanged();
+    void inviteChanged();
     void currentChanged();
     /// a post arrived in a room not on screen (for a banner)
     void postElsewhere(const QString& roomTitle, const QString& nick, const QString& text);
@@ -73,6 +92,7 @@ private:
     void loadPosts();
     void applyRooms(const QCborValue& v);
     void applyMembers();
+    void applyInvites(const QCborArray& invites);
     [[nodiscard]] QString myMemberKey() const;
     /// Ed3kRooms::Notice kind as text, "" for one the lists show already
     [[nodiscard]] QString noticeText(int kind, qint64 value, bool flag, const QString& who) const;
@@ -82,6 +102,9 @@ private:
     RowModel* m_members = nullptr;
     QString m_current;
     bool m_running = false;
+    bool m_privateMessages = false;
+    QVariantMap m_invite;
+    QSet<QString> m_invitesLater;   ///< answered or put off in this run
     QHash<QString, int> m_unread;
     QTimer m_reloadDebounce;
 };

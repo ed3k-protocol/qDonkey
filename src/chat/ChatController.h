@@ -49,6 +49,9 @@ class ChatController : public QObject, public QmlInstance<ChatController> {
     Q_PROPERTY(qdonkey::RowModel* members READ members CONSTANT)
     Q_PROPERTY(QString currentRoom READ currentRoom NOTIFY currentChanged)
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
+    Q_PROPERTY(bool privateMessages READ privateMessages WRITE setPrivateMessages NOTIFY settingsChanged)
+    Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
+    Q_PROPERTY(bool gatewayChat READ gatewayChat CONSTANT)
 
 public:
     /// Off: no gateway set or stopped; Puzzle: a new account's puzzle is being solved
@@ -71,6 +74,13 @@ public:
     [[nodiscard]] RowModel* members() const { return m_memberRows; }
     [[nodiscard]] QString currentRoom() const { return m_current; }
     [[nodiscard]] QVariantMap current() const;
+    /// Room members may invite us to a private chat (room.md §2.7); default off
+    [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
+    void setPrivateMessages(bool on);
+    /// The invite to ask about: {id, room, title, nick}, {} none
+    [[nodiscard]] QVariantMap invite() const;
+    /// A gateway reads private rooms: the dialogs say so
+    [[nodiscard]] static bool gatewayChat() { return true; }
 
     /// "<node ID hex>@ip:port" of a room gateway; false when malformed. Connects at once.
     Q_INVOKABLE bool setGateway(const QString& text);
@@ -88,6 +98,12 @@ public:
     /// Show @p room's posts ("" closes)
     Q_INVOKABLE void open(const QString& room);
     Q_INVOKABLE void send(const QString& text, const QString& replyTo = {});
+    /// A private room with a member of the open room (its row says `invites`)
+    Q_INVOKABLE void startPrivateChat(const QString& memberKey);
+    Q_INVOKABLE void acceptInvite(const QString& id);
+    Q_INVOKABLE void declineInvite(const QString& id);
+    /// Not now: asked again at the next app start
+    Q_INVOKABLE void laterInvite(const QString& id);
     /// This phone's member key of @p room (base32, what a moderator admits) to the clipboard
     Q_INVOKABLE void copyMemberKey(const QString& room) const;
 
@@ -95,6 +111,7 @@ signals:
     void settingsChanged();
     void stateChanged();
     void currentChanged();
+    void inviteChanged();
     /// what happened, for a toast
     void notice(const QString& text);
     void joined(const QString& room);
@@ -103,6 +120,14 @@ private:
     struct Member {
         QString nick;
         QByteArray id;   ///< 16 bytes, what a room shows
+        bool invites = false;   ///< takes private chat invites
+    };
+    /// An open private chat invite (room.md §2.7)
+    struct Invite {
+        QString id, room, nick;
+        QByteArray author;   ///< member key
+        QString link;        ///< a credential: never logged
+        qint64 sent = 0;
     };
     struct Held {
         QString link;
@@ -122,10 +147,18 @@ private:
         QList<QCborMap> posts;               ///< oldest first, capped
         QSet<QString> postIds;
         int unread = 0;
+        QByteArray chatPeer;   ///< a private chat: the other's member key in `chatFrom`
+        QString chatFrom;
     };
 
     void onEvent(const void* ev);
     void onGatewayEvent(const void* ev);
+#ifdef QDONKEY_HAVE_PACKMULE
+    /// Holds @p link as a room with a new member key; its hex, empty: refused (@p why)
+    QString holdNew(::ed3k::Engine& e, ::ed3k::Now now, const QString& link, const QString& nick, QString* why);
+#endif
+    void dropInvite(const QString& id);
+    void answeredInvite(const Invite& inv, bool declined);
     void onAppStateChanged(Qt::ApplicationState state);
     void setState(State s, const QString& why = {});
     bool hold(const QString& room, Held& h);
@@ -147,6 +180,9 @@ private:
     QString m_current;
     QString m_gateway;
     QString m_nick;
+    bool m_privateMessages = false;
+    QList<Invite> m_invites;
+    QSet<QString> m_invitesLater;
     State m_state = State::Off;
     QString m_why;
     double m_puzzleProgress = 0;

@@ -255,6 +255,13 @@ Page {
                         checked: Settings.roomMedia
                         onToggled: Settings.roomMedia = checked
                     }
+                    // room.md §2.7, an option of the core
+                    Switch {
+                        text: qsTr("Allow room members to send me private messages")
+                        enabled: Rooms.running
+                        checked: Rooms.privateMessages
+                        onToggled: Rooms.setPrivateMessages(checked)
+                    }
                 }
             }
 
