@@ -14,6 +14,8 @@
 #include <QSet>
 #include <QTimer>
 
+#include <optional>
+
 namespace qdonkey {
 
 class RoomsController : public PollingController, public QmlInstance<RoomsController> {
@@ -56,6 +58,10 @@ public:
     Q_INVOKABLE void open(const QString& room);
     /// @p withoutInfo: the user's yes to askWithoutInfo
     Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
+    /// Changes the text of an own post of the open room (room.md §2.8)
+    Q_INVOKABLE void edit(const QString& post, const QString& text);
+    /// Takes an own post back (final)
+    Q_INVOKABLE void retract(const QString& post);
     /// ed3k:room?... link (a link with s= is a credential: never logged)
     Q_INVOKABLE void join(const QString& link, const QString& nick);
     Q_INVOKABLE void createRoom(const QString& title, const QString& about, int flags, const QString& nick);
@@ -93,6 +99,8 @@ protected:
 
 private:
     void loadPosts();
+    /// @p text nullopt: taken back
+    void changePost(const QString& post, const std::optional<QString>& text);
     void applyRooms(const QCborValue& v);
     void applyMembers();
     void applyInvites(const QCborArray& invites);

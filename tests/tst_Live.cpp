@@ -13,6 +13,7 @@
 ///        test refusal while BitTorrent is off, a picture posted to a new room and loaded back.
 
 #include "app/FinishCheck.h"
+#include "controllers/FriendsController.h"
 #include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -33,6 +34,7 @@
 
 #include "IpcProtocol.h"
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <cstdio>
 #include <QDir>
@@ -65,6 +67,7 @@ private slots:
     void streamProxyWholeFile();
     void textLoads();
     void roomPostRoundTrip();
+    void friendChat();
     void ed3kDownloadsList();
     void ed3kDownloadStreams();
     void statsArrive();
@@ -205,6 +208,53 @@ void tst_Live::roomPostRoundTrip()
     const QVariantMap last = rooms.posts()->get(rooms.posts()->count() - 1);
     QCOMPARE(last.value(QStringLiteral("text")).toString(), text);
     QVERIFY(last.value(QStringLiteral("mine")).toBool());
+    // edited and taken back in its place (room.md §2.8)
+    const int count = rooms.posts()->count();
+    const QString id = last.value(QStringLiteral("id")).toString();
+    QCOMPARE(rooms.current().value(QStringLiteral("editSecs")).toInt(), 900);
+    rooms.edit(id, text + QStringLiteral(" edited"));
+    QTRY_COMPARE_WITH_TIMEOUT(rooms.posts()->byKey(id).value(QStringLiteral("text")).toString(), text + QStringLiteral(" edited"), 10000);
+    QVERIFY(rooms.posts()->byKey(id).value(QStringLiteral("edited")).toBool());
+    rooms.retract(id);
+    QTRY_VERIFY_WITH_TIMEOUT(rooms.posts()->byKey(id).value(QStringLiteral("retracted")).toBool(), 10000);
+    QCOMPARE(rooms.posts()->count(), count);
+    QSignalSpy refused(&rooms, &RoomsController::notice);
+    rooms.edit(id, QStringLiteral("back"));
+    QTRY_VERIFY_WITH_TIMEOUT(refused.count() >= 1, 10000);
+}
+
+// to a node nobody is: logged as on its way, then as failed, also for a client that comes later
+void tst_Live::friendChat()
+{
+    FriendsController friends(m_client);
+    QSignalSpy notices(&friends, &FriendsController::notice);
+    friends.setActive(true);
+    QTRY_VERIFY_WITH_TIMEOUT(friends.isRunning(), 10000);
+    friends.copyMyLink();
+    QTRY_VERIFY_WITH_TIMEOUT(notices.count() >= 1, 10000);
+    const QString link = QGuiApplication::clipboard()->text();
+    QVERIFY(link.startsWith(QLatin1String("ed3k:friend?")));
+    notices.clear();
+    friends.add(link, {});   // its own
+    QTRY_COMPARE_WITH_TIMEOUT(notices.count(), 1, 10000);
+    QCOMPARE(notices.first().first().toString(), FriendsController::tr("This is your own ed3k link."));
+
+    const QString node(32, u'7');
+    friends.open(node);
+    friends.send(QStringLiteral("anybody there?"));
+    QTRY_COMPARE_WITH_TIMEOUT(friends.messages()->count(), 1, 10000);
+    QTRY_COMPARE_WITH_TIMEOUT(friends.messages()->get(0).value(QStringLiteral("state")).toInt(), 2, 60000);
+    QCOMPARE(friends.current().value(QStringLiteral("editSecs")).toInt(), 900);
+    QCOMPARE(friends.messages()->get(0).value(QStringLiteral("changeable")).toBool(), false);
+
+    FriendsController later(m_client);
+    later.refresh();
+    QTRY_COMPARE_WITH_TIMEOUT(later.chats()->byKey(node).value(QStringLiteral("lastText")).toString(), QStringLiteral("anybody there?"), 10000);
+    later.open(node);
+    QTRY_COMPARE_WITH_TIMEOUT(later.messages()->count(), 1, 10000);
+    friends.clearChat(node);
+    QTRY_COMPARE_WITH_TIMEOUT(later.messages()->count(), 0, 10000);
+    QVERIFY(later.chats()->byKey(node).isEmpty());
 }
 
 void tst_Live::ed3kDownloadsList()

@@ -82,6 +82,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/StatusController.cpp src/controllers/StatusController.h
     src/controllers/TransfersController.cpp src/controllers/TransfersController.h
     src/controllers/SearchController.cpp src/controllers/SearchController.h
+    src/controllers/FriendsController.cpp src/controllers/FriendsController.h
     src/controllers/RoomsController.cpp src/controllers/RoomsController.h
     src/controllers/RoomMediaController.cpp src/controllers/RoomMediaController.h
     src/controllers/SharedController.cpp src/controllers/SharedController.h
@@ -115,6 +116,7 @@ qt_add_qml_module(qdonkey
         qml/SearchPage.qml
         qml/RoomsPage.qml
         qml/RoomPage.qml
+        qml/FriendChatPage.qml
         qml/SharedPage.qml
         qml/ArchivePage.qml
         qml/CorePage.qml
@@ -126,8 +128,10 @@ qt_add_qml_module(qdonkey
         qml/ScanPopup.qml
         qml/components/RoomMediaView.qml
         qml/components/InviteDialog.qml
+        qml/components/FriendsView.qml
         qml/components/PrivateChatDialog.qml
         qml/components/WithoutInfoDialog.qml
+        qml/components/PostMenu.qml
         qml/components/TransferRow.qml
         qml/components/SpeedBadge.qml
         qml/components/EmptyState.qml
@@ -196,12 +200,12 @@ if(ANDROID)
     add_android_openssl_libraries(qdonkey)
 endif()
 
-# Tests: tst_PairLink, tst_Archive always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
+# Tests: tst_PairLink, tst_Archive, tst_Friends always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
 option(QDONKEY_TESTS "Build qDonkey tests" ON)
 if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(_t tst_PairLink tst_Archive tst_Live)
+    foreach(_t tst_PairLink tst_Archive tst_Friends tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
         target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test)

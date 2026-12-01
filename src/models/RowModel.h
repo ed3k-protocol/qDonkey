@@ -22,6 +22,8 @@ class RowModel : public QAbstractListModel {
     QML_ELEMENT
     QML_UNCREATABLE("owned by a controller")
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    /// Goes up with any change: what a binding on byKey() depends on
+    Q_PROPERTY(int revision READ revision NOTIFY countChanged)
 
 public:
     /// Adds or derives fields of a row before it is stored (e.g. progress)
@@ -33,6 +35,7 @@ public:
     void setDecorator(Decorator d) { m_decorator = std::move(d); }
 
     [[nodiscard]] int count() const { return static_cast<int>(m_rows.size()); }
+    [[nodiscard]] int revision() const { return m_revision; }
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] QVariant data(const QModelIndex& index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
@@ -57,12 +60,14 @@ private:
     [[nodiscard]] QVariantMap toRow(const QCborMap& m) const;
     [[nodiscard]] QString keyOf(const QVariantMap& row) const;
     void reindex();
+    void touched();
 
     QString m_keyField;
     QHash<int, QByteArray> m_roleNames;
     QList<QVariantMap> m_rows;
     QHash<QString, int> m_index;
     Decorator m_decorator;
+    int m_revision = 0;
 };
 
 } // namespace qdonkey

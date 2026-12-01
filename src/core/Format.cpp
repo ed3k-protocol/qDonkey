@@ -63,6 +63,13 @@ QString Format::time(double unixTime)
     return QLocale().toString(t, QLocale::ShortFormat);
 }
 
+QString Format::cut(QString text, qsizetype maxBytes)
+{
+    while (text.toUtf8().size() > maxBytes)
+        text.chop(text.size() > 1 && text.back().isLowSurrogate() ? 2 : 1);
+    return text;
+}
+
 QString Format::monoFont()
 {
     return QFontDatabase::systemFont(QFontDatabase::FixedFont).family();

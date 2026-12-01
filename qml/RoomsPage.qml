@@ -3,12 +3,19 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qDonkey
 
-// ed3k rooms of the core: open, join by link, create
+// ed3k rooms of the core: open, join by link, create; its friends next to them
 Page {
     id: page
     signal roomOpened()
+    signal chatOpened()
+
+    function askAddFriend(link) {
+        bar.currentIndex = 1
+        friends.askAdd(link)
+    }
 
     function askJoin(link) {
+        bar.currentIndex = 0
         joinDialog.link = link
         joinDialog.open()
     }
@@ -27,14 +34,32 @@ Page {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
-            Label { text: qsTr("Rooms"); font.bold: true; Layout.fillWidth: true }
-            ToolButton { text: qsTr("Join"); onClicked: page.askJoin("") }
-            ToolButton { text: qsTr("New"); onClicked: createDialog.open() }
+            TabBar {
+                id: bar
+                Layout.fillWidth: true
+                TabButton { text: qsTr("Rooms"); width: implicitWidth }
+                TabButton {
+                    text: Friends.totalUnread > 0 ? qsTr("Friends (%1)").arg(Friends.totalUnread) : qsTr("Friends")
+                    width: implicitWidth
+                }
+            }
+            ToolButton { visible: bar.currentIndex === 0; text: qsTr("Join"); onClicked: page.askJoin("") }
+            ToolButton { visible: bar.currentIndex === 0; text: qsTr("New"); onClicked: createDialog.open() }
+            ToolButton { visible: bar.currentIndex === 1; text: qsTr("My Link"); enabled: Friends.running; onClicked: Friends.copyMyLink() }
+            ToolButton { visible: bar.currentIndex === 1; text: qsTr("Add"); enabled: Friends.running; onClicked: friends.askAdd("") }
         }
+    }
+
+    FriendsView {
+        id: friends
+        visible: bar.currentIndex === 1
+        anchors.fill: parent
+        onChatOpened: page.chatOpened()
     }
 
     ListView {
         id: list
+        visible: bar.currentIndex === 0
         anchors.fill: parent
         clip: true
         model: Rooms.rooms
@@ -137,7 +162,7 @@ Page {
     }
 
     Label {
-        visible: Rooms.error.length > 0
+        visible: bar.currentIndex === 0 && Rooms.error.length > 0
         text: Rooms.error
         color: "tomato"
         wrapMode: Text.WordWrap

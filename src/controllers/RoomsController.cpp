@@ -1,6 +1,7 @@
 #include "controllers/RoomsController.h"
 
 #include "core/CoreClient.h"
+#include "core/Format.h"
 #include "models/RowModel.h"
 
 #include "IpcProtocol.h"
@@ -24,6 +25,8 @@ namespace {
 
 /// presence and state pushes come in bursts: one reload
 constexpr int kDebounceMs = 400;
+/// one post (room.md §2.5)
+constexpr qsizetype kPostBytes = 4096;
 
 } // namespace
 
@@ -36,13 +39,14 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
                             QStringLiteral("joined"), QStringLiteral("neighbours"), QStringLiteral("memberCount"),
                             QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"),
                             QStringLiteral("mediaMax"), QStringLiteral("keepHours"), QStringLiteral("keepPosts"),
-                            QStringLiteral("files"), QStringLiteral("privateChat"), QStringLiteral("notAlone")},
+                            QStringLiteral("files"), QStringLiteral("privateChat"), QStringLiteral("notAlone"),
+                            QStringLiteral("editSecs"), QStringLiteral("retractSecs")},
                            this))
     , m_posts(new RowModel(QStringLiteral("id"),
                            {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
                             QStringLiteral("nick"), QStringLiteral("moderator"), QStringLiteral("sent"),
                             QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine"),
-                            QStringLiteral("media")},
+                            QStringLiteral("media"), QStringLiteral("edited"), QStringLiteral("retracted")},
                            this))
     , m_members(new RowModel(QStringLiteral("key"),
                              {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator"),
@@ -118,6 +122,18 @@ void RoomsController::send(const QString& text, const QString& replyTo, bool wit
             self->setError(CoreClient::errorText(r));
         }
     });
+}
+
+void RoomsController::edit(const QString& post, const QString& text)
+{
+    const QString t = Format::cut(text.trimmed(), kPostBytes);
+    if (!t.isEmpty() && t != m_posts->byKey(post).value(QStringLiteral("text")).toString())
+        changePost(post, t);
+}
+
+void RoomsController::retract(const QString& post)
+{
+    changePost(post, std::nullopt);
 }
 
 void RoomsController::join(const QString& link, const QString& nick)
@@ -264,7 +280,13 @@ void RoomsController::onPush(const IpcMessage& msg)
         const QString room = msg.fieldString(0);
         const QCborMap post = msg.fieldMap(1);
         const bool late = post.value(QStringLiteral("sent")).toInteger() < QDateTime::currentSecsSinceEpoch() - 600;
-        if (room == m_current) {
+        // §2.8: an own or another's post, edited or taken back: in its place, no news
+        const bool changed = post.value(QStringLiteral("edited")).toBool() || post.value(QStringLiteral("retracted")).toBool();
+        if (room == m_current && changed && m_posts->indexOf(post.value(QStringLiteral("id")).toString()) >= 0) {
+            m_posts->mergeRows(QCborArray{post});
+        } else if (room != m_current && changed) {
+            m_removedIn.clear();   // the change itself may have been folded
+        } else if (room == m_current) {
             const int n = m_posts->count();
             if (n > 0 && m_posts->get(n - 1).value(QStringLiteral("sent")).toLongLong() > post.value(QStringLiteral("sent")).toInteger())
                 m_reloadPosts.start();   // in the order of sent (room.md §6)
@@ -349,6 +371,24 @@ void RoomsController::loadPosts()
     call(std::move(msg), [this, room](const QCborValue& v) {
         if (room == m_current)
             m_posts->setRows(v.toArray());
+    });
+}
+
+void RoomsController::changePost(const QString& post, const std::optional<QString>& text)
+{
+    if (m_current.isEmpty() || post.isEmpty())
+        return;
+    IpcMessage msg(IpcMsgType::PostEd3kRoom);
+    msg.append(m_current);
+    msg.append(text.value_or(QString()));
+    msg.append(QString());   // an edit keeps its post's replyTo
+    msg.append(false);
+    msg.append(post);
+    msg.append(!text.has_value());
+    // the post comes back changed as PushEd3kRoomPost
+    client()->request(std::move(msg), [self = QPointer(this)](const IpcMessage& r) {
+        if (self && r.isValid() && !CoreClient::ok(r))
+            emit self->notice(tr("Not changed: %1").arg(CoreClient::errorText(r)));
     });
 }
 

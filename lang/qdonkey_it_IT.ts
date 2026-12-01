@@ -202,7 +202,7 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="37"/>
-        <location filename="../qml/ChatRoomPage.qml" line="221"/>
+        <location filename="../qml/ChatRoomPage.qml" line="228"/>
         <source>Members</source>
         <translation>Membri</translation>
     </message>
@@ -254,62 +254,73 @@
         <translation>Questa chat privata ha più di due membri: qualcuno ha passato il link.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="132"/>
+        <location filename="../qml/ChatRoomPage.qml" line="133"/>
         <source>earlier post</source>
         <translation>messaggio precedente</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="163"/>
+        <location filename="../qml/ChatRoomPage.qml" line="133"/>
+        <location filename="../qml/ChatRoomPage.qml" line="140"/>
+        <source>Message deleted</source>
+        <translation>Messaggio eliminato</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="148"/>
+        <source>(edited)</source>
+        <translation>(modificato)</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="161"/>
         <source>No posts yet</source>
         <translation>Ancora nessun messaggio</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="164"/>
-        <source>Long-press a post to reply.</source>
-        <translation>Tieni premuto un messaggio per rispondere.</translation>
+        <location filename="../qml/ChatRoomPage.qml" line="162"/>
+        <source>Long-press a post to reply, or to edit or delete your own.</source>
+        <translation>Tieni premuto un messaggio per rispondere, o per modificare o eliminare il tuo.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="173"/>
+        <location filename="../qml/ChatRoomPage.qml" line="171"/>
         <source>Reply to %1</source>
         <translation>Rispondi a %1</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="182"/>
+        <location filename="../qml/ChatRoomPage.qml" line="180"/>
         <source>Message</source>
         <translation>Messaggio</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="201"/>
+        <location filename="../qml/ChatRoomPage.qml" line="199"/>
         <source>Send</source>
         <translation>Invia</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="235"/>
+        <location filename="../qml/ChatRoomPage.qml" line="242"/>
         <source>Start Private Chat</source>
         <translation>Avvia chat privata</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="245"/>
+        <location filename="../qml/ChatRoomPage.qml" line="252"/>
         <source>Admit Code</source>
         <translation>Codice di ammissione</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="257"/>
+        <location filename="../qml/ChatRoomPage.qml" line="264"/>
         <source>Paste</source>
         <translation>Incolla</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="265"/>
+        <location filename="../qml/ChatRoomPage.qml" line="272"/>
         <source>Nick in This Room</source>
         <translation>Nick in questa stanza</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="275"/>
+        <location filename="../qml/ChatRoomPage.qml" line="282"/>
         <source>Leave this room?</source>
         <translation>Uscire da questa stanza?</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="277"/>
+        <location filename="../qml/ChatRoomPage.qml" line="284"/>
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>Il gateway lascia la stanza e questo telefono dimentica la sua chiave di membro.</translation>
     </message>
@@ -777,6 +788,177 @@
     </message>
 </context>
 <context>
+    <name>FriendChatPage</name>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="27"/>
+        <source>not a friend</source>
+        <translation>non è un amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="28"/>
+        <source>last seen %1</source>
+        <translation>visto l&apos;ultima volta %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="29"/>
+        <source>Request sent</source>
+        <translation>Richiesta inviata</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="29"/>
+        <source>Friend</source>
+        <translation>Amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="40"/>
+        <source>Clear Chat...</source>
+        <translation>Svuota chat...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="45"/>
+        <source>Remove Friend...</source>
+        <translation>Rimuovi amico...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="89"/>
+        <source>Message deleted</source>
+        <translation>Messaggio eliminato</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="98"/>
+        <source>Tap to write it again</source>
+        <translation>Tocca per riscriverlo</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="105"/>
+        <source>(edited)</source>
+        <translation>(modificato)</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="121"/>
+        <source>No messages yet</source>
+        <translation>Ancora nessun messaggio</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="122"/>
+        <source>Long-press your own message to edit or delete it. The core keeps the chat until it is restarted.</source>
+        <translation>Tieni premuto un tuo messaggio per modificarlo o eliminarlo. Il core conserva la chat fino al riavvio.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="140"/>
+        <source>Message</source>
+        <translation>Messaggio</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="158"/>
+        <source>Send</source>
+        <translation>Invia</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="180"/>
+        <source>Clear this chat?</source>
+        <translation>Svuotare questa chat?</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="185"/>
+        <source>The core forgets the messages of this chat. The other side keeps theirs.</source>
+        <translation>Il core dimentica i messaggi di questa chat. L&apos;altra parte conserva i suoi.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="194"/>
+        <source>Remove this friend?</source>
+        <translation>Rimuovere questo amico?</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsView</name>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="36"/>
+        <source>%1 asks to become your friend</source>
+        <translation>%1 chiede di diventare tuo amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="50"/>
+        <source>Accept</source>
+        <translation>Accetta</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="51"/>
+        <source>Decline</source>
+        <translation>Rifiuta</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="105"/>
+        <source>No friends yet</source>
+        <translation>Ancora nessun amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="105"/>
+        <source>The ed3k node is off</source>
+        <translation>Il nodo ed3k è disattivato</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="106"/>
+        <source>Add a friend with an ed3k:friend link, or send your own link to somebody.</source>
+        <translation>Aggiungi un amico con un link ed3k:friend o invia il tuo link a qualcuno.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="107"/>
+        <source>Turn it on under Core.</source>
+        <translation>Attivalo in Core.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="115"/>
+        <source>Message deleted</source>
+        <translation>Messaggio eliminato</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="117"/>
+        <source>You: %1</source>
+        <translation>Tu: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="119"/>
+        <source>last seen %1</source>
+        <translation>visto l&apos;ultima volta %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="119"/>
+        <source>Friend</source>
+        <translation>Amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="120"/>
+        <source>Request sent</source>
+        <translation>Richiesta inviata</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="128"/>
+        <source>Add Friend</source>
+        <translation>Aggiungi amico</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="140"/>
+        <source>Paste</source>
+        <translation>Incolla</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="141"/>
+        <source>Scan QR Code</source>
+        <translation>Scansiona codice QR</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="145"/>
+        <source>Request text (optional)</source>
+        <translation>Testo della richiesta (facoltativo)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="155"/>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
+        <translation>Inquadra il codice QR del link ed3k</translation>
+    </message>
+</context>
+<context>
     <name>ImageViewerPage</name>
     <message>
         <location filename="../qml/ImageViewerPage.qml" line="45"/>
@@ -835,72 +1017,77 @@
         <translation>Questo file non può essere aperto da qui</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="57"/>
+        <location filename="../qml/Main.qml" line="60"/>
         <source>Downloading %1</source>
         <translation>Download di %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="64"/>
+        <location filename="../qml/Main.qml" line="67"/>
         <source>Download finished: %1</source>
         <translation>Download completato: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="66"/>
+        <location filename="../qml/Main.qml" line="69"/>
         <source>Out of disk space: %1</source>
         <translation>Spazio su disco esaurito: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="79"/>
+        <location filename="../qml/Main.qml" line="82"/>
         <source>%1 in %2: %3</source>
         <translation>%1 in %2: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="99"/>
+        <location filename="../qml/Main.qml" line="91"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="111"/>
         <source>via ed3k</source>
         <translation>tramite ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="103"/>
+        <location filename="../qml/Main.qml" line="115"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>Connesso tramite il tunnel ed3k (nessun collegamento diretto al core)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="169"/>
+        <location filename="../qml/Main.qml" line="182"/>
         <source>Transfers</source>
         <translation>Trasferimenti</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="170"/>
+        <location filename="../qml/Main.qml" line="183"/>
         <source>Search</source>
         <translation>Cerca</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="171"/>
-        <source>Rooms (%1)</source>
-        <translation>Stanze (%1)</translation>
+        <location filename="../qml/Main.qml" line="186"/>
+        <source>Chat (%1)</source>
+        <translation>Chat (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="171"/>
-        <source>Rooms</source>
-        <translation>Stanze</translation>
+        <location filename="../qml/Main.qml" line="186"/>
+        <source>Chat</source>
+        <translation>Chat</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="172"/>
+        <location filename="../qml/Main.qml" line="188"/>
         <source>Shared</source>
         <translation>Condivisi</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Core</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="208"/>
         <source>Fetching file...</source>
         <translation>Recupero del file...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="194"/>
+        <location filename="../qml/Main.qml" line="210"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
@@ -911,6 +1098,43 @@
         <location filename="../src/platform/Platform.cpp" line="84"/>
         <source>Downloads</source>
         <translation>Download</translation>
+    </message>
+</context>
+<context>
+    <name>PostMenu</name>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="38"/>
+        <source>Reply</source>
+        <translation>Rispondi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="44"/>
+        <source>Edit...</source>
+        <translation>Modifica...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="50"/>
+        <source>Delete Message...</source>
+        <translation>Elimina messaggio...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="60"/>
+        <source>Edit Message</source>
+        <translation>Modifica messaggio</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="77"/>
+        <source>Delete Message</source>
+        <translation>Elimina messaggio</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="82"/>
+        <source>Delete this message for everyone?
+
+Other clients hide it, but anyone who already received it can keep it. Older clients keep showing it.</source>
+        <translation>Eliminare questo messaggio per tutti?
+
+Gli altri client lo nascondono, ma chi lo ha già ricevuto può conservarlo. I client meno recenti continuano a mostrarlo.</translation>
     </message>
 </context>
 <context>
@@ -1016,7 +1240,7 @@
     </message>
     <message>
         <location filename="../qml/RoomPage.qml" line="35"/>
-        <location filename="../qml/RoomPage.qml" line="230"/>
+        <location filename="../qml/RoomPage.qml" line="237"/>
         <source>Members</source>
         <translation>Membri</translation>
     </message>
@@ -1056,118 +1280,129 @@
         <translation>Questa chat privata ha più di due membri: qualcuno ha passato il link.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="113"/>
+        <location filename="../qml/RoomPage.qml" line="114"/>
         <source>earlier post</source>
         <translation>messaggio precedente</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="155"/>
+        <location filename="../qml/RoomPage.qml" line="114"/>
+        <location filename="../qml/RoomPage.qml" line="132"/>
+        <source>Message deleted</source>
+        <translation>Messaggio eliminato</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="140"/>
+        <source>(edited)</source>
+        <translation>(modificato)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="153"/>
         <source>No posts in the last day</source>
         <translation>Nessun messaggio nell&apos;ultimo giorno</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="156"/>
-        <source>Long-press a post to reply.</source>
-        <translation>Tieni premuto un messaggio per rispondere.</translation>
+        <location filename="../qml/RoomPage.qml" line="154"/>
+        <source>Long-press a post to reply, or to edit or delete your own.</source>
+        <translation>Tieni premuto un messaggio per rispondere, o per modificare o eliminare il tuo.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="165"/>
+        <location filename="../qml/RoomPage.qml" line="163"/>
         <source>Reply to %1</source>
         <translation>Rispondi a %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="185"/>
+        <location filename="../qml/RoomPage.qml" line="183"/>
         <source>Send a picture, a video or a file</source>
         <translation>Invia un&apos;immagine, un video o un file</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="186"/>
+        <location filename="../qml/RoomPage.qml" line="184"/>
         <source>This room takes no files</source>
         <translation>Questa stanza non accetta file</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="191"/>
+        <location filename="../qml/RoomPage.qml" line="189"/>
         <source>Message</source>
         <translation>Messaggio</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="210"/>
+        <location filename="../qml/RoomPage.qml" line="208"/>
         <source>Send</source>
         <translation>Invia</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="244"/>
+        <location filename="../qml/RoomPage.qml" line="251"/>
         <source>Start Private Chat</source>
         <translation>Avvia chat privata</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="253"/>
+        <location filename="../qml/RoomPage.qml" line="260"/>
         <source>Send to the Room</source>
         <translation>Invia alla stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="254"/>
-        <location filename="../qml/RoomPage.qml" line="256"/>
+        <location filename="../qml/RoomPage.qml" line="261"/>
+        <location filename="../qml/RoomPage.qml" line="263"/>
         <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
         <translation>Immagini e video (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="255"/>
+        <location filename="../qml/RoomPage.qml" line="262"/>
         <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
         <translation>File (*.txt *.nzb *.dlc *.torrent)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="255"/>
+        <location filename="../qml/RoomPage.qml" line="262"/>
         <source>All files (*)</source>
         <translation>Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="272"/>
+        <location filename="../qml/RoomPage.qml" line="279"/>
         <source>Download this file?</source>
         <translation>Scaricare questo file?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="283"/>
+        <location filename="../qml/RoomPage.qml" line="290"/>
         <source>Add to the core&apos;s downloads?</source>
         <translation>Aggiungere ai download del core?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="288"/>
+        <location filename="../qml/RoomPage.qml" line="295"/>
         <source>%1 goes to the core, which adds what it lists.</source>
         <translation>%1 va al core, che aggiunge ciò che elenca.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="297"/>
+        <location filename="../qml/RoomPage.qml" line="304"/>
         <source>Files and History</source>
         <translation>File e cronologia</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="309"/>
+        <location filename="../qml/RoomPage.qml" line="316"/>
         <source>Largest file (MiB, 0 = none)</source>
         <translation>File più grande (MiB, 0 = nessuno)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="317"/>
+        <location filename="../qml/RoomPage.qml" line="324"/>
         <source>History (hours)</source>
         <translation>Cronologia (ore)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="319"/>
+        <location filename="../qml/RoomPage.qml" line="326"/>
         <source>History (posts)</source>
         <translation>Cronologia (messaggi)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="323"/>
+        <location filename="../qml/RoomPage.qml" line="330"/>
         <source>Small files too (text, download lists)</source>
         <translation>Anche file piccoli (testo, elenchi di download)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="334"/>
+        <location filename="../qml/RoomPage.qml" line="341"/>
         <source>Nick in This Room</source>
         <translation>Nick in questa stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="343"/>
+        <location filename="../qml/RoomPage.qml" line="350"/>
         <source>Leave this room?</source>
         <translation>Uscire da questa stanza?</translation>
     </message>
@@ -1175,27 +1410,47 @@
 <context>
     <name>RoomsPage</name>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="30"/>
+        <location filename="../qml/RoomsPage.qml" line="40"/>
         <source>Rooms</source>
         <translation>Stanze</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="31"/>
+        <location filename="../qml/RoomsPage.qml" line="42"/>
+        <source>Friends (%1)</source>
+        <translation>Amici (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="42"/>
+        <source>Friends</source>
+        <translation>Amici</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="46"/>
         <source>Join</source>
         <translation>Entra</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="32"/>
+        <location filename="../qml/RoomsPage.qml" line="47"/>
         <source>New</source>
         <translation>Nuova</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="55"/>
+        <location filename="../qml/RoomsPage.qml" line="48"/>
+        <source>My Link</source>
+        <translation>Il mio link</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="49"/>
+        <source>Add</source>
+        <translation>Aggiungi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="80"/>
         <source>no members reached yet</source>
         <translation>nessun membro ancora raggiunto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/RoomsPage.qml" line="63"/>
+        <location filename="../qml/RoomsPage.qml" line="88"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n membro</numerusform>
@@ -1203,77 +1458,77 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="83"/>
+        <location filename="../qml/RoomsPage.qml" line="108"/>
         <source>No rooms yet</source>
         <translation>Ancora nessuna stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="83"/>
+        <location filename="../qml/RoomsPage.qml" line="108"/>
         <source>The ed3k node is off</source>
         <translation>Il nodo ed3k è disattivato</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="84"/>
+        <location filename="../qml/RoomsPage.qml" line="109"/>
         <source>Join a room with its ed3k:room link, or start one.</source>
         <translation>Entra in una stanza con il suo link ed3k:room, oppure creane una.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="85"/>
+        <location filename="../qml/RoomsPage.qml" line="110"/>
         <source>Turn it on under Core.</source>
         <translation>Attivalo in Core.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="94"/>
+        <location filename="../qml/RoomsPage.qml" line="119"/>
         <source>Join Room</source>
         <translation>Entra in una stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="105"/>
+        <location filename="../qml/RoomsPage.qml" line="130"/>
         <source>Paste</source>
         <translation>Incolla</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="106"/>
+        <location filename="../qml/RoomsPage.qml" line="131"/>
         <source>Your nick in this room</source>
         <translation>Il tuo nick in questa stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="114"/>
+        <location filename="../qml/RoomsPage.qml" line="139"/>
         <source>New Room</source>
         <translation>Nuova stanza</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="119"/>
+        <location filename="../qml/RoomsPage.qml" line="144"/>
         <source>Title</source>
         <translation>Titolo</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="120"/>
+        <location filename="../qml/RoomsPage.qml" line="145"/>
         <source>About (optional)</source>
         <translation>Descrizione (facoltativa)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="121"/>
+        <location filename="../qml/RoomsPage.qml" line="146"/>
         <source>Your nick</source>
         <translation>Il tuo nick</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="125"/>
+        <location filename="../qml/RoomsPage.qml" line="150"/>
         <source>Public: anyone with the link reads</source>
         <translation>Pubblica: chiunque abbia il link può leggere</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="126"/>
+        <location filename="../qml/RoomsPage.qml" line="151"/>
         <source>Private: secret link, sealed posts</source>
         <translation>Privata: link segreto, messaggi sigillati</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="127"/>
+        <location filename="../qml/RoomsPage.qml" line="152"/>
         <source>Closed: admitted members only</source>
         <translation>Chiusa: solo membri ammessi</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="129"/>
+        <location filename="../qml/RoomsPage.qml" line="154"/>
         <source>Moderated</source>
         <translation>Moderata</translation>
     </message>
@@ -1683,12 +1938,12 @@
     <name>main</name>
     <message>
         <location filename="../src/app/FinishCheck.cpp" line="100"/>
-        <location filename="../src/main.cpp" line="88"/>
+        <location filename="../src/main.cpp" line="90"/>
         <source>Download finished</source>
         <translation>Download completato</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="91"/>
+        <location filename="../src/main.cpp" line="93"/>
         <source>Out of disk space</source>
         <translation>Spazio su disco esaurito</translation>
     </message>
@@ -1734,188 +1989,198 @@
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="122"/>
+        <location filename="../src/chat/ChatController.cpp" line="124"/>
         <source>not a valid room link or admit code</source>
         <translation>link della stanza o codice di ammissione non valido</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="123"/>
+        <location filename="../src/chat/ChatController.cpp" line="125"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>non connesso al gateway, oppure manca la chiave della stanza</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="124"/>
+        <location filename="../src/chat/ChatController.cpp" line="126"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>le stanze sono disattivate sul nodo di questo telefono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="127"/>
         <source>too many rooms or posts</source>
         <translation>troppe stanze o messaggi</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="128"/>
         <source>error %1</source>
         <translation>errore %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="133"/>
+        <location filename="../src/chat/ChatController.cpp" line="135"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>il gateway è occupato o il limite è raggiunto</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="134"/>
+        <location filename="../src/chat/ChatController.cpp" line="136"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>non consentito (non ammesso o bandito)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="135"/>
+        <location filename="../src/chat/ChatController.cpp" line="137"/>
         <source>the gateway did not take the request</source>
         <translation>il gateway non ha accettato la richiesta</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="136"/>
+        <location filename="../src/chat/ChatController.cpp" line="138"/>
         <source>refused (%1)</source>
         <translation>rifiutato (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="216"/>
+        <location filename="../src/chat/ChatController.cpp" line="220"/>
         <source>Off</source>
         <translation>Disattivato</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="217"/>
+        <location filename="../src/chat/ChatController.cpp" line="221"/>
         <source>Connecting to the gateway...</source>
         <translation>Connessione al gateway...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="218"/>
+        <location filename="../src/chat/ChatController.cpp" line="222"/>
         <source>Creating the account (once, %1 %)</source>
         <translation>Creazione dell&apos;account (una volta, %1 %)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="219"/>
+        <location filename="../src/chat/ChatController.cpp" line="223"/>
         <source>Connected</source>
         <translation>Connesso</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="220"/>
+        <location filename="../src/chat/ChatController.cpp" line="224"/>
         <source>Offline, trying again</source>
         <translation>Offline, nuovo tentativo</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="220"/>
+        <location filename="../src/chat/ChatController.cpp" line="224"/>
         <source>Offline: %1</source>
         <translation>Offline: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="292"/>
+        <location filename="../src/chat/ChatController.cpp" line="296"/>
         <source>no ed3k node on this phone</source>
         <translation>nessun nodo ed3k su questo telefono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="337"/>
-        <location filename="../src/chat/ChatController.cpp" line="405"/>
+        <location filename="../src/chat/ChatController.cpp" line="341"/>
+        <location filename="../src/chat/ChatController.cpp" line="409"/>
         <source>Not a valid admit code</source>
         <translation>Codice di ammissione non valido</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="355"/>
+        <location filename="../src/chat/ChatController.cpp" line="359"/>
         <source>No ed3k node on this phone</source>
         <translation>Nessun nodo ed3k su questo telefono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="365"/>
-        <location filename="../src/chat/ChatController.cpp" line="580"/>
+        <location filename="../src/chat/ChatController.cpp" line="369"/>
+        <location filename="../src/chat/ChatController.cpp" line="595"/>
         <source>Not joined: %1</source>
         <translation>Non entrato: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="411"/>
+        <location filename="../src/chat/ChatController.cpp" line="415"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>Questo codice di ammissione è per una stanza non aperta qui: entra con il suo link e il codice</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="419"/>
+        <location filename="../src/chat/ChatController.cpp" line="423"/>
         <source>Admit code taken</source>
         <translation>Codice di ammissione accettato</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="493"/>
+        <location filename="../src/chat/ChatController.cpp" line="496"/>
         <source>Not sent: %1</source>
         <translation>Non inviato: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="543"/>
-        <location filename="../src/chat/ChatController.cpp" line="550"/>
+        <location filename="../src/chat/ChatController.cpp" line="558"/>
+        <location filename="../src/chat/ChatController.cpp" line="565"/>
         <source>Not started: %1</source>
         <translation>Non avviato: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="549"/>
+        <location filename="../src/chat/ChatController.cpp" line="564"/>
         <source>This member takes no private messages</source>
         <translation>Questo membro non accetta messaggi privati</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="556"/>
+        <location filename="../src/chat/ChatController.cpp" line="571"/>
         <source>Private chat</source>
         <translation>Chat privata</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="556"/>
-        <location filename="../src/chat/ChatController.cpp" line="589"/>
+        <location filename="../src/chat/ChatController.cpp" line="571"/>
+        <location filename="../src/chat/ChatController.cpp" line="604"/>
         <source>%1 (private)</source>
         <translation>%1 (privata)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="648"/>
+        <location filename="../src/chat/ChatController.cpp" line="663"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="648"/>
-        <location filename="../src/chat/ChatController.cpp" line="822"/>
+        <location filename="../src/chat/ChatController.cpp" line="663"/>
+        <location filename="../src/chat/ChatController.cpp" line="859"/>
         <source>Room</source>
         <translation>Stanza</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="652"/>
+        <location filename="../src/chat/ChatController.cpp" line="667"/>
         <source>Gateway: %1</source>
         <translation>Gateway: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="657"/>
+        <location filename="../src/chat/ChatController.cpp" line="672"/>
         <source>the gateway dropped the account</source>
         <translation>il gateway ha rimosso l&apos;account</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="822"/>
+        <location filename="../src/chat/ChatController.cpp" line="859"/>
         <source>%1: you were banned</source>
         <translation>%1: sei stato bandito</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="918"/>
+        <location filename="../src/chat/ChatController.cpp" line="955"/>
         <source>A room was not held: %1</source>
         <translation>Una stanza non è stata mantenuta: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="934"/>
+        <location filename="../src/chat/ChatController.cpp" line="971"/>
         <source>no gateway</source>
         <translation>nessun gateway</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="971"/>
+        <location filename="../src/chat/ChatController.cpp" line="1008"/>
         <source>no node key</source>
         <translation>nessuna chiave del nodo</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="996"/>
+        <location filename="../src/chat/ChatController.cpp" line="1033"/>
         <source>the account puzzle failed</source>
         <translation>l&apos;enigma dell&apos;account non è riuscito</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="250"/>
-        <location filename="../src/chat/ChatController.cpp" line="1158"/>
+        <location filename="../src/chat/ChatController.cpp" line="1181"/>
+        <source>Too late to change this message</source>
+        <translation>Troppo tardi per cambiare questo messaggio</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1182"/>
+        <source>Not changed: %1</source>
+        <translation>Non modificato: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="254"/>
+        <location filename="../src/chat/ChatController.cpp" line="1311"/>
         <source>Unnamed room</source>
         <translation>Stanza senza nome</translation>
     </message>
@@ -2045,6 +2310,104 @@
     </message>
 </context>
 <context>
+    <name>qdonkey::FriendsController</name>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="132"/>
+        <source>Not delivered: the peer does not chat</source>
+        <translation>Non consegnato: il peer non accetta chat</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="133"/>
+        <source>Not delivered: refused, try again in %1 s</source>
+        <translation>Non consegnato: rifiutato, riprova tra %1 s</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="133"/>
+        <source>Not delivered: refused</source>
+        <translation>Non consegnato: rifiutato</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="134"/>
+        <source>Not delivered: not reachable</source>
+        <translation>Non consegnato: non raggiungibile</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="135"/>
+        <source>Not delivered</source>
+        <translation>Non consegnato</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="180"/>
+        <source>Friend link copied. Whoever has it can ask to be your friend.</source>
+        <translation>Link amico copiato. Chi lo possiede può chiedere di diventare tuo amico.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="233"/>
+        <source>%1 asks to become your friend</source>
+        <translation>%1 chiede di diventare tuo amico</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="242"/>
+        <source>Looking for the friend...</source>
+        <translation>Ricerca dell&apos;amico...</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="250"/>
+        <source>The message was not changed: the peer did not get it</source>
+        <translation>Il messaggio non è stato modificato: il peer non ha ricevuto la modifica</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="360"/>
+        <source>Not changed: %1</source>
+        <translation>Non modificato: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="454"/>
+        <source>ed3k %1</source>
+        <translation>ed3k %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="461"/>
+        <source>The ed3k node is not running.</source>
+        <translation>Il nodo ed3k non è in esecuzione.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="462"/>
+        <source>The message is too long.</source>
+        <translation>Il messaggio è troppo lungo.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="463"/>
+        <source>ed3k error %1.</source>
+        <translation>Errore ed3k %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="471"/>
+        <source>The ed3k link is invalid.</source>
+        <translation>Il link ed3k non è valido.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="472"/>
+        <source>The message is too long (at most 96 bytes).</source>
+        <translation>Il messaggio è troppo lungo (al massimo 96 byte).</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="473"/>
+        <source>ed3k friends are switched off.</source>
+        <translation>Gli amici ed3k sono disattivati.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="474"/>
+        <source>This is your own ed3k link.</source>
+        <translation>Questo è il tuo link ed3k.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="475"/>
+        <source>Too many ed3k friends (at most 64).</source>
+        <translation>Troppi amici ed3k (al massimo 64).</translation>
+    </message>
+</context>
+<context>
     <name>qdonkey::RoomMediaController</name>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="125"/>
@@ -2097,52 +2460,57 @@
 <context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="67"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="71"/>
         <source>Unnamed room</source>
         <translation>Stanza senza nome</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="391"/>
+        <source>Not changed: %1</source>
+        <translation>Non modificato: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomsController.cpp" line="449"/>
         <source>You re-joined the room as %1</source>
         <translation>Sei rientrato nella stanza come %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="449"/>
         <source>You joined the room as %1</source>
         <translation>Sei entrato nella stanza come %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="412"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="452"/>
         <source>%1 was banned</source>
         <translation>%1 è stato bannato</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="414"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="454"/>
         <source>Room key of generation %1 taken</source>
         <translation>Chiave della stanza di generazione %1 ricevuta</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="416"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="456"/>
         <source>The room key of generation %1 is missing: posting waits for a moderator</source>
         <translation>Manca la chiave della stanza di generazione %1: i messaggi attendono un moderatore</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="418"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="458"/>
         <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>La chiave della stanza di un moderatore (generazione %1) non si apre</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="422"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="462"/>
         <source>This room is closed and you are not admitted yet. Send your member key (room menu › Copy My Member Key) to a moderator</source>
         <translation>Questa stanza è chiusa e non sei ancora ammesso. Invia la tua chiave membro (menu della stanza › Copia la mia chiave membro) a un moderatore</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="425"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="465"/>
         <source>A member refused us: banned in this room</source>
         <translation>Un membro ci ha rifiutati: bannati in questa stanza</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="428"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="468"/>
         <source>A member sent a bad item</source>
         <translation>Un membro ha inviato un elemento non valido</translation>
     </message>
@@ -2195,7 +2563,7 @@
     <message>
         <location filename="../src/controllers/StatusController.cpp" line="88"/>
         <source>%1 credits</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 crediti</translation>
     </message>
     <message>
         <location filename="../src/controllers/StatusController.cpp" line="90"/>

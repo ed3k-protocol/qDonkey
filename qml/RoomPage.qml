@@ -110,7 +110,8 @@ Page {
                         }
                         Label {
                             visible: (post.row.replyTo || "").length > 0
-                            text: "↩ " + (Rooms.posts.byKey(post.row.replyTo).text || qsTr("earlier post"))
+                            readonly property var target: Rooms.posts.revision >= 0 ? Rooms.posts.byKey(post.row.replyTo || "") : ({})
+                            text: "↩ " + (target.retracted ? qsTr("Message deleted") : target.text || qsTr("earlier post"))
                             elide: Text.ElideRight
                             opacity: 0.6
                             font.pixelSize: 12
@@ -128,32 +129,29 @@ Page {
                         }
                         Label {
                             visible: text.length > 0
-                            text: post.row.text
+                            text: post.row.retracted ? qsTr("Message deleted") : post.row.text
+                            font.italic: post.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
                             color: post.row.mine ? palette.highlightedText : palette.text
                             Layout.maximumWidth: post.width * 0.8 - 20
                         }
                         Label {
-                            text: Fmt.time(post.row.sent)
+                            text: (post.row.edited && !post.row.retracted ? qsTr("(edited)") + "  " : "") + Fmt.time(post.row.sent)
                             font.pixelSize: 10
                             opacity: 0.6
                             Layout.alignment: Qt.AlignRight
                         }
                     }
                     TapHandler {
-                        onLongPressed: {
-                            page.replyTo = post.row.id
-                            page.replyNick = post.row.nick || ""
-                            input.forceActiveFocus()
-                        }
+                        onLongPressed: postMenu.show(post.row, bubble)
                     }
                 }
             }
             EmptyState {
                 visible: posts.count === 0
                 title: qsTr("No posts in the last day")
-                hint: qsTr("Long-press a post to reply.")
+                hint: qsTr("Long-press a post to reply, or to edit or delete your own.")
             }
             ScrollIndicator.vertical: ScrollIndicator {}
         }
@@ -216,6 +214,15 @@ Page {
         }
     }
 
+    PostMenu {
+        id: postMenu
+        source: Rooms
+        onReplyRequested: (row) => {
+            page.replyTo = row.id
+            page.replyNick = row.nick || ""
+            input.forceActiveFocus()
+        }
+    }
     PrivateChatDialog { id: privateChatDialog; source: Rooms }
     WithoutInfoDialog { source: Rooms; onKept: (text) => { if (input.text.length === 0) input.text = text } }
 

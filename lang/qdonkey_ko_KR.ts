@@ -199,7 +199,7 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="37"/>
-        <location filename="../qml/ChatRoomPage.qml" line="221"/>
+        <location filename="../qml/ChatRoomPage.qml" line="228"/>
         <source>Members</source>
         <translation>멤버</translation>
     </message>
@@ -251,62 +251,73 @@
         <translation>이 비공개 채팅에 두 명보다 많은 멤버가 있습니다. 누군가 링크를 전달했습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="132"/>
+        <location filename="../qml/ChatRoomPage.qml" line="133"/>
         <source>earlier post</source>
         <translation>이전 게시물</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="163"/>
+        <location filename="../qml/ChatRoomPage.qml" line="133"/>
+        <location filename="../qml/ChatRoomPage.qml" line="140"/>
+        <source>Message deleted</source>
+        <translation>삭제된 메시지</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="148"/>
+        <source>(edited)</source>
+        <translation>(편집됨)</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="161"/>
         <source>No posts yet</source>
         <translation>아직 게시물이 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="164"/>
-        <source>Long-press a post to reply.</source>
-        <translation>게시물을 길게 눌러 답장하세요.</translation>
+        <location filename="../qml/ChatRoomPage.qml" line="162"/>
+        <source>Long-press a post to reply, or to edit or delete your own.</source>
+        <translation>게시물을 길게 눌러 답장하거나, 내 게시물을 편집 또는 삭제하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="173"/>
+        <location filename="../qml/ChatRoomPage.qml" line="171"/>
         <source>Reply to %1</source>
         <translation>%1에게 답장</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="182"/>
+        <location filename="../qml/ChatRoomPage.qml" line="180"/>
         <source>Message</source>
         <translation>메시지</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="201"/>
+        <location filename="../qml/ChatRoomPage.qml" line="199"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="235"/>
+        <location filename="../qml/ChatRoomPage.qml" line="242"/>
         <source>Start Private Chat</source>
         <translation>비공개 채팅 시작</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="245"/>
+        <location filename="../qml/ChatRoomPage.qml" line="252"/>
         <source>Admit Code</source>
         <translation>입장 코드</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="257"/>
+        <location filename="../qml/ChatRoomPage.qml" line="264"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="265"/>
+        <location filename="../qml/ChatRoomPage.qml" line="272"/>
         <source>Nick in This Room</source>
         <translation>이 방에서의 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="275"/>
+        <location filename="../qml/ChatRoomPage.qml" line="282"/>
         <source>Leave this room?</source>
         <translation>이 방을 나갈까요?</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="277"/>
+        <location filename="../qml/ChatRoomPage.qml" line="284"/>
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>게이트웨이가 방을 내려놓고 이 휴대폰은 멤버 키를 잊습니다.</translation>
     </message>
@@ -774,6 +785,177 @@
     </message>
 </context>
 <context>
+    <name>FriendChatPage</name>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="27"/>
+        <source>not a friend</source>
+        <translation>친구 아님</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="28"/>
+        <source>last seen %1</source>
+        <translation>마지막 접속 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="29"/>
+        <source>Request sent</source>
+        <translation>요청 보냄</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="29"/>
+        <source>Friend</source>
+        <translation>친구</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="40"/>
+        <source>Clear Chat...</source>
+        <translation>대화 지우기...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="45"/>
+        <source>Remove Friend...</source>
+        <translation>친구 삭제...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="89"/>
+        <source>Message deleted</source>
+        <translation>삭제된 메시지</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="98"/>
+        <source>Tap to write it again</source>
+        <translation>탭하여 다시 작성</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="105"/>
+        <source>(edited)</source>
+        <translation>(편집됨)</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="121"/>
+        <source>No messages yet</source>
+        <translation>아직 메시지가 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="122"/>
+        <source>Long-press your own message to edit or delete it. The core keeps the chat until it is restarted.</source>
+        <translation>내 메시지를 길게 누르면 편집하거나 삭제할 수 있습니다. 코어는 다시 시작될 때까지 대화를 보관합니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="140"/>
+        <source>Message</source>
+        <translation>메시지</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="158"/>
+        <source>Send</source>
+        <translation>보내기</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="180"/>
+        <source>Clear this chat?</source>
+        <translation>이 대화를 지울까요?</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="185"/>
+        <source>The core forgets the messages of this chat. The other side keeps theirs.</source>
+        <translation>코어가 이 대화의 메시지를 지웁니다. 상대방의 메시지는 남습니다.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="194"/>
+        <source>Remove this friend?</source>
+        <translation>이 친구를 삭제할까요?</translation>
+    </message>
+</context>
+<context>
+    <name>FriendsView</name>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="36"/>
+        <source>%1 asks to become your friend</source>
+        <translation>%1 님이 친구가 되고 싶어 합니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="50"/>
+        <source>Accept</source>
+        <translation>수락</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="51"/>
+        <source>Decline</source>
+        <translation>거절</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="105"/>
+        <source>No friends yet</source>
+        <translation>아직 친구가 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="105"/>
+        <source>The ed3k node is off</source>
+        <translation>ed3k 노드가 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="106"/>
+        <source>Add a friend with an ed3k:friend link, or send your own link to somebody.</source>
+        <translation>ed3k:friend 링크로 친구를 추가하거나 내 링크를 보내세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="107"/>
+        <source>Turn it on under Core.</source>
+        <translation>코어에서 켜세요.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="115"/>
+        <source>Message deleted</source>
+        <translation>삭제된 메시지</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="117"/>
+        <source>You: %1</source>
+        <translation>나: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="119"/>
+        <source>last seen %1</source>
+        <translation>마지막 접속 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="119"/>
+        <source>Friend</source>
+        <translation>친구</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="120"/>
+        <source>Request sent</source>
+        <translation>요청 보냄</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="128"/>
+        <source>Add Friend</source>
+        <translation>친구 추가</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="140"/>
+        <source>Paste</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="141"/>
+        <source>Scan QR Code</source>
+        <translation>QR 코드 스캔</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="145"/>
+        <source>Request text (optional)</source>
+        <translation>요청 문구(선택 사항)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FriendsView.qml" line="155"/>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
+        <translation>카메라를 ed3k 링크의 QR 코드에 향하세요</translation>
+    </message>
+</context>
+<context>
     <name>ImageViewerPage</name>
     <message>
         <location filename="../qml/ImageViewerPage.qml" line="45"/>
@@ -832,72 +1014,77 @@
         <translation>이 파일은 여기서 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="57"/>
+        <location filename="../qml/Main.qml" line="60"/>
         <source>Downloading %1</source>
         <translation>%1 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="64"/>
+        <location filename="../qml/Main.qml" line="67"/>
         <source>Download finished: %1</source>
         <translation>다운로드 완료: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="66"/>
+        <location filename="../qml/Main.qml" line="69"/>
         <source>Out of disk space: %1</source>
         <translation>디스크 공간 부족: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="79"/>
+        <location filename="../qml/Main.qml" line="82"/>
         <source>%1 in %2: %3</source>
         <translation>%2의 %1: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="99"/>
+        <location filename="../qml/Main.qml" line="91"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="111"/>
         <source>via ed3k</source>
         <translation>ed3k 경유</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="103"/>
+        <location filename="../qml/Main.qml" line="115"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>ed3k 터널로 연결됨 (코어에 직접 연결 없음)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="169"/>
+        <location filename="../qml/Main.qml" line="182"/>
         <source>Transfers</source>
         <translation>전송</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="170"/>
+        <location filename="../qml/Main.qml" line="183"/>
         <source>Search</source>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="171"/>
-        <source>Rooms (%1)</source>
-        <translation>방 (%1)</translation>
+        <location filename="../qml/Main.qml" line="186"/>
+        <source>Chat (%1)</source>
+        <translation>채팅 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="171"/>
-        <source>Rooms</source>
-        <translation>방</translation>
+        <location filename="../qml/Main.qml" line="186"/>
+        <source>Chat</source>
+        <translation>채팅</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="172"/>
+        <location filename="../qml/Main.qml" line="188"/>
         <source>Shared</source>
         <translation>공유</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Core</source>
         <translation>코어</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="208"/>
         <source>Fetching file...</source>
         <translation>파일 가져오는 중...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="194"/>
+        <location filename="../qml/Main.qml" line="210"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -908,6 +1095,43 @@
         <location filename="../src/platform/Platform.cpp" line="84"/>
         <source>Downloads</source>
         <translation>다운로드</translation>
+    </message>
+</context>
+<context>
+    <name>PostMenu</name>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="38"/>
+        <source>Reply</source>
+        <translation>답장</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="44"/>
+        <source>Edit...</source>
+        <translation>편집...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="50"/>
+        <source>Delete Message...</source>
+        <translation>메시지 삭제...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="60"/>
+        <source>Edit Message</source>
+        <translation>메시지 편집</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="77"/>
+        <source>Delete Message</source>
+        <translation>메시지 삭제</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PostMenu.qml" line="82"/>
+        <source>Delete this message for everyone?
+
+Other clients hide it, but anyone who already received it can keep it. Older clients keep showing it.</source>
+        <translation>이 메시지를 모두에게서 삭제하시겠습니까?
+
+다른 클라이언트에서는 숨겨지지만 이미 받은 사람은 보관할 수 있습니다. 이전 버전 클라이언트에는 계속 표시됩니다.</translation>
     </message>
 </context>
 <context>
@@ -1012,7 +1236,7 @@
     </message>
     <message>
         <location filename="../qml/RoomPage.qml" line="35"/>
-        <location filename="../qml/RoomPage.qml" line="230"/>
+        <location filename="../qml/RoomPage.qml" line="237"/>
         <source>Members</source>
         <translation>멤버</translation>
     </message>
@@ -1052,118 +1276,129 @@
         <translation>이 비공개 채팅에 두 명보다 많은 멤버가 있습니다. 누군가 링크를 전달했습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="113"/>
+        <location filename="../qml/RoomPage.qml" line="114"/>
         <source>earlier post</source>
         <translation>이전 게시물</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="155"/>
+        <location filename="../qml/RoomPage.qml" line="114"/>
+        <location filename="../qml/RoomPage.qml" line="132"/>
+        <source>Message deleted</source>
+        <translation>삭제된 메시지</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="140"/>
+        <source>(edited)</source>
+        <translation>(편집됨)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="153"/>
         <source>No posts in the last day</source>
         <translation>지난 하루 동안 게시물 없음</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="156"/>
-        <source>Long-press a post to reply.</source>
-        <translation>게시물을 길게 눌러 답장하세요.</translation>
+        <location filename="../qml/RoomPage.qml" line="154"/>
+        <source>Long-press a post to reply, or to edit or delete your own.</source>
+        <translation>게시물을 길게 눌러 답장하거나, 내 게시물을 편집 또는 삭제하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="165"/>
+        <location filename="../qml/RoomPage.qml" line="163"/>
         <source>Reply to %1</source>
         <translation>%1에게 답장</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="185"/>
+        <location filename="../qml/RoomPage.qml" line="183"/>
         <source>Send a picture, a video or a file</source>
         <translation>사진, 동영상 또는 파일 보내기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="186"/>
+        <location filename="../qml/RoomPage.qml" line="184"/>
         <source>This room takes no files</source>
         <translation>이 방은 파일을 받지 않습니다</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="191"/>
+        <location filename="../qml/RoomPage.qml" line="189"/>
         <source>Message</source>
         <translation>메시지</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="210"/>
+        <location filename="../qml/RoomPage.qml" line="208"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="244"/>
+        <location filename="../qml/RoomPage.qml" line="251"/>
         <source>Start Private Chat</source>
         <translation>비공개 채팅 시작</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="253"/>
+        <location filename="../qml/RoomPage.qml" line="260"/>
         <source>Send to the Room</source>
         <translation>방에 보내기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="254"/>
-        <location filename="../qml/RoomPage.qml" line="256"/>
+        <location filename="../qml/RoomPage.qml" line="261"/>
+        <location filename="../qml/RoomPage.qml" line="263"/>
         <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
         <translation>사진 및 동영상 (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="255"/>
+        <location filename="../qml/RoomPage.qml" line="262"/>
         <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
         <translation>파일 (*.txt *.nzb *.dlc *.torrent)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="255"/>
+        <location filename="../qml/RoomPage.qml" line="262"/>
         <source>All files (*)</source>
         <translation>모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="272"/>
+        <location filename="../qml/RoomPage.qml" line="279"/>
         <source>Download this file?</source>
         <translation>이 파일을 다운로드할까요?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="283"/>
+        <location filename="../qml/RoomPage.qml" line="290"/>
         <source>Add to the core&apos;s downloads?</source>
         <translation>코어의 다운로드에 추가할까요?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="288"/>
+        <location filename="../qml/RoomPage.qml" line="295"/>
         <source>%1 goes to the core, which adds what it lists.</source>
         <translation>%1은(는) 코어로 전송되며, 코어가 목록에 있는 항목을 추가합니다.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="297"/>
+        <location filename="../qml/RoomPage.qml" line="304"/>
         <source>Files and History</source>
         <translation>파일 및 기록</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="309"/>
+        <location filename="../qml/RoomPage.qml" line="316"/>
         <source>Largest file (MiB, 0 = none)</source>
         <translation>최대 파일 (MiB, 0 = 없음)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="317"/>
+        <location filename="../qml/RoomPage.qml" line="324"/>
         <source>History (hours)</source>
         <translation>기록 (시간)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="319"/>
+        <location filename="../qml/RoomPage.qml" line="326"/>
         <source>History (posts)</source>
         <translation>기록 (게시물)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="323"/>
+        <location filename="../qml/RoomPage.qml" line="330"/>
         <source>Small files too (text, download lists)</source>
         <translation>작은 파일도 (텍스트, 다운로드 목록)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="334"/>
+        <location filename="../qml/RoomPage.qml" line="341"/>
         <source>Nick in This Room</source>
         <translation>이 방에서의 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="343"/>
+        <location filename="../qml/RoomPage.qml" line="350"/>
         <source>Leave this room?</source>
         <translation>이 방을 나갈까요?</translation>
     </message>
@@ -1171,104 +1406,124 @@
 <context>
     <name>RoomsPage</name>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="30"/>
+        <location filename="../qml/RoomsPage.qml" line="40"/>
         <source>Rooms</source>
         <translation>방</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="31"/>
+        <location filename="../qml/RoomsPage.qml" line="42"/>
+        <source>Friends (%1)</source>
+        <translation>친구 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="42"/>
+        <source>Friends</source>
+        <translation>친구</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="46"/>
         <source>Join</source>
         <translation>참여</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="32"/>
+        <location filename="../qml/RoomsPage.qml" line="47"/>
         <source>New</source>
         <translation>새로 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="55"/>
+        <location filename="../qml/RoomsPage.qml" line="48"/>
+        <source>My Link</source>
+        <translation>내 링크</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="49"/>
+        <source>Add</source>
+        <translation>추가</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomsPage.qml" line="80"/>
         <source>no members reached yet</source>
         <translation>아직 연결된 멤버 없음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/RoomsPage.qml" line="63"/>
+        <location filename="../qml/RoomsPage.qml" line="88"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="83"/>
+        <location filename="../qml/RoomsPage.qml" line="108"/>
         <source>No rooms yet</source>
         <translation>아직 방이 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="83"/>
+        <location filename="../qml/RoomsPage.qml" line="108"/>
         <source>The ed3k node is off</source>
         <translation>ed3k 노드가 꺼져 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="84"/>
+        <location filename="../qml/RoomsPage.qml" line="109"/>
         <source>Join a room with its ed3k:room link, or start one.</source>
         <translation>ed3k:room 링크로 방에 참여하거나 새로 만드세요.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="85"/>
+        <location filename="../qml/RoomsPage.qml" line="110"/>
         <source>Turn it on under Core.</source>
         <translation>코어에서 켜세요.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="94"/>
+        <location filename="../qml/RoomsPage.qml" line="119"/>
         <source>Join Room</source>
         <translation>방 참여</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="105"/>
+        <location filename="../qml/RoomsPage.qml" line="130"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="106"/>
+        <location filename="../qml/RoomsPage.qml" line="131"/>
         <source>Your nick in this room</source>
         <translation>이 방에서 사용할 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="114"/>
+        <location filename="../qml/RoomsPage.qml" line="139"/>
         <source>New Room</source>
         <translation>새 방</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="119"/>
+        <location filename="../qml/RoomsPage.qml" line="144"/>
         <source>Title</source>
         <translation>제목</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="120"/>
+        <location filename="../qml/RoomsPage.qml" line="145"/>
         <source>About (optional)</source>
         <translation>소개 (선택)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="121"/>
+        <location filename="../qml/RoomsPage.qml" line="146"/>
         <source>Your nick</source>
         <translation>내 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="125"/>
+        <location filename="../qml/RoomsPage.qml" line="150"/>
         <source>Public: anyone with the link reads</source>
         <translation>공개: 링크가 있는 누구나 읽기 가능</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="126"/>
+        <location filename="../qml/RoomsPage.qml" line="151"/>
         <source>Private: secret link, sealed posts</source>
         <translation>비공개: 비밀 링크, 봉인된 게시물</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="127"/>
+        <location filename="../qml/RoomsPage.qml" line="152"/>
         <source>Closed: admitted members only</source>
         <translation>폐쇄: 승인된 멤버만</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="129"/>
+        <location filename="../qml/RoomsPage.qml" line="154"/>
         <source>Moderated</source>
         <translation>모더레이션</translation>
     </message>
@@ -1677,12 +1932,12 @@
     <name>main</name>
     <message>
         <location filename="../src/app/FinishCheck.cpp" line="100"/>
-        <location filename="../src/main.cpp" line="88"/>
+        <location filename="../src/main.cpp" line="90"/>
         <source>Download finished</source>
         <translation>다운로드 완료</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="91"/>
+        <location filename="../src/main.cpp" line="93"/>
         <source>Out of disk space</source>
         <translation>디스크 공간 부족</translation>
     </message>
@@ -1728,188 +1983,198 @@
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="122"/>
+        <location filename="../src/chat/ChatController.cpp" line="124"/>
         <source>not a valid room link or admit code</source>
         <translation>올바른 방 링크나 입장 코드가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="123"/>
+        <location filename="../src/chat/ChatController.cpp" line="125"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>게이트웨이에 연결되지 않았거나 방 키가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="124"/>
+        <location filename="../src/chat/ChatController.cpp" line="126"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>이 휴대폰의 노드에서 방이 꺼져 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="127"/>
         <source>too many rooms or posts</source>
         <translation>방이나 게시물이 너무 많습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="128"/>
         <source>error %1</source>
         <translation>오류 %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="133"/>
+        <location filename="../src/chat/ChatController.cpp" line="135"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>게이트웨이가 바쁘거나 한도에 도달했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="134"/>
+        <location filename="../src/chat/ChatController.cpp" line="136"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>허용되지 않음 (미승인 또는 차단)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="135"/>
+        <location filename="../src/chat/ChatController.cpp" line="137"/>
         <source>the gateway did not take the request</source>
         <translation>게이트웨이가 요청을 받지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="136"/>
+        <location filename="../src/chat/ChatController.cpp" line="138"/>
         <source>refused (%1)</source>
         <translation>거부됨 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="216"/>
+        <location filename="../src/chat/ChatController.cpp" line="220"/>
         <source>Off</source>
         <translation>끔</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="217"/>
+        <location filename="../src/chat/ChatController.cpp" line="221"/>
         <source>Connecting to the gateway...</source>
         <translation>게이트웨이에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="218"/>
+        <location filename="../src/chat/ChatController.cpp" line="222"/>
         <source>Creating the account (once, %1 %)</source>
         <translation>계정 만드는 중 (한 번, %1 %)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="219"/>
+        <location filename="../src/chat/ChatController.cpp" line="223"/>
         <source>Connected</source>
         <translation>연결됨</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="220"/>
+        <location filename="../src/chat/ChatController.cpp" line="224"/>
         <source>Offline, trying again</source>
         <translation>오프라인, 다시 시도 중</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="220"/>
+        <location filename="../src/chat/ChatController.cpp" line="224"/>
         <source>Offline: %1</source>
         <translation>오프라인: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="292"/>
+        <location filename="../src/chat/ChatController.cpp" line="296"/>
         <source>no ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="337"/>
-        <location filename="../src/chat/ChatController.cpp" line="405"/>
+        <location filename="../src/chat/ChatController.cpp" line="341"/>
+        <location filename="../src/chat/ChatController.cpp" line="409"/>
         <source>Not a valid admit code</source>
         <translation>올바른 입장 코드가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="355"/>
+        <location filename="../src/chat/ChatController.cpp" line="359"/>
         <source>No ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="365"/>
-        <location filename="../src/chat/ChatController.cpp" line="580"/>
+        <location filename="../src/chat/ChatController.cpp" line="369"/>
+        <location filename="../src/chat/ChatController.cpp" line="595"/>
         <source>Not joined: %1</source>
         <translation>참여하지 못함: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="411"/>
+        <location filename="../src/chat/ChatController.cpp" line="415"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>이 입장 코드는 여기서 참여하지 않은 방의 것입니다: 링크와 코드로 참여하세요</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="419"/>
+        <location filename="../src/chat/ChatController.cpp" line="423"/>
         <source>Admit code taken</source>
         <translation>입장 코드를 받았습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="493"/>
+        <location filename="../src/chat/ChatController.cpp" line="496"/>
         <source>Not sent: %1</source>
         <translation>보내지 못함: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="543"/>
-        <location filename="../src/chat/ChatController.cpp" line="550"/>
+        <location filename="../src/chat/ChatController.cpp" line="558"/>
+        <location filename="../src/chat/ChatController.cpp" line="565"/>
         <source>Not started: %1</source>
         <translation>시작 안 됨: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="549"/>
+        <location filename="../src/chat/ChatController.cpp" line="564"/>
         <source>This member takes no private messages</source>
         <translation>이 멤버는 비공개 메시지를 받지 않습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="556"/>
+        <location filename="../src/chat/ChatController.cpp" line="571"/>
         <source>Private chat</source>
         <translation>비공개 채팅</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="556"/>
-        <location filename="../src/chat/ChatController.cpp" line="589"/>
+        <location filename="../src/chat/ChatController.cpp" line="571"/>
+        <location filename="../src/chat/ChatController.cpp" line="604"/>
         <source>%1 (private)</source>
         <translation>%1(비공개)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="648"/>
+        <location filename="../src/chat/ChatController.cpp" line="663"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="648"/>
-        <location filename="../src/chat/ChatController.cpp" line="822"/>
+        <location filename="../src/chat/ChatController.cpp" line="663"/>
+        <location filename="../src/chat/ChatController.cpp" line="859"/>
         <source>Room</source>
         <translation>방</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="652"/>
+        <location filename="../src/chat/ChatController.cpp" line="667"/>
         <source>Gateway: %1</source>
         <translation>게이트웨이: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="657"/>
+        <location filename="../src/chat/ChatController.cpp" line="672"/>
         <source>the gateway dropped the account</source>
         <translation>게이트웨이가 계정을 삭제했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="822"/>
+        <location filename="../src/chat/ChatController.cpp" line="859"/>
         <source>%1: you were banned</source>
         <translation>%1: 차단되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="918"/>
+        <location filename="../src/chat/ChatController.cpp" line="955"/>
         <source>A room was not held: %1</source>
         <translation>방이 유지되지 않았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="934"/>
+        <location filename="../src/chat/ChatController.cpp" line="971"/>
         <source>no gateway</source>
         <translation>게이트웨이 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="971"/>
+        <location filename="../src/chat/ChatController.cpp" line="1008"/>
         <source>no node key</source>
         <translation>노드 키 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="996"/>
+        <location filename="../src/chat/ChatController.cpp" line="1033"/>
         <source>the account puzzle failed</source>
         <translation>계정 퍼즐에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="250"/>
-        <location filename="../src/chat/ChatController.cpp" line="1158"/>
+        <location filename="../src/chat/ChatController.cpp" line="1181"/>
+        <source>Too late to change this message</source>
+        <translation>이 메시지를 변경하기에는 너무 늦었습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1182"/>
+        <source>Not changed: %1</source>
+        <translation>변경되지 않음: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="254"/>
+        <location filename="../src/chat/ChatController.cpp" line="1311"/>
         <source>Unnamed room</source>
         <translation>이름 없는 방</translation>
     </message>
@@ -2039,6 +2304,104 @@
     </message>
 </context>
 <context>
+    <name>qdonkey::FriendsController</name>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="132"/>
+        <source>Not delivered: the peer does not chat</source>
+        <translation>전달 안 됨: 상대가 채팅을 지원하지 않음</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="133"/>
+        <source>Not delivered: refused, try again in %1 s</source>
+        <translation>전달 안 됨: 거부됨, %1초 후 다시 시도</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="133"/>
+        <source>Not delivered: refused</source>
+        <translation>전달 안 됨: 거부됨</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="134"/>
+        <source>Not delivered: not reachable</source>
+        <translation>전달 안 됨: 연결할 수 없음</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="135"/>
+        <source>Not delivered</source>
+        <translation>전달 안 됨</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="180"/>
+        <source>Friend link copied. Whoever has it can ask to be your friend.</source>
+        <translation>친구 링크를 복사했습니다. 링크를 가진 사람은 친구 요청을 보낼 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="233"/>
+        <source>%1 asks to become your friend</source>
+        <translation>%1 님이 친구가 되고 싶어 합니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="242"/>
+        <source>Looking for the friend...</source>
+        <translation>친구를 찾는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="250"/>
+        <source>The message was not changed: the peer did not get it</source>
+        <translation>메시지가 변경되지 않음: 상대가 변경을 받지 못했습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="360"/>
+        <source>Not changed: %1</source>
+        <translation>변경되지 않음: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="454"/>
+        <source>ed3k %1</source>
+        <translation>ed3k %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="461"/>
+        <source>The ed3k node is not running.</source>
+        <translation>ed3k 노드가 실행 중이 아닙니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="462"/>
+        <source>The message is too long.</source>
+        <translation>메시지가 너무 깁니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="463"/>
+        <source>ed3k error %1.</source>
+        <translation>ed3k 오류 %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="471"/>
+        <source>The ed3k link is invalid.</source>
+        <translation>ed3k 링크가 잘못되었습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="472"/>
+        <source>The message is too long (at most 96 bytes).</source>
+        <translation>메시지가 너무 깁니다(최대 96바이트).</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="473"/>
+        <source>ed3k friends are switched off.</source>
+        <translation>ed3k 친구 기능이 꺼져 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="474"/>
+        <source>This is your own ed3k link.</source>
+        <translation>자신의 ed3k 링크입니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/FriendsController.cpp" line="475"/>
+        <source>Too many ed3k friends (at most 64).</source>
+        <translation>ed3k 친구가 너무 많습니다(최대 64명).</translation>
+    </message>
+</context>
+<context>
     <name>qdonkey::RoomMediaController</name>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="125"/>
@@ -2091,52 +2454,57 @@
 <context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="67"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="71"/>
         <source>Unnamed room</source>
         <translation>이름 없는 방</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="391"/>
+        <source>Not changed: %1</source>
+        <translation>변경되지 않음: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/RoomsController.cpp" line="449"/>
         <source>You re-joined the room as %1</source>
         <translation>%1(으)로 방에 다시 참여했습니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="409"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="449"/>
         <source>You joined the room as %1</source>
         <translation>%1(으)로 방에 참여했습니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="412"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="452"/>
         <source>%1 was banned</source>
         <translation>%1 님이 차단되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="414"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="454"/>
         <source>Room key of generation %1 taken</source>
         <translation>%1 세대 방 키를 받았습니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="416"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="456"/>
         <source>The room key of generation %1 is missing: posting waits for a moderator</source>
         <translation>%1 세대 방 키가 없습니다: 게시는 모더레이터를 기다립니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="418"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="458"/>
         <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>모더레이터의 방 키(%1 세대)를 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="422"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="462"/>
         <source>This room is closed and you are not admitted yet. Send your member key (room menu › Copy My Member Key) to a moderator</source>
         <translation>이 방은 비공개이며 아직 승인되지 않았습니다. 멤버 키(방 메뉴 › 내 멤버 키 복사)를 모더레이터에게 보내세요</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="425"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="465"/>
         <source>A member refused us: banned in this room</source>
         <translation>멤버가 거부했습니다: 이 방에서 차단됨</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="428"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="468"/>
         <source>A member sent a bad item</source>
         <translation>멤버가 잘못된 항목을 보냈습니다</translation>
     </message>
@@ -2189,7 +2557,7 @@
     <message>
         <location filename="../src/controllers/StatusController.cpp" line="88"/>
         <source>%1 credits</source>
-        <translation type="unfinished"></translation>
+        <translation>크레딧 %1</translation>
     </message>
     <message>
         <location filename="../src/controllers/StatusController.cpp" line="90"/>

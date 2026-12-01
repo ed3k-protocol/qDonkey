@@ -4,6 +4,7 @@
 #include "app/AppSettings.h"
 #include "app/FinishCheck.h"
 #include "chat/ChatController.h"
+#include "controllers/FriendsController.h"
 #include "controllers/RoomMediaController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/SearchController.h"
@@ -69,6 +70,7 @@ int main(int argc, char* argv[])
     auto* status = new StatusController(client, &app);
     auto* transfers = new TransfersController(client, &app);
     auto* search = new SearchController(client, &app);
+    auto* friends = new FriendsController(client, &app);
     auto* rooms = new RoomsController(client, &app);
     auto* roomMedia = new RoomMediaController(client, &app);
     auto* shared = new SharedController(client, &app);
@@ -116,6 +118,7 @@ int main(int argc, char* argv[])
     StatusController::s_instance = status;
     TransfersController::s_instance = transfers;
     SearchController::s_instance = search;
+    FriendsController::s_instance = friends;
     RoomsController::s_instance = rooms;
     RoomMediaController::s_instance = roomMedia;
     SharedController::s_instance = shared;

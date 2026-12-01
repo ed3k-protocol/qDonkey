@@ -23,6 +23,7 @@
 
 #include <atomic>
 #include <memory>
+#include <optional>
 
 #ifdef QDONKEY_HAVE_PACKMULE
 #pragma push_macro("emit")
@@ -99,6 +100,10 @@ public:
     Q_INVOKABLE void open(const QString& room);
     /// @p withoutInfo: the user's yes to askWithoutInfo
     Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
+    /// Changes the text of an own post of the open room (room.md §2.8)
+    Q_INVOKABLE void edit(const QString& post, const QString& text);
+    /// Takes an own post back (final)
+    Q_INVOKABLE void retract(const QString& post);
     /// A private room with a member of the open room (its row says `invites`)
     Q_INVOKABLE void startPrivateChat(const QString& memberKey);
     Q_INVOKABLE void acceptInvite(const QString& id);
@@ -147,8 +152,9 @@ private:
         bool banned = false;
         QSet<QByteArray> mods;
         QHash<QByteArray, Member> members;   ///< by member key
-        QList<QCborMap> posts;               ///< oldest first, capped
+        QList<QCborMap> posts;               ///< oldest first, capped; with the changes (§2.8) as they came
         QSet<QString> postIds;
+        quint32 editSecs = 900, retractSecs = 3600;   ///< room.md §2.8; the suggested ones
         int unread = 0;
         QByteArray chatPeer;   ///< a private chat: the other's member key in `chatFrom`
         QString chatFrom;
@@ -172,6 +178,19 @@ private:
     void saveRooms() const;
     void loadState();
     void saveState();
+    /// @p text nullopt: taken back
+    void changePost(const QString& post, const std::optional<QString>& text);
+    /// Reads the room's windows (§2.8) and shows its posts by them
+    void readEditLimits(const QString& room);
+    /// §2.8: whether @p change counts for @p target
+    [[nodiscard]] static bool changeCounts(const Held& h, const QCborMap& change, const QCborMap& target);
+    /// The post a change changes, empty: none held, or it doesn't count
+    [[nodiscard]] static QCborMap targetOf(const Held& h, const QCborMap& change);
+    /// A change not shown itself (room.md §2.8): it counts, or its target isn't held.
+    [[nodiscard]] static bool hiddenChange(const Held& h, const QCborMap& post);
+    /// @p post with its changes
+    [[nodiscard]] static QCborMap shownPost(const Held& h, const QCborMap& post);
+    [[nodiscard]] static QCborArray shownPosts(const Held& h);
     void updateRoomRow(const QString& room);
     void applyMembers();
     [[nodiscard]] QCborMap roomRow(const QString& room, const Held& h) const;

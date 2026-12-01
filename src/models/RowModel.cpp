@@ -82,7 +82,7 @@ void RowModel::setRows(const QCborArray& rows)
         }
         reindex();
     }
-    emit countChanged();
+    touched();
 }
 
 void RowModel::mergeRows(const QCborArray& rows)
@@ -103,7 +103,7 @@ void RowModel::mergeRows(const QCborArray& rows)
             endInsertRows();
         }
     }
-    emit countChanged();
+    touched();
 }
 
 void RowModel::removeKey(const QString& key)
@@ -115,7 +115,7 @@ void RowModel::removeKey(const QString& key)
     m_rows.removeAt(at);
     endRemoveRows();
     reindex();
-    emit countChanged();
+    touched();
 }
 
 void RowModel::appendRow(const QCborMap& row)
@@ -131,7 +131,7 @@ void RowModel::clear()
     m_rows.clear();
     m_index.clear();
     endResetModel();
-    emit countChanged();
+    touched();
 }
 
 QVariantMap RowModel::get(int row) const
@@ -171,6 +171,12 @@ void RowModel::reindex()
     m_index.clear();
     for (int i = 0; i < m_rows.size(); ++i)
         m_index.insert(keyOf(m_rows.at(i)), i);
+}
+
+void RowModel::touched()
+{
+    ++m_revision;
+    emit countChanged();
 }
 
 } // namespace qdonkey

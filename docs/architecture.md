@@ -15,7 +15,7 @@ CMakeLists.txt      builds eMuleQt/src/ipc (QDONKEY_EMULEQT_DIR, default ../..) 
 src/app/            AppSettings (Settings), FinishWatch (finish told once), FinishCheck (closed-app look)
 src/core/           CoreClient (IPC link), CoreProfiles, PairLink, Format (Fmt), Log, QmlInstance
 src/models/         RowModel: one list model for all lists (CBOR rows, keyed, in-place updates)
-src/controllers/    PollingController base + Status, Transfers, Search, Rooms, RoomMedia, Shared, Archive
+src/controllers/    PollingController base + Status, Transfers, Search, Friends, Rooms, RoomMedia, Shared, Archive
 src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / hand-off)
 src/scan/           QrScanner (camera frames → ZXing-C++)
 src/platform/       power saver, notifications, check scheduling, secrets, open-in (JNI + Java, iOS .mm)
@@ -23,10 +23,10 @@ src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
 src/chat/           ChatController (chat-only mode: rooms at a room gateway)
 qml/                pages + components
 platform/           ios/Info.plist.in, macos/Info.plist.in, android/ (manifest, src/ Java: CheckJob, CheckService, SecretBox)
-tests/              tst_PairLink, tst_Scanner, tst_FinishWatch, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
+tests/              tst_PairLink, tst_Friends, tst_Scanner, tst_FinishWatch, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
 ```
 
-The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Rooms`, `RoomMedia`, `Shared`, `Archive`, `Streams`, `Opener`, `Profiles`, `Settings`, `Chat`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
+The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Friends`, `Rooms`, `RoomMedia`, `Shared`, `Archive`, `Streams`, `Opener`, `Profiles`, `Settings`, `Chat`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
 
 ## Build
 
@@ -83,6 +83,7 @@ qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>
 | Uploads | GetUploads 120 (polled while shown; ed3k rows carry no rate, so the app computes it from byte deltas) | — |
 | ed3k search | StartSearch 150 (type 9 files, 10 live), GetSearchResults 151 (deltas by stamp), StopSearch 152, RemoveSearch 153 | PushSearchResult 430, PushSearchState 432 |
 | Rooms | GetEd3kRooms 1120, GetEd3kRoomPosts 1121, CreateEd3kRoom 1122, JoinEd3kRoom 1123, LeaveEd3kRoom 1124, PostEd3kRoom 1125, SetEd3kRoomNick 1126, MuteEd3kRoomMember 1044 | 1160–1164 |
+| Friends and one-to-one chat | GetEd3kFriends 1001, AddEd3kFriend 1002, RemoveEd3kFriend 1003, AnswerEd3kFriendRequest 1004, GetEd3kMyFriendLink 1005, SendEd3kChat 1006, EndEd3kChat 1007, GetEd3kChatLog 1009 | 1051, 1053–1056, 1058 |
 | Room media | SetEd3kRoomLimits 1250, PostEd3kRoomMedia 1251, GetEd3kRoomMedia 1252, FetchEd3kRoomMedia 1253; download lists to the core: AddNzb 724, AddTorrentFile 801, OpenHosterContainer 1109 | PushEd3kRoomMedia 1166 |
 | Shared files | GetSharedFiles 160 (pages of 500) | PushSharedFileUpdate 460, PushSharedFileRemoved 461 |
 | Archive contents | GetArchiveListing 1236 (scan on: the core reads it) | - (asked every 3 s while its table of contents is fetched) |

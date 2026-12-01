@@ -38,6 +38,9 @@ ApplicationWindow {
         if (link.startsWith("ed3k:room")) {
             tabs.currentIndex = 2
             roomsPage.askJoin(link)
+        } else if (link.startsWith("ed3k:friend")) {
+            tabs.currentIndex = 2
+            roomsPage.askAddFriend(link)
         } else {
             Transfers.addLink(link)
             tabs.currentIndex = 0
@@ -77,6 +80,15 @@ ApplicationWindow {
             const vals = [nick, roomTitle, text]
             if (tabs.currentIndex !== 2)
                 toast.show(qsTr("%1 in %2: %3").replace(/%([1-3])/g, (m, n) => vals[n - 1]))
+        }
+        function onNotice(text) { toast.show(text) }
+    }
+
+    Connections {
+        target: Friends
+        function onMessageElsewhere(who, text) {
+            const vals = [who, text]
+            toast.show(qsTr("%1: %2").replace(/%([12])/g, (m, n) => vals[n - 1]))
         }
         function onNotice(text) { toast.show(text) }
     }
@@ -150,6 +162,7 @@ ApplicationWindow {
             initialItem: RoomsPage {
                 id: roomsPage
                 onRoomOpened: roomsStack.push(Qt.resolvedUrl("RoomPage.qml"))
+                onChatOpened: roomsStack.push(Qt.resolvedUrl("FriendChatPage.qml"))
             }
         }
         StackView {
@@ -168,7 +181,10 @@ ApplicationWindow {
         visible: Core.connected
         TabButton { text: qsTr("Transfers") }
         TabButton { text: qsTr("Search") }
-        TabButton { text: Rooms.totalUnread > 0 ? qsTr("Rooms (%1)").arg(Rooms.totalUnread) : qsTr("Rooms") }
+        TabButton {
+            readonly property int unread: Rooms.totalUnread + Friends.totalUnread
+            text: unread > 0 ? qsTr("Chat (%1)").arg(unread) : qsTr("Chat")
+        }
         TabButton { text: qsTr("Shared") }
         TabButton { text: qsTr("Core") }
     }

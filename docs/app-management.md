@@ -118,6 +118,24 @@ PushEd3kRoomNotice `[room, kind, value, flag, who]` for the open room is worded 
 moderator key does not open, refused: closed room or banned, bad item) and shown as a toast. A
 closed room tells to send the member key: room menu › Copy My Member Key.
 
+Edit and delete of own posts (room.md §2.8, 2026-12-01), in both kinds of rooms: long press › Edit.../Delete
+Message... (`PostMenu.qml`) while the room's `editSecs` / `retractSecs` last. Core rooms: PostEd3kRoom fields 4/5, the
+core folds. Chat-only: `Engine::gwChange`, `gwEditLimits`; ChatController folds (`shownPosts`).
+
+## Friends and one-to-one chat
+
+ed3k friends (friend.md) and chat (chat.md) of the core, 2026-12-01: Chat tab › Friends (`FriendsView.qml`,
+`FriendChatPage.qml`, `FriendsController`). Add by `ed3k:friend` link (paste, QR code, another app), My Link, answer
+requests, remove; strangers who wrote are listed too. Edit and delete as in rooms (15 min / 1 h), once delivered.
+
+- The core keeps a log (GetEd3kChatLog 1009, push PushEd3kChatLog 1058): a phone has no link in the background, and
+  the peer sees its message delivered to the core. Memory only: gone when the core restarts. Messages sent from the
+  desktop show on the phone; the desktop does not read the log, so it shows none sent from the phone.
+- What was read is the phone's (`friends/<core>/read` in its settings).
+- A failed message says why; a tap puts its text back into the input.
+- Remote mode only: in chat-only mode the phone is no friend of anybody, private chats there are rooms.
+- `tst_Friends` (pushes), `tst_Live::friendChat`.
+
 ## Secrets
 
 Core tokens, pair secrets and the leaf's key seed go through `platform::secret` / `setSecret`:

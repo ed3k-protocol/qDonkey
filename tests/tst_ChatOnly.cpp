@@ -105,6 +105,21 @@ public:
         return r;
     }
 
+    ffi::PostId post(std::string_view text)
+    {
+        auto r = m_engine->roomPost(ffi::KeyKind::Node, now(), room, text);
+        pump();
+        return r && !r->empty() ? r->front() : ffi::PostId{};
+    }
+
+    /// An own post changed, or taken back (nullopt)
+    bool change(const ffi::PostId& target, std::optional<std::string_view> text)
+    {
+        const auto r = m_engine->roomChange(ffi::KeyKind::Node, now(), room, target, text);
+        pump();
+        return r.has_value();
+    }
+
     ffi::Room room;
     std::vector<ffi::event::RoomInvite> invites;
     std::vector<ffi::event::RoomPresence> presences;
@@ -241,6 +256,14 @@ private slots:
             const QVariantMap post = chat.posts()->get(0);
             QCOMPARE(post.value(QStringLiteral("text")).toString(), QStringLiteral("hello from the phone"));
             QVERIFY(post.value(QStringLiteral("mine")).toBool());
+            // room.md §2.8: an own post edited, in its place
+            QCOMPARE(chat.current().value(QStringLiteral("editSecs")).toInt(), 900);
+            QCOMPARE(chat.current().value(QStringLiteral("retractSecs")).toInt(), 3600);
+            const QString id = post.value(QStringLiteral("id")).toString();
+            chat.edit(id, QStringLiteral("hello again"));
+            QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("hello again"), 5000);
+            QVERIFY(chat.posts()->get(0).value(QStringLiteral("edited")).toBool());
+            QCOMPARE(chat.posts()->count(), 1);
             chat.stop();   // saves the state blob
             QCOMPARE(chat.state(), ChatController::State::Off);
             QFile blob(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/chat-rooms.dat"));
@@ -256,9 +279,55 @@ private slots:
         again.open(room);
         QTRY_COMPARE_WITH_TIMEOUT(again.posts()->count(), 1, 10000);
         QVERIFY(again.posts()->get(0).value(QStringLiteral("mine")).toBool());
+        QTRY_COMPARE_WITH_TIMEOUT(again.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("hello again"), 5000);
+        QCOMPARE(again.posts()->count(), 1);
+        // taken back: for good
+        const QString id = again.posts()->get(0).value(QStringLiteral("id")).toString();
+        again.retract(id);
+        QTRY_VERIFY_WITH_TIMEOUT(again.posts()->get(0).value(QStringLiteral("retracted")).toBool(), 5000);
+        QVERIFY(again.posts()->get(0).value(QStringLiteral("text")).toString().isEmpty());
+        QSignalSpy refused(&again, &ChatController::notice);
+        again.edit(id, QStringLiteral("back"));
+        QTRY_COMPARE_WITH_TIMEOUT(refused.count(), 1, 5000);
+        QCOMPARE(again.posts()->count(), 1);
         again.leave(room);
         QCOMPARE(again.rooms()->count(), 0);
         again.stop();
+    }
+
+    // room.md §2.8: another member's post changes, no news
+    void othersEditsShowInTheirPost()
+    {
+        LeafNode::instance().stop();
+        Gateway gw;
+        QVERIFY(gw.start());
+        const QString link = gw.ownRoom();
+        ChatController chat;
+        QVERIFY(chat.setGateway(gw.address()));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+        QSignalSpy joined(&chat, &ChatController::joined);
+        chat.join(link, QStringLiteral("phone"));
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 5000);
+        const QString room = joined.at(0).at(0).toString();
+        const auto unread = [&] { return chat.rooms()->byKey(room).value(QStringLiteral("unread")).toInt(); };
+        const auto post = gw.post("typo");
+        QTRY_COMPARE_WITH_TIMEOUT(unread(), 1, 10000);
+        QVERIFY(gw.change(post, "fixed"));
+        (void)gw.post("second");   // comes after the change
+        QTRY_COMPARE_WITH_TIMEOUT(unread(), 2, 10000);
+        chat.open(room);
+        QCOMPARE(chat.posts()->count(), 2);
+        QCOMPARE(chat.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("fixed"));
+        QVERIFY(chat.posts()->get(0).value(QStringLiteral("edited")).toBool());
+        // not ours to change
+        QSignalSpy refused(&chat, &ChatController::notice);
+        chat.retract(chat.posts()->get(0).value(QStringLiteral("id")).toString());
+        QTRY_COMPARE_WITH_TIMEOUT(refused.count(), 1, 5000);
+        QVERIFY(gw.change(post, std::nullopt));
+        QTRY_VERIFY_WITH_TIMEOUT(chat.posts()->get(0).value(QStringLiteral("retracted")).toBool(), 10000);
+        QCOMPARE(chat.posts()->count(), 2);
+        chat.leave(room);
+        chat.stop();
     }
 
     // room.md §2.7 through a gateway that is a member itself

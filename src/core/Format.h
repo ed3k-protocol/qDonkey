@@ -27,6 +27,8 @@ public:
     Q_INVOKABLE static QString eta(double remainingBytes, double rate);
     /// Unix seconds or ms to a short local time ("14:03" today, else date)
     Q_INVOKABLE static QString time(double unixTime);
+    /// @p text cut at a character to @p maxBytes of UTF-8
+    [[nodiscard]] static QString cut(QString text, qsizetype maxBytes);
     /// The system's fixed-width font family (logs, .nfo)
     Q_INVOKABLE static QString monoFont();
 };
