@@ -8,6 +8,10 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Quick QuickControls2 Multimedia LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
+if(MSVC)
+    # ed3k.hpp templates (LeafNode.cpp): C1128 too many sections otherwise
+    add_compile_options(/bigobj)
+endif()
 
 # eMuleQt checkout this lives in: its IPC library (Qt Core/Network only)
 set(QDONKEY_EMULEQT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "eMuleQt source tree")
