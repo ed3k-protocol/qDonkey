@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QMimeDatabase>
 #include <QPointer>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QStringDecoder>
 #include <QUrl>
@@ -31,6 +32,23 @@ constexpr qint64 kTextMax = 2 * 1024 * 1024;
 constexpr qint64 kChunk = 1024 * 1024;
 /// a part not downloaded yet: this many empty answers, then give up
 constexpr int kMaxWaits = 8;
+
+/// a remote name as a local file name on any OS: no path, none of Windows' reserved characters
+/// or device names, no trailing dot or space (Windows drops them)
+QString localFileName(const QString& name)
+{
+    QString out = name;
+    for (QChar& c : out)
+        if (c.unicode() < 0x20 || QStringView(u"<>:\"/\\|?*").contains(c))
+            c = u'_';
+    while (out.endsWith(u'.') || out.endsWith(u' '))
+        out.chop(1);
+    static const QRegularExpression device(QStringLiteral("^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\.|$)"),
+                                           QRegularExpression::CaseInsensitiveOption);
+    if (device.match(out).hasMatch())
+        out.prepend(u'_');
+    return out;
+}
 
 } // namespace
 
@@ -83,7 +101,7 @@ void FileOpener::saveAndOpen(const QString& id, const QString& name)
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
                       + QStringLiteral("/open");
     QDir().mkpath(dir);
-    const QString safe = QString(name).replace(u'/', u'_').replace(u'\\', u'_');
+    const QString safe = localFileName(name);
     const QString path = QDir(dir).filePath(safe.isEmpty() ? id : safe);
     auto file = std::make_shared<QFile>(path);
     if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {

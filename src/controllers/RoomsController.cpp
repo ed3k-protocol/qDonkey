@@ -92,7 +92,7 @@ void RoomsController::open(const QString& room)
 {
     m_current = room;
     m_posts->clear();
-    if (!room.isEmpty() && m_unread.remove(room) > 0)
+    if (!room.isEmpty() && m_unread.remove(room))
         refresh();   // unread column
     applyMembers();
     emit currentChanged();

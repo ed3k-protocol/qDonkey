@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 
 // a room member invites us to a private chat (room.md §2.7); source: Rooms or Chat
 Dialog {
@@ -26,14 +27,17 @@ Dialog {
     }
     Component.onCompleted: if (invite.id) { shownId = invite.id; open() }
 
-    Label {
-        width: dialog.availableWidth
-        wrapMode: Text.Wrap
-        textFormat: Text.PlainText
-        text: qsTr("%1 of the room \"%2\" invites you to a private chat.").arg(dialog.invite.nick || "").arg(dialog.invite.title || "")
-              + "\n\n" + (dialog.source.gatewayChat ? qsTr("The gateway can read a private chat.")
-                          : dialog.invite.anon ? qsTr("Your anonymous key is used, as in that room.")
-                          : qsTr("The other member then learns your node and IP address. Declining sends nothing."))
+    // a Layout, not width: availableWidth: that binding loops on implicitHeight
+    contentItem: ColumnLayout {
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: qsTr("%1 of the room \"%2\" invites you to a private chat.").arg(dialog.invite.nick || "").arg(dialog.invite.title || "")
+                  + "\n\n" + (dialog.source.gatewayChat ? qsTr("The gateway can read a private chat.")
+                              : dialog.invite.anon ? qsTr("Your anonymous key is used, as in that room.")
+                              : qsTr("The other member then learns your node and IP address. Declining sends nothing."))
+        }
     }
     footer: DialogButtonBox {
         Button { text: qsTr("Accept"); onClicked: dialog.source.acceptInvite(dialog.shownId) }

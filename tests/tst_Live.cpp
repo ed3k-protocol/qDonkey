@@ -104,7 +104,11 @@ void tst_Live::initTestCase()
     m_port = parts.at(1).toInt();
     m_token = parts.mid(2).join(u':');
     m_sharedDir = qEnvironmentVariable("QDONKEY_TEST_SHARED");
-    QStandardPaths::setTestModeEnabled(true);   // profiles into a test QSettings
+    QStandardPaths::setTestModeEnabled(true);
+    // own QSettings: Windows' registry has no test mode and refuses all without an organization
+    QCoreApplication::setOrganizationName(QStringLiteral("qDonkeyTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_Live"));
+    QSettings().clear();
 
     m_profiles = new CoreProfiles(this);
     m_client = new CoreClient(m_profiles, this);
@@ -196,6 +200,8 @@ void tst_Live::roomPostRoundTrip()
         QSignalSpy joined(&rooms, &RoomsController::joined);
         rooms.createRoom(QStringLiteral("tst_Live"), {}, 0, QStringLiteral("tester"));
         QTRY_COMPARE_WITH_TIMEOUT(joined.size(), 1, 10000);
+        // a fresh core: the list refresh comes after `joined`
+        QTRY_VERIFY_WITH_TIMEOUT(rooms.rooms()->count() > 0, 10000);
     }
     const QString room = rooms.rooms()->get(0).value(QStringLiteral("room")).toString();
     rooms.open(room);
@@ -769,6 +775,7 @@ void tst_Live::cleanupTestCase()
 {
     if (m_client)
         m_client->disconnectFromCore();
+    QSettings().clear();   // the core's token is in there
 }
 
 QString tst_Live::idOf(const QString& name) const
