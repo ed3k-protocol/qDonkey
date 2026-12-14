@@ -282,7 +282,8 @@ void RoomsController::onPush(const IpcMessage& msg)
         const bool late = post.value(QStringLiteral("sent")).toInteger() < QDateTime::currentSecsSinceEpoch() - 600;
         // §2.8: an own or another's post, edited or taken back: in its place, no news
         const bool changed = post.value(QStringLiteral("edited")).toBool() || post.value(QStringLiteral("retracted")).toBool();
-        if (room == m_current && changed && m_posts->indexOf(post.value(QStringLiteral("id")).toString()) >= 0) {
+        // shown already: also a post back as its moderator was dropped
+        if (room == m_current && m_posts->indexOf(post.value(QStringLiteral("id")).toString()) >= 0) {
             m_posts->mergeRows(QCborArray{post});
         } else if (room != m_current && changed) {
             m_removedIn.clear();   // the change itself may have been folded

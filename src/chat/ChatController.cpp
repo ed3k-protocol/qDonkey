@@ -820,8 +820,10 @@ void ChatController::onGatewayEvent(const void* raw)
             m_stateDirty = true;
             updateRoomRow(hex);
             readEditLimits(hex);
-            if (hex == m_current)
+            if (hex == m_current) {
                 applyMembers();
+                m_postRows->setRows(shownPosts(*h));   // a moderator's retractions count by `mods` (§2.8)
+            }
         },
         [&](const ffi::event::RoomGeneration& g) {
             if (auto [hex, h] = held(g.room); h && g.held) {
@@ -1167,11 +1169,13 @@ void ChatController::changePost(const QString& post, const std::optional<QString
 #ifdef QDONKEY_HAVE_PACKMULE
     if (!m_rooms.contains(m_current) || QByteArray::fromHex(post.toLatin1()).size() != 16)
         return;
-    // an own post of an earlier run, that the core may not hold
+    // a post of an earlier run, that the core may not hold: an own one, or a moderator takes it back
     quint64 sent = 0;
-    for (const QCborMap& p : std::as_const(m_rooms[m_current].posts))
-        if (p.value(QStringLiteral("id")).toString() == post && p.value(QStringLiteral("mine")).toBool()
-            && !p.contains(QStringLiteral("edits")))
+    const Held& h = m_rooms[m_current];
+    for (const QCborMap& p : h.posts)
+        if (p.value(QStringLiteral("id")).toString() == post && !p.contains(QStringLiteral("edits"))
+            && (p.value(QStringLiteral("mine")).toBool()
+                || (!text && mayRetract(h, base32(h.key), p.value(QStringLiteral("author")).toString()))))
             sent = quint64(p.value(QStringLiteral("sent")).toInteger());
     // the change comes back as RoomPost (gateway key)
     LeafNode::instance().post([this, r = bytes16(m_current), target = bytes16(post), text, sent](ffi::Engine& e, ffi::Now now) {
@@ -1210,11 +1214,26 @@ bool ChatController::changeCounts(const Held& h, const QCborMap& change, const Q
 {
     const auto field = [](const QCborMap& m, const char* k) { return m.value(QLatin1StringView(k)); };
     if (!change.contains(QStringLiteral("edits")) || target.contains(QStringLiteral("edits"))
-        || field(change, "edits") != field(target, "id") || field(change, "author") != field(target, "author"))
+        || field(change, "edits") != field(target, "id"))
         return false;
     const qint64 after = field(change, "sent").toInteger() - field(target, "sent").toInteger();
+    // a moderator's retraction: any time
+    if (after >= 0 && field(change, "retract").toBool()
+        && mayRetract(h, field(change, "author").toString(), field(target, "author").toString()))
+        return true;
+    if (field(change, "author") != field(target, "author"))
+        return false;
     const qint64 window = field(change, "retract").toBool() ? h.retractSecs : h.editSecs;
     return window > 0 && after >= 0 && after <= window;
+}
+
+bool ChatController::mayRetract(const Held& h, const QString& member, const QString& author)
+{
+    const auto isMod = [&h](const QString& key) {
+        const auto raw = fromBase32(key);
+        return raw && h.mods.contains(*raw);
+    };
+    return isMod(member) && (member == author || !isMod(author));
 }
 
 QCborMap ChatController::targetOf(const Held& h, const QCborMap& change)
@@ -1314,6 +1333,10 @@ QCborMap ChatController::roomRow(const QString& room, const Held& h) const
     row.insert(QStringLiteral("closed"), h.closed);
     row.insert(QStringLiteral("moderated"), h.moderated);
     row.insert(QStringLiteral("moderator"), h.mods.contains(h.key));
+    QCborArray mods;
+    for (const QByteArray& m : h.mods)
+        mods.append(base32(m));
+    row.insert(QStringLiteral("mods"), mods);   // as a core's room row
     row.insert(QStringLiteral("joined"), h.joined);
     row.insert(QStringLiteral("unread"), h.unread);
     row.insert(QStringLiteral("notAdmitted"), h.notAdmitted);

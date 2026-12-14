@@ -102,7 +102,7 @@ public:
     Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
     /// Changes the text of an own post of the open room (room.md §2.8)
     Q_INVOKABLE void edit(const QString& post, const QString& text);
-    /// Takes an own post back (final)
+    /// Takes an own post back (final), a moderator a member's too
     Q_INVOKABLE void retract(const QString& post);
     /// A private room with a member of the open room (its row says `invites`)
     Q_INVOKABLE void startPrivateChat(const QString& memberKey);
@@ -184,6 +184,8 @@ private:
     void readEditLimits(const QString& room);
     /// §2.8: whether @p change counts for @p target
     [[nodiscard]] static bool changeCounts(const Held& h, const QCborMap& change, const QCborMap& target);
+    /// §2.8: @p member (base32) as a moderator may take back a post of @p author
+    [[nodiscard]] static bool mayRetract(const Held& h, const QString& member, const QString& author);
     /// The post a change changes, empty: none held, or it doesn't count
     [[nodiscard]] static QCborMap targetOf(const Held& h, const QCborMap& change);
     /// A change not shown itself (room.md §2.8): it counts, or its target isn't held.

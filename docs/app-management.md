@@ -121,6 +121,8 @@ closed room tells to send the member key: room menu › Copy My Member Key.
 Edit and delete of own posts (room.md §2.8, 2026-12-01), in both kinds of rooms: long press › Edit.../Delete
 Message... (`PostMenu.qml`) while the room's `editSecs` / `retractSecs` last. Core rooms: PostEd3kRoom fields 4/5, the
 core folds. Chat-only: `Engine::gwChange`, `gwEditLimits`; ChatController folds (`shownPosts`).
+A room's moderator also gets Delete Message... on members' posts of any age, not on another moderator's (2026-12-14);
+it counts while the room info lists that moderator.
 
 ## Friends and one-to-one chat
 

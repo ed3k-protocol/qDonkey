@@ -85,7 +85,10 @@ public:
     {
         const QByteArray id = QByteArrayLiteral("own");
         (void)m_engine->roomSetInvites(ffi::KeyKind::Node, now(), true);
-        auto made = m_engine->roomCreate(now(), randomKey(), randomKey(), "owner",
+        const ffi::Key32 seed = randomKey();
+        if (const auto key = ffi::roomMemberKey(seed))
+            member = *key;
+        auto made = m_engine->roomCreate(now(), randomKey(), seed, "owner",
                                          std::as_bytes(std::span(id.constData(), std::size_t(id.size()))), 0, "Lobby");
         pump();
         if (!made)
@@ -120,7 +123,16 @@ public:
         return r.has_value();
     }
 
+    /// The own room's moderators
+    bool setMods(std::span<const ffi::Key32> mods)
+    {
+        const auto r = m_engine->roomSetInfo(now(), room, 0, "Lobby", {}, mods);
+        pump();
+        return r.has_value();
+    }
+
     ffi::Room room;
+    ffi::Key32 member{};   ///< the owner's member key
     std::vector<ffi::event::RoomInvite> invites;
     std::vector<ffi::event::RoomPresence> presences;
 
@@ -328,6 +340,75 @@ private slots:
         QCOMPARE(chat.posts()->count(), 2);
         chat.leave(room);
         chat.stop();
+    }
+
+    // room.md §2.8: a moderator deletes a member's post; kept across an app restart, over once it
+    // is no moderator any more. The other way round too
+    void moderatorDeletesAMembersPost()
+    {
+        LeafNode::instance().stop();
+        Gateway gw;
+        QVERIFY(gw.start());
+        const QString link = gw.ownRoom();
+        const auto textOf = [](ChatController& c, const QString& id) { return c.posts()->byKey(id).value(QStringLiteral("text")).toString(); };
+        const auto gone = [](ChatController& c, const QString& id) { return c.posts()->byKey(id).value(QStringLiteral("retracted")).toBool(); };
+        const auto mods = [](ChatController& c) { return c.current().value(QStringLiteral("mods")).toList(); };
+        QString room, linkId;   // by id: posts of one second sort by it
+        {
+            ChatController chat;
+            QVERIFY(chat.setGateway(gw.address()));
+            QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+            QSignalSpy joined(&chat, &ChatController::joined);
+            chat.join(link, QStringLiteral("phone"));
+            QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 5000);
+            room = joined.at(0).at(0).toString();
+            chat.open(room);
+            (void)gw.post("a link");
+            QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 1, 10000);
+            const QVariant key = chat.current().value(QStringLiteral("memberKey"));
+            const auto raw = fromBase32(key.toString());
+            QVERIFY(raw && raw->size() == 32);
+            ffi::Key32 phone{};
+            std::copy_n(reinterpret_cast<const std::uint8_t*>(raw->constData()), 32, phone.begin());
+            QVERIFY(gw.setMods({&phone, 1}));
+            QTRY_VERIFY_WITH_TIMEOUT(mods(chat).contains(key), 10000);
+            linkId = chat.posts()->get(0).value(QStringLiteral("id")).toString();
+            QSignalSpy refused(&chat, &ChatController::notice);
+            chat.edit(linkId, QStringLiteral("not mine"));
+            QTRY_COMPARE_WITH_TIMEOUT(refused.count(), 1, 5000);
+            chat.retract(linkId);
+            QTRY_VERIFY_WITH_TIMEOUT(gone(chat, linkId), 10000);
+            QVERIFY(textOf(chat, linkId).isEmpty());
+            QCOMPARE(chat.posts()->count(), 1);
+            chat.stop();
+        }
+        LeafNode::instance().stop();
+        ChatController again;
+        again.start();
+        QTRY_COMPARE_WITH_TIMEOUT(again.state(), ChatController::State::Ready, 20000);
+        again.open(room);
+        QTRY_COMPARE_WITH_TIMEOUT(again.posts()->count(), 1, 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(gone(again, linkId), 10000);
+        QCOMPARE(mods(again).size(), 1);
+        // the owner instead of the phone
+        QVERIFY(gw.setMods({&gw.member, 1}));
+        QTRY_COMPARE_WITH_TIMEOUT(textOf(again, linkId), QStringLiteral("a link"), 10000);
+        QVERIFY(!gone(again, linkId));
+        QCOMPARE(again.posts()->count(), 2);   // the retraction shows as a post now
+        again.send(QStringLiteral("spam"));
+        QTRY_COMPARE_WITH_TIMEOUT(again.posts()->count(), 3, 10000);
+        ffi::PostId spam{};
+        const QString spamId = again.posts()->get(2).value(QStringLiteral("id")).toString();
+        QCOMPARE(textOf(again, spamId), QStringLiteral("spam"));
+        const QByteArray id = QByteArray::fromHex(spamId.toLatin1());
+        QCOMPARE(id.size(), 16);
+        std::copy_n(reinterpret_cast<const std::uint8_t*>(id.constData()), 16, spam.begin());
+        bool taken = false;   // once it arrived there; QTRY asks again after a yes
+        QTRY_VERIFY_WITH_TIMEOUT(taken || (taken = gw.change(spam, std::nullopt)), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(gone(again, spamId), 10000);
+        QCOMPARE(again.posts()->count(), 3);
+        again.leave(room);
+        again.stop();
     }
 
     // room.md §2.7 through a gateway that is a member itself

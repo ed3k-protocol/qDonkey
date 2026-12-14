@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 
 // long press on a post: reply, and edit or delete an own one while its room allows it
-// (room.md §2.8; a chat's message: chat.md §2). source: Rooms, Chat or Friends
+// (room.md §2.8; a chat's message: chat.md §2); a moderator deletes members' posts too. source: Rooms, Chat or Friends
 Item {
     id: menu
     required property var source
@@ -17,7 +17,7 @@ Item {
     function show(row, item) {
         menu.row = row
         canEdit = canChange(row, source.current.editSecs || 0)
-        canDelete = canChange(row, source.current.retractSecs || 0)
+        canDelete = canChange(row, source.current.retractSecs || 0) || mayRetract(row)
         if (!canEdit && !canDelete) {
             if (canReply)
                 menu.replyRequested(row)
@@ -28,6 +28,14 @@ Item {
     }
     function canChange(row, secs) {
         return row.mine === true && row.changeable !== false && row.retracted !== true && secs > 0 && Date.now() / 1000 - row.sent <= secs
+    }
+
+    // a room's moderator at any time, but not another moderator's. Not `moderator`/`owner` of the room:
+    // an owner out of the mods can't
+    function mayRetract(row) {
+        const mods = source.current.mods || []
+        const me = source.current.memberKey || ""
+        return row.retracted !== true && !!row.author && mods.includes(me) && (row.author === me || !mods.includes(row.author))
     }
 
     Menu {
