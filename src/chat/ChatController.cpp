@@ -157,6 +157,7 @@ ChatController::ChatController(QObject* parent)
     , m_postRows(new RowModel(QStringLiteral("id"),
                               {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
                                QStringLiteral("nick"), QStringLiteral("moderator"), QStringLiteral("sent"),
+                               QStringLiteral("at"),
                                QStringLiteral("text"), QStringLiteral("replyTo"), QStringLiteral("mine"),
                                QStringLiteral("edited"), QStringLiteral("retracted")},
                               this))
@@ -721,6 +722,8 @@ void ChatController::onGatewayEvent(const void* raw)
             row.insert(QStringLiteral("nick"), QString::fromStdString(p.nick));
             row.insert(QStringLiteral("moderator"), p.moderator);
             row.insert(QStringLiteral("sent"), qint64(p.sent));
+            // when the core took it: the time shown (`sent` of a member key is rounded, room.md §1.1)
+            row.insert(QStringLiteral("at"), qint64(p.at != 0 ? p.at : p.sent));
             row.insert(QStringLiteral("text"), QString::fromStdString(p.text));
             row.insert(QStringLiteral("replyTo"), p.replyTo ? hexOf(*p.replyTo) : QString());
             row.insert(QStringLiteral("mine"), bytesOf(p.author) == h->key);

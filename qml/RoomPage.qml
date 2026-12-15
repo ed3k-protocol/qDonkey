@@ -137,7 +137,7 @@ Page {
                             Layout.maximumWidth: post.width * 0.8 - 20
                         }
                         Label {
-                            text: (post.row.edited && !post.row.retracted ? qsTr("(edited)") + "  " : "") + Fmt.time(post.row.sent)
+                            text: (post.row.edited && !post.row.retracted ? qsTr("(edited)") + "  " : "") + Fmt.time(post.row.at || post.row.sent)
                             font.pixelSize: 10
                             opacity: 0.6
                             Layout.alignment: Qt.AlignRight
