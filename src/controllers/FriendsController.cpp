@@ -57,8 +57,10 @@ FriendsController::FriendsController(CoreClient* client, QObject* parent)
     m_messages->setDecorator([](QVariantMap& row) {
         // a row's key is `at`: a sender may use an id twice, and ids don't fit a JS number
         row.insert(QStringLiteral("message"), row.value(QStringLiteral("id")));
-        row.insert(QStringLiteral("id"), QString::number(row.value(QStringLiteral("at")).toLongLong()));
-        row.insert(QStringLiteral("sent"), row.value(QStringLiteral("at")).toLongLong() / 1000);
+        // taken out: milliseconds here, seconds in a room's rows (PostMenu reads `at` of those)
+        const qint64 atMs = row.take(QStringLiteral("at")).toLongLong();
+        row.insert(QStringLiteral("id"), QString::number(atMs));
+        row.insert(QStringLiteral("sent"), atMs / 1000);
         // the peer has it, in one message
         row.insert(QStringLiteral("changeable"), row.value(QStringLiteral("state")).toInt() == 1
                                                      && row.value(QStringLiteral("whole")).toBool());

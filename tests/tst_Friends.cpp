@@ -100,6 +100,7 @@ private slots:
         QVariantMap row = c.messages()->byKey(QStringLiteral("5000"));
         QVERIFY(row.value(QStringLiteral("changeable")).toBool());
         QCOMPARE(row.value(QStringLiteral("sent")).toLongLong(), 5);
+        QVERIFY(!row.contains(QStringLiteral("at")));   // ms: PostMenu takes `at` as seconds
         QCOMPARE(row.value(QStringLiteral("message")).toLongLong(), -5);
         QCborMap changed = entry(5000, true, QStringLiteral("two"));
         changed.insert(QStringLiteral("edited"), true);
