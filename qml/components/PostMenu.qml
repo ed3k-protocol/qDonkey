@@ -27,7 +27,7 @@ Item {
         popup.popup(Overlay.overlay, p.x, p.y)
     }
     function canChange(row, secs) {
-        return row.mine === true && row.changeable !== false && row.retracted !== true && secs > 0 && Date.now() / 1000 - row.sent <= secs
+        return row.mine === true && row.changeable !== false && row.retracted !== true && secs > 0 && Date.now() / 1000 - (row.at || row.sent) <= secs
     }
 
     // a room's moderator at any time, but not another moderator's. Not `moderator`/`owner` of the room:
