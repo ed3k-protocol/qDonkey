@@ -24,6 +24,9 @@ private slots:
     void savedTokenStaysWithItsCore_data();
     void savedTokenStaysWithItsCore();
     void sameNodeKeepsFriendLinkAndSeeds();
+    void asksOnlyForAnotherIdentity_data();
+    void asksOnlyForAnotherIdentity();
+    void declinedOrReplacedLinkChangesNothing();
 };
 
 void tst_PairLink::fullLink()
@@ -133,6 +136,7 @@ void tst_PairLink::savedTokenStaysWithItsCore()
                      .fingerprint = QString(64, u'a'), .nodeId = QString(32, u'1')});
     CoreClient client(&profiles);
     QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1") + extra));
+    client.confirmPairLink(true);   // nothing where nothing was asked
     // on disk never anything but the saved core
     const auto onDisk = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(onDisk);
@@ -173,12 +177,87 @@ void tst_PairLink::sameNodeKeepsFriendLinkAndSeeds()
     // another core at that address: they are not its own
     QVERIFY(client.connectPairLink(link + QString(32, u'2') + QStringLiteral("&t=new")));
     p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->nodeId == core.nodeId && p->token == core.token);   // asked first
+    client.confirmPairLink(true);
+    p = profiles.find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->friendLink.isEmpty() && p->seeds.isEmpty());
     // the login worked (CoreClient): now it is the saved one
     profiles.commitTrial();
     client.disconnectFromCore();
     p = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->token == QStringLiteral("new") && p->nodeId == QString(32, u'2') && p->seeds.isEmpty());
+    QSettings().clear();
+}
+
+void tst_PairLink::asksOnlyForAnotherIdentity_data()
+{
+    const QString pin = QStringLiteral("&fp=") + QString(64, u'a');
+    const QString node = QStringLiteral("&n=") + QString(32, u'1');
+    QTest::addColumn<bool>("savedNode");
+    QTest::addColumn<QString>("link");
+    QTest::addColumn<bool>("asks");
+    const QString here = QStringLiteral("h=127.0.0.1&p=1&t=new");
+    QTest::newRow("unchanged") << true << here + pin + node << false;
+    QTest::newRow("token only") << true << here << false;
+    QTest::newRow("new core") << true << QStringLiteral("h=127.0.0.1&p=2&t=new&fp=") + QString(64, u'b') << false;
+    QTest::newRow("other pin") << true << here + node + QStringLiteral("&fp=") + QString(64, u'b') << true;
+    QTest::newRow("other node") << true << here + pin + QStringLiteral("&n=") + QString(32, u'2') << true;
+    QTest::newRow("first node ID, same pin") << false << here + pin + node << false;
+    QTest::newRow("first node ID, no pin") << false << here + node << true;
+}
+
+void tst_PairLink::asksOnlyForAnotherIdentity()
+{
+    QFETCH(bool, savedNode);
+    QFETCH(QString, link);
+    QFETCH(bool, asks);
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles;
+    CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
+                     .fingerprint = QString(64, u'a')};
+    profiles.upsert(core);
+    if (savedNode) {
+        core.nodeId = QString(32, u'1');
+        profiles.setTunnel(core);
+    }
+    CoreClient client(&profiles);
+    QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?") + link));
+    QCOMPARE(!client.pairQuestion().isEmpty(), asks);
+    // no dial before the answer
+    QCOMPARE(client.state() == CoreClient::State::Disconnected, asks);
+    client.confirmPairLink(true);
+    QVERIFY(client.pairQuestion().isEmpty());
+    QVERIFY(client.state() != CoreClient::State::Disconnected);
+    client.disconnectFromCore();
+    QSettings().clear();
+}
+
+void tst_PairLink::declinedOrReplacedLinkChangesNothing()
+{
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles;
+    profiles.upsert({.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
+                     .fingerprint = QString(64, u'a')});
+    CoreClient client(&profiles);
+    const QString other = QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1&t=x&fp=") + QString(64, u'b');
+    QVERIFY(client.connectPairLink(other));
+    client.confirmPairLink(false);
+    client.confirmPairLink(true);   // a late second answer
+    QCOMPARE(client.state(), CoreClient::State::Disconnected);
+    auto p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->token == QStringLiteral("saved") && p->fingerprint == QString(64, u'a'));
+    // a link that needs no question takes the open one away
+    QVERIFY(client.connectPairLink(other));
+    QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1")));
+    QVERIFY(client.pairQuestion().isEmpty());
+    client.confirmPairLink(true);
+    p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->token == QStringLiteral("saved") && p->fingerprint == QString(64, u'a'));
+    client.disconnectFromCore();
     QSettings().clear();
 }
 

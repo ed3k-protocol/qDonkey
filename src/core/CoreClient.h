@@ -5,6 +5,7 @@
 ///        certificate, token handshake, request/reply by seqId, pushes, keepalive, reconnect.
 ///        A slim cousin of the desktop GUI's IpcClient (no prefs, no core launching).
 
+#include "core/PairLink.h"
 #include "core/QmlInstance.h"
 #include "IpcMessage.h"
 
@@ -18,6 +19,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 
 class QSslSocket;
 
@@ -44,6 +46,8 @@ class CoreClient : public QObject, public QmlInstance<CoreClient> {
     Q_PROPERTY(QString pendingFingerprint READ pendingFingerprint NOTIFY stateChanged)
     /// the link goes over the ed3k tunnel (docs/ed3k-tunnel.md): may be slower
     Q_PROPERTY(bool viaTunnel READ viaTunnel NOTIFY stateChanged)
+    /// a pair link waits for confirmPairLink(): the saved core it would replace; empty = none
+    Q_PROPERTY(QString pairQuestion READ pairQuestion NOTIFY pairQuestionChanged)
 
 public:
     enum class State { Disconnected, Connecting, Handshaking, Connected, CertMismatch, AuthFailed };
@@ -63,6 +67,7 @@ public:
     [[nodiscard]] bool coreLoading() const { return m_coreLoading; }
     [[nodiscard]] QString pendingFingerprint() const { return m_pendingFingerprint; }
     [[nodiscard]] bool viaTunnel() const { return m_viaTunnel; }
+    [[nodiscard]] QString pairQuestion() const { return m_pairQuestion; }
     /// Tests: skip the direct dial, use the ed3k tunnel at once
     void setTunnelOnly(bool on) { m_tunnelOnly = on; }
 
@@ -76,8 +81,12 @@ public:
     Q_INVOKABLE void connectProfile(int index);
     /// qdonkey://pair?... link (QR code, share sheet). False: not a pair link. The saved token
     /// goes only to the saved identity: a link without one cannot change pin or node ID. One with a
-    /// token changes a saved core only once its login worked.
+    /// token changes a saved core only once its login worked, and asks first (pairQuestion) when
+    /// it names another certificate or node ID than the saved ones. New cores and unchanged ones
+    /// connect without asking.
     Q_INVOKABLE bool connectPairLink(const QString& link);
+    /// The answer to pairQuestion; false: nothing changes, a link that is up stays
+    Q_INVOKABLE void confirmPairLink(bool yes);
     Q_INVOKABLE void disconnectFromCore();
     /// CertMismatch: pin the new certificate and connect again
     Q_INVOKABLE void trustNewCertificate();
@@ -106,6 +115,7 @@ signals:
     /// an ed3k: link opened from another app (room or file)
     void externalLink(const QString& link);
     void stateChanged();
+    void pairQuestionChanged();
     void coreLoadingChanged();
     /// Handshake done: (re)load lists now
     void sessionStarted();
@@ -114,6 +124,9 @@ signals:
     void requestFailed(const QString& text);
 
 private:
+    /// connectPairLink() after the checks and questions
+    void applyPairLink(const PairLink& pair);
+    void setPairQuestion(const QString& core, std::optional<PairLink> pair);
     /// connectTo() without giving up a pair link's trial
     void dial(const QString& host, int port, const QString& token, const QString& fingerprint);
     void openSocket();
@@ -153,6 +166,8 @@ private:
     QString m_token;
     QString m_expectedFingerprint;
     QString m_pendingFingerprint;
+    QString m_pairQuestion;
+    std::optional<PairLink> m_askedPair;   ///< the link pairQuestion is about
     QString m_coreVersion;
     QString m_lastError;
     bool m_coreLoading = false;

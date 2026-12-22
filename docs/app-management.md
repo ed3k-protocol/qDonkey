@@ -104,7 +104,7 @@ the next tunnel resumes it on a new socket (`LeafNode::suspend`, `Engine::suspen
   scan). Camera permission through `QCameraPermission`.
 - `qml/ScanPopup.qml`: full-screen camera with an aiming frame; "Pick Picture..." decodes a
   screenshot of the code instead (no camera, permission refused).
-- Used for the pair link (Connect page: a scanned link pairs at once) and ed3k links (Add Link).
+- Used for the pair link (Connect page: a scanned link pairs at once; it asks first when it names another certificate or node ID than the saved core) and ed3k links (Add Link).
 - The scanned text is never logged (a pair link carries the token), only its length.
 - Permissions: Android `CAMERA` (feature not required), iOS `NSCameraUsageDescription`, macOS
   desktop bundle `platform/macos/Info.plist.in` (same key, or macOS refuses the camera).

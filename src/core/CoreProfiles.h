@@ -54,6 +54,9 @@ public:
     [[nodiscard]] std::optional<CoreProfile> last() const;
     [[nodiscard]] std::optional<CoreProfile> find(const QString& host, uint16_t port) const;
 
+    /// find(), but the core as saved while a pair link tries another identity
+    [[nodiscard]] std::optional<CoreProfile> savedCore(const QString& host, uint16_t port) const;
+
     /// Adds or updates by host:port and makes it the last one used
     void upsert(const CoreProfile& profile);
     void setPin(const QString& host, uint16_t port, const QString& fingerprint);

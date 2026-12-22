@@ -56,6 +56,13 @@ std::optional<CoreProfile> CoreProfiles::find(const QString& host, uint16_t port
     return std::nullopt;
 }
 
+std::optional<CoreProfile> CoreProfiles::savedCore(const QString& host, uint16_t port) const
+{
+    if (m_trial && m_trial->key() == CoreProfile{.host = host, .port = port}.key())
+        return m_trial;
+    return find(host, port);
+}
+
 void CoreProfiles::upsert(const CoreProfile& profile)
 {
     const QString key = profile.key();

@@ -137,6 +137,43 @@ ApplicationWindow {
         onCloseRequested: visible = false
     }
     InviteDialog { source: Rooms }
+
+    // a pair link (scanned, pasted or opened by the OS) names another identity for a saved core
+    Dialog {
+        id: pairDialog
+        function ask() {
+            if (Core.pairQuestion === "") {
+                close()
+                return
+            }
+            title = qsTr("Replace the saved core %1?").arg(Core.pairQuestion)
+            open()
+        }
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 32, 420)
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+        standardButtons: Dialog.Yes | Dialog.No
+        Component.onCompleted: {
+            header.textFormat = Text.PlainText   // names a core
+            ask()
+        }
+        onAccepted: Core.confirmPairLink(true)
+        onRejected: Core.confirmPairLink(false)
+        // a Layout, not width: availableWidth: that binding loops on implicitHeight
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: qsTr("The pair link has another certificate or node ID than this core. Continue only if you created "
+                           + "the link yourself, for example after reinstalling eMule Qt.")
+            }
+        }
+    }
+    Connections {
+        target: Core
+        function onPairQuestionChanged() { pairDialog.ask() }
+    }
     Connections {
         target: Chat
         function onNotice(text) { toast.show(text) }

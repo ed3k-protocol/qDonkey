@@ -41,6 +41,17 @@ constexpr int kHandshakeMs = 20000;
 constexpr int kMaxBackoffMs = 30000;
 constexpr int kDirectFirstMs = 300;    ///< head start of the direct link before the tunnel races it
 
+/// @p pair has another certificate or node ID than the saved core. A first pin, or a node ID
+/// next to the pinned certificate, only adds to it.
+bool namesOtherIdentity(const PairLink& pair, const CoreProfile& known)
+{
+    if (!pair.fingerprint.isEmpty() && !known.fingerprint.isEmpty() && pair.fingerprint != known.fingerprint)
+        return true;
+    if (pair.nodeId.isEmpty() || pair.nodeId == known.nodeId)
+        return false;
+    return !known.nodeId.isEmpty() || (!known.fingerprint.isEmpty() && pair.fingerprint.isEmpty());
+}
+
 } // namespace
 
 CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
@@ -149,8 +160,9 @@ bool CoreClient::connectPairLink(const QString& link)
     const auto pair = PairLink::parse(link);
     if (!pair)
         return false;
-    m_profiles->dropTrial();
-    const auto known = m_profiles->find(pair->host, pair->port);
+    setPairQuestion({}, std::nullopt);   // a newer link replaces the one asked about
+    // not a trial's identity: the core as saved
+    const auto known = m_profiles->savedCore(pair->host, pair->port);
     // no token, but another certificate or node ID than the saved core's: any web page can make
     // such a link, and the saved token must not go there. The core as saved: a certificate that
     // really changed asks the user (CertMismatch), the login brings new tunnel data
@@ -162,39 +174,20 @@ bool CoreClient::connectPairLink(const QString& link)
         connectTo(known->host, known->port, known->token);
         return true;
     }
-    // the saved core keeps its identity until this login worked: a made-up token would else leave
-    // the link's pin and node ID there, and the user's real token would go to them next
-    if (known)
-        m_profiles->beginTrial(*known);
-    // a new pair link replaces the old pin on purpose: the user just scanned it
-    if (!pair->fingerprint.isEmpty())
-        m_profiles->setPin(pair->host, pair->port, pair->fingerprint);
-    QString token = pair->token;
-    if (token.isEmpty() && known)
-        token = known->token;
-    if (!pair->nodeId.isEmpty()) {
-        // the profile first: connectTo upserts host, port, token and pin only
-        CoreProfile t{.host = pair->host, .port = pair->port, .token = token, .fingerprint = pair->fingerprint};
-        m_profiles->upsert(t);
-        t.nodeId = pair->nodeId;
-        t.pairSecret = pair->pairSecret;
-        t.udpPort = pair->udpPort;
-        t.endpoints = pair->endpoints;
-        t.relays = pair->relays;
-        // the same core again with no new secret: still paired
-        const bool same = known && known->nodeId == pair->nodeId;
-        t.tunnelPaired = pair->pairSecret.isEmpty() && same && known->tunnelPaired;
-        // was: wiped; they find the core when its addresses are stale
-        if (same) {
-            t.friendLink = known->friendLink;
-            t.seeds = known->seeds;
-            if (t.pairSecret.isEmpty())
-                t.pairSecret = known->pairSecret;
-        }
-        m_profiles->setTunnel(t);
+    if (known && namesOtherIdentity(*pair, *known)) {
+        setPairQuestion(known->name.isEmpty() ? known->key() : known->name, *pair);
+        return true;
     }
-    dial(pair->host, pair->port, token, pair->fingerprint);
+    applyPairLink(*pair);
     return true;
+}
+
+void CoreClient::confirmPairLink(bool yes)
+{
+    const auto pair = m_askedPair;
+    setPairQuestion({}, std::nullopt);
+    if (yes && pair)
+        applyPairLink(*pair);
 }
 
 void CoreClient::disconnectFromCore()
@@ -303,6 +296,53 @@ void CoreClient::openUrl(const QUrl& url)
 // ---------------------------------------------------------------------------
 // Private
 // ---------------------------------------------------------------------------
+
+void CoreClient::setPairQuestion(const QString& core, std::optional<PairLink> pair)
+{
+    m_askedPair = std::move(pair);
+    if (core.isEmpty() && m_pairQuestion.isEmpty())
+        return;
+    m_pairQuestion = core;
+    emit pairQuestionChanged();
+}
+
+void CoreClient::applyPairLink(const PairLink& pair)
+{
+    m_profiles->dropTrial();
+    const auto known = m_profiles->find(pair.host, pair.port);
+    // the saved core keeps its identity until this login worked: a made-up token would else leave
+    // the link's pin and node ID there, and the user's real token would go to them next
+    if (known)
+        m_profiles->beginTrial(*known);
+    // a new pair link replaces the old pin on purpose: the user just scanned it
+    if (!pair.fingerprint.isEmpty())
+        m_profiles->setPin(pair.host, pair.port, pair.fingerprint);
+    QString token = pair.token;
+    if (token.isEmpty() && known)
+        token = known->token;
+    if (!pair.nodeId.isEmpty()) {
+        // the profile first: connectTo upserts host, port, token and pin only
+        CoreProfile t{.host = pair.host, .port = pair.port, .token = token, .fingerprint = pair.fingerprint};
+        m_profiles->upsert(t);
+        t.nodeId = pair.nodeId;
+        t.pairSecret = pair.pairSecret;
+        t.udpPort = pair.udpPort;
+        t.endpoints = pair.endpoints;
+        t.relays = pair.relays;
+        // the same core again with no new secret: still paired
+        const bool same = known && known->nodeId == pair.nodeId;
+        t.tunnelPaired = pair.pairSecret.isEmpty() && same && known->tunnelPaired;
+        // was: wiped; they find the core when its addresses are stale
+        if (same) {
+            t.friendLink = known->friendLink;
+            t.seeds = known->seeds;
+            if (t.pairSecret.isEmpty())
+                t.pairSecret = known->pairSecret;
+        }
+        m_profiles->setTunnel(t);
+    }
+    dial(pair.host, pair.port, token, pair.fingerprint);
+}
 
 void CoreClient::openSocket()
 {
