@@ -26,7 +26,7 @@ namespace {
 
 constexpr qint64 kChunk = 512 * 1024;
 constexpr int kInFlight = 2;
-constexpr qint64 kMaxBuffered = 4 * 1024 * 1024;   ///< socket backlog before we stop asking
+constexpr qint64 kMaxBuffered = 4 * 1024 * 1024;   ///< backlog (socket + out of order) before we stop asking
 constexpr int kRetryMs = 500;                       ///< bytes not there yet: ask again
 constexpr int kHeaderMax = 16 * 1024;
 
@@ -155,7 +155,8 @@ private:
     {
         if (!m_started || m_end < 0 || m_socket->state() != QAbstractSocket::ConnectedState)
             return;
-        while (m_asked < kInFlight && m_next <= m_end && m_socket->bytesToWrite() < kMaxBuffered)
+        // m_next - m_pos: asked for or held in m_ready behind a piece not downloaded yet
+        while (m_asked < kInFlight && m_next <= m_end && (m_next - m_pos) + m_socket->bytesToWrite() < kMaxBuffered)
             ask(m_next, std::min(kChunk, m_end - m_next + 1));
     }
 

@@ -30,6 +30,8 @@ Page {
                     Switch {
                         text: qsTr("eD2K") + (Status.ed2kConnected ? "  ·  " + Status.serverName + (Status.ed2kLowId ? " (" + qsTr("LowID") + ")" : "")
                                               : Status.ed2kConnecting ? "  ·  " + qsTr("connecting") : "")
+                        // the server picks its name: never markup (every style's contentItem is a Text)
+                        Component.onCompleted: contentItem.textFormat = Text.PlainText
                         checked: Status.ed2kConnected || Status.ed2kConnecting
                         onToggled: Status.connectEd2k(checked)
                     }
@@ -195,7 +197,7 @@ Page {
                     Label { text: qsTr("Core running for") }
                     Label { text: Fmt.duration(Status.uptime) }
                     Label { text: qsTr("Core version") }
-                    Label { text: Core.coreVersion }
+                    Label { textFormat: Text.PlainText; text: Core.coreVersion }
                 }
             }
 
@@ -352,6 +354,7 @@ Page {
         width: Math.min(page.width - 32, 400)
         Label {
             id: portResultText
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
             font.family: Fmt.monoFont()

@@ -43,6 +43,7 @@ Page {
                         Label {
                             visible: Chat.gateway.length > 0
                             text: Chat.stateText
+                            textFormat: Text.PlainText
                             font.pixelSize: 11
                             opacity: 0.7
                             elide: Text.ElideRight
@@ -180,11 +181,13 @@ Page {
                                 spacing: 2
                                 Label {
                                     text: (roomItem.row.closed ? "🔒 " : "") + roomItem.row.title
+                                    textFormat: Text.PlainText
                                     font.bold: roomItem.row.unread > 0
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
                                 Label {
+                                    textFormat: Text.PlainText
                                     text: roomItem.row.banned ? qsTr("banned")
                                         : roomItem.row.notAdmitted ? qsTr("not admitted yet")
                                         : roomItem.row.keyMissing ? qsTr("waiting for the room key")

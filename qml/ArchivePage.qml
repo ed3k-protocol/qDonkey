@@ -17,7 +17,7 @@ Page {
         RowLayout {
             anchors.fill: parent
             ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
+            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
             BusyIndicator { running: Archive.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
         }
     }
@@ -25,6 +25,7 @@ Page {
     ColumnLayout {
         anchors.fill: parent
         Label {
+            textFormat: Text.PlainText
             text: Archive.status + (Archive.format.length > 0 ? "  ·  " + Archive.format : "")
                   + (Archive.fileCount > 0 ? "  ·  " + qsTr("%n file(s)", "", Archive.fileCount) : "")
             padding: 8
@@ -44,7 +45,7 @@ Page {
                 opacity: row.here ? 1 : 0.5
                 contentItem: ColumnLayout {
                     spacing: 2
-                    Label { text: row.name; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                    Label { textFormat: Text.PlainText; text: row.name; elide: Text.ElideMiddle; Layout.fillWidth: true }
                     Label {
                         visible: !row.directory
                         text: Fmt.size(row.size)

@@ -109,6 +109,7 @@ int main(int argc, char* argv[])
     });
 
     // pair links (QR code / share) and ed3k links from other apps
+    // a pair link connects without asking: accepted (2026-12-22)
     QDesktopServices::setUrlHandler(QStringLiteral("qdonkey"), client, "openUrl");
     QDesktopServices::setUrlHandler(QStringLiteral("ed3k"), client, "openUrl");
 
@@ -140,6 +141,7 @@ int main(int argc, char* argv[])
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("qDonkey", "Main");
 
+    // a pair link connects without asking, also one opened by the OS: accepted (2026-12-22)
     // a pair link as the first argument (desktop testing: qDonkey "qdonkey://pair?...")
     const QStringList args = QCoreApplication::arguments();
     if (args.size() > 1 && args.at(1).startsWith(u"qdonkey:"))

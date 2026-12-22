@@ -18,7 +18,7 @@ Page {
         RowLayout {
             anchors.fill: parent
             ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
+            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
         }
     }
 
@@ -53,6 +53,7 @@ Page {
         }
         Label {
             id: errorLabel
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             color: "tomato"
             wrapMode: Text.WordWrap

@@ -104,6 +104,12 @@ QString CoreClient::stateText() const
 
 void CoreClient::connectTo(const QString& host, int port, const QString& token, const QString& fingerprint)
 {
+    m_profiles->dropTrial();   // a pair link that never logged in changed nothing
+    dial(host, port, token, fingerprint);
+}
+
+void CoreClient::dial(const QString& host, int port, const QString& token, const QString& fingerprint)
+{
     dropSocket();
     m_host = host.trimmed();
     m_port = port > 0 && port < 65536 ? port : eMule::Ipc::DefaultIpcPort;
@@ -120,6 +126,7 @@ void CoreClient::connectTo(const QString& host, int port, const QString& token, 
 
 bool CoreClient::connectLast()
 {
+    m_profiles->dropTrial();
     const auto p = m_profiles->last();
     if (!p)
         return false;
@@ -129,6 +136,7 @@ bool CoreClient::connectLast()
 
 void CoreClient::connectProfile(int index)
 {
+    m_profiles->dropTrial();
     const QList<CoreProfile> all = m_profiles->profiles();
     if (index < 0 || index >= all.size())
         return;
@@ -141,13 +149,29 @@ bool CoreClient::connectPairLink(const QString& link)
     const auto pair = PairLink::parse(link);
     if (!pair)
         return false;
+    m_profiles->dropTrial();
+    const auto known = m_profiles->find(pair->host, pair->port);
+    // no token, but another certificate or node ID than the saved core's: any web page can make
+    // such a link, and the saved token must not go there. The core as saved: a certificate that
+    // really changed asks the user (CertMismatch), the login brings new tunnel data
+    if (pair->token.isEmpty() && known && !known->token.isEmpty()
+        && ((!pair->fingerprint.isEmpty() && pair->fingerprint != known->fingerprint)
+            || (!pair->nodeId.isEmpty() && pair->nodeId != known->nodeId))) {
+        logWarning(QStringLiteral("Pair link without a token names another identity for %1:%2: ignored, connecting as saved")
+                       .arg(pair->host).arg(pair->port));
+        connectTo(known->host, known->port, known->token);
+        return true;
+    }
+    // the saved core keeps its identity until this login worked: a made-up token would else leave
+    // the link's pin and node ID there, and the user's real token would go to them next
+    if (known)
+        m_profiles->beginTrial(*known);
     // a new pair link replaces the old pin on purpose: the user just scanned it
     if (!pair->fingerprint.isEmpty())
         m_profiles->setPin(pair->host, pair->port, pair->fingerprint);
     QString token = pair->token;
-    if (token.isEmpty())
-        if (const auto known = m_profiles->find(pair->host, pair->port))
-            token = known->token;
+    if (token.isEmpty() && known)
+        token = known->token;
     if (!pair->nodeId.isEmpty()) {
         // the profile first: connectTo upserts host, port, token and pin only
         CoreProfile t{.host = pair->host, .port = pair->port, .token = token, .fingerprint = pair->fingerprint};
@@ -157,12 +181,19 @@ bool CoreClient::connectPairLink(const QString& link)
         t.udpPort = pair->udpPort;
         t.endpoints = pair->endpoints;
         t.relays = pair->relays;
-        const auto known = m_profiles->find(pair->host, pair->port);
         // the same core again with no new secret: still paired
-        t.tunnelPaired = pair->pairSecret.isEmpty() && known && known->nodeId == pair->nodeId && known->tunnelPaired;
+        const bool same = known && known->nodeId == pair->nodeId;
+        t.tunnelPaired = pair->pairSecret.isEmpty() && same && known->tunnelPaired;
+        // was: wiped; they find the core when its addresses are stale
+        if (same) {
+            t.friendLink = known->friendLink;
+            t.seeds = known->seeds;
+            if (t.pairSecret.isEmpty())
+                t.pairSecret = known->pairSecret;
+        }
         m_profiles->setTunnel(t);
     }
-    connectTo(pair->host, pair->port, token, pair->fingerprint);
+    dial(pair->host, pair->port, token, pair->fingerprint);
     return true;
 }
 
@@ -172,6 +203,7 @@ void CoreClient::disconnectFromCore()
     m_reconnectTimer.stop();
     m_lastError.clear();
     dropSocket();
+    m_profiles->dropTrial();
     setState(State::Disconnected);
 }
 
@@ -198,7 +230,13 @@ int CoreClient::request(IpcMessage msg, Callback cb)
         m_nextSeq = 1;
     if (cb)
         m_pending.insert(seq, std::move(cb));
-    m_conn->sendMessage(msg.withSeqId(seq));
+    // not sent (too big, the link just ended): no reply ever comes
+    // was: ignored, the callback waited for the link to drop
+    if (m_conn->sendMessage(msg.withSeqId(seq)) != eMule::Ipc::IpcConnection::SendResult::Sent) {
+        if (auto failed = m_pending.take(seq))
+            QMetaObject::invokeMethod(this, [failed] { failed(IpcMessage()); }, Qt::QueuedConnection);
+        return 0;
+    }
     return seq;
 }
 
@@ -446,6 +484,7 @@ void CoreClient::onMessage(const IpcMessage& msg)
             m_coreVersion = msg.fieldString(7);
             m_coreLoading = msg.fieldBool(3);
             m_backoffMs = 1000;
+            m_profiles->commitTrial();
             logInfo(QStringLiteral("Connected to core %1 at %2:%3").arg(m_coreVersion, m_host).arg(m_port));
             setState(State::Connected);
             emit coreLoadingChanged();
@@ -461,6 +500,7 @@ void CoreClient::onMessage(const IpcMessage& msg)
             logWarning(QStringLiteral("Core refused login: %1").arg(msg.fieldString(1)));
             m_wanted = false;
             dropSocket();
+            m_profiles->dropTrial();
             setState(State::AuthFailed);
         }
         return;

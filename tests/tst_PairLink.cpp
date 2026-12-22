@@ -1,8 +1,11 @@
 /// @file tst_PairLink.cpp
 /// @brief qdonkey://pair links as eMuleQt's PhonePairDialog writes them.
 
+#include "core/CoreClient.h"
+#include "core/CoreProfiles.h"
 #include "core/PairLink.h"
 
+#include <QSettings>
 #include <QTest>
 
 using namespace qdonkey;
@@ -18,6 +21,9 @@ private slots:
     void rejects();
     void fingerprintForms();
     void tunnelFields();
+    void savedTokenStaysWithItsCore_data();
+    void savedTokenStaysWithItsCore();
+    void sameNodeKeepsFriendLinkAndSeeds();
 };
 
 void tst_PairLink::fullLink()
@@ -91,6 +97,89 @@ void tst_PairLink::tunnelFields()
     // a bad node ID: no tunnel at all
     const auto bad = PairLink::parse(QStringLiteral("qdonkey://pair?h=h&n=xyz&ps=%1").arg(ps));
     QVERIFY(bad && bad->nodeId.isEmpty() && bad->pairSecret.isEmpty());
+}
+
+void tst_PairLink::savedTokenStaysWithItsCore_data()
+{
+    const QString pin(64, u'a');
+    const QString node(32, u'1');
+    QTest::addColumn<QString>("extra");
+    QTest::addColumn<QString>("token");
+    QTest::addColumn<QString>("fingerprint");
+    QTest::addColumn<QString>("nodeId");
+    // no token: the saved identity and token stay together
+    QTest::newRow("same") << QStringLiteral("&fp=") + pin + QStringLiteral("&n=") + node << QStringLiteral("saved") << pin << node;
+    QTest::newRow("other pin") << QStringLiteral("&fp=") + QString(64, u'b') << QStringLiteral("saved") << pin << node;
+    QTest::newRow("other node") << QStringLiteral("&n=") + QString(32, u'2') + QStringLiteral("&e=203.0.113.5%3A5662")
+                                << QStringLiteral("saved") << pin << node;
+    // the link brings its own token, but never logged in: all as saved
+    // was: the new pin stayed, and the real token typed next went to it
+    QTest::newRow("own token") << QStringLiteral("&t=new&fp=") + QString(64, u'b') << QStringLiteral("saved") << pin << node;
+    QTest::newRow("made-up token, other node") << QStringLiteral("&t=x&n=") + QString(32, u'2') + QStringLiteral("&e=203.0.113.5%3A5662")
+                                               << QStringLiteral("saved") << pin << node;
+}
+
+void tst_PairLink::savedTokenStaysWithItsCore()
+{
+    QFETCH(QString, extra);
+    QFETCH(QString, token);
+    QFETCH(QString, fingerprint);
+    QFETCH(QString, nodeId);
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles;
+    profiles.upsert({.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
+                     .fingerprint = QString(64, u'a'), .nodeId = QString(32, u'1')});
+    CoreClient client(&profiles);
+    QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1") + extra));
+    // on disk never anything but the saved core
+    const auto onDisk = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(onDisk);
+    QCOMPARE(onDisk->token, token);
+    QCOMPARE(onDisk->nodeId, nodeId);
+    client.disconnectFromCore();
+    const auto p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p);
+    QCOMPARE(p->token, token);
+    QCOMPARE(p->fingerprint, fingerprint);
+    QCOMPARE(p->nodeId, nodeId);
+    QVERIFY(p->endpoints.isEmpty());
+    QSettings().clear();
+}
+
+// was: a new link of the same core wiped what finds it when its addresses are stale
+void tst_PairLink::sameNodeKeepsFriendLinkAndSeeds()
+{
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles;
+    CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
+                     .fingerprint = QString(64, u'a')};
+    profiles.upsert(core);
+    core.nodeId = QString(32, u'1');
+    core.friendLink = QStringLiteral("ed3k:friend?x");
+    core.seeds = {QStringLiteral("seed")};
+    profiles.setTunnel(core);
+    CoreClient client(&profiles);
+    const QString link = QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1&n=");
+    QVERIFY(client.connectPairLink(link + QString(32, u'1')));
+    client.disconnectFromCore();
+    auto p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p);
+    QCOMPARE(p->friendLink, core.friendLink);
+    QCOMPARE(p->seeds, core.seeds);
+    // another core at that address: they are not its own
+    QVERIFY(client.connectPairLink(link + QString(32, u'2') + QStringLiteral("&t=new")));
+    p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->friendLink.isEmpty() && p->seeds.isEmpty());
+    // the login worked (CoreClient): now it is the saved one
+    profiles.commitTrial();
+    client.disconnectFromCore();
+    p = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->token == QStringLiteral("new") && p->nodeId == QString(32, u'2') && p->seeds.isEmpty());
+    QSettings().clear();
 }
 
 QTEST_GUILESS_MAIN(tst_PairLink)

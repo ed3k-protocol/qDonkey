@@ -5,6 +5,8 @@
 
 #include <QSettings>
 
+#include <utility>
+
 namespace qdonkey {
 
 QString CoreProfile::key() const
@@ -119,10 +121,46 @@ void CoreProfiles::setTunnel(const CoreProfile& profile)
     }
 }
 
+void CoreProfiles::beginTrial(const CoreProfile& saved)
+{
+    dropTrial();
+    m_trial = saved;
+    m_trialLast = m_last;
+}
+
+void CoreProfiles::commitTrial()
+{
+    if (!m_trial)
+        return;
+    m_trial.reset();
+    save();
+}
+
+void CoreProfiles::dropTrial()
+{
+    if (!m_trial)
+        return;
+    const CoreProfile saved = *std::exchange(m_trial, std::nullopt);
+    for (CoreProfile& p : m_profiles)
+        if (p.key() == saved.key())
+            p = saved;
+    if (m_trialLast < m_profiles.size())
+        m_last = m_trialLast;
+    save();
+    emit changed();
+}
+
 void CoreProfiles::remove(int index)
 {
     if (index < 0 || index >= m_profiles.size())
         return;
+    if (m_trial && m_profiles.at(index).key() == m_trial->key())
+        m_trial.reset();
+    // the index the trial goes back to moves along
+    if (m_trialLast == index)
+        m_trialLast = -1;
+    else if (m_trialLast > index)
+        --m_trialLast;
     m_profiles.removeAt(index);
     if (m_last == index)
         m_last = -1;
@@ -137,6 +175,8 @@ void CoreProfiles::rename(int index, const QString& name)
     if (index < 0 || index >= m_profiles.size())
         return;
     m_profiles[index].name = name.trimmed();
+    if (m_trial && m_profiles.at(index).key() == m_trial->key())
+        m_trial->name = name.trimmed();
     save();
     emit changed();
 }
@@ -197,11 +237,12 @@ void CoreProfiles::load()
 void CoreProfiles::save() const
 {
     syncSecrets();
+    const QList<CoreProfile> profiles = stored();
     QSettings s;
-    s.beginWriteArray(QStringLiteral("cores"), static_cast<int>(m_profiles.size()));
-    for (int i = 0; i < m_profiles.size(); ++i) {
+    s.beginWriteArray(QStringLiteral("cores"), static_cast<int>(profiles.size()));
+    for (int i = 0; i < profiles.size(); ++i) {
         s.setArrayIndex(i);
-        const CoreProfile& p = m_profiles.at(i);
+        const CoreProfile& p = profiles.at(i);
         s.setValue(QStringLiteral("name"), p.name);
         s.setValue(QStringLiteral("host"), p.host);
         s.setValue(QStringLiteral("port"), p.port);
@@ -225,13 +266,13 @@ void CoreProfiles::save() const
         s.setValue(QStringLiteral("tunnelPaired"), p.tunnelPaired);
     }
     s.endArray();
-    s.setValue(QStringLiteral("lastCore"), m_last);
+    s.setValue(QStringLiteral("lastCore"), m_trial ? m_trialLast : m_last);
 }
 
 void CoreProfiles::syncSecrets() const
 {
     QHash<QString, QByteArray> want;
-    for (const CoreProfile& p : m_profiles) {
+    for (const CoreProfile& p : stored()) {
         const QString base = QStringLiteral("core/") + p.key();
         if (!p.token.isEmpty())
             want.insert(base + QStringLiteral("/token"), p.token.toUtf8());
@@ -249,6 +290,16 @@ void CoreProfiles::syncSecrets() const
         platform::removeSecret(it.key());
         it = m_storedSecrets.erase(it);
     }
+}
+
+QList<CoreProfile> CoreProfiles::stored() const
+{
+    QList<CoreProfile> out = m_profiles;
+    if (m_trial)
+        for (CoreProfile& p : out)
+            if (p.key() == m_trial->key())
+                p = *m_trial;
+    return out;
 }
 
 } // namespace qdonkey

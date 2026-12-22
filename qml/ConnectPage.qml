@@ -48,6 +48,7 @@ Page {
                         }
                         Label {
                             text: Core.stateText
+                            textFormat: Text.PlainText
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
@@ -56,6 +57,7 @@ Page {
                         visible: Core.state === Core.CertMismatch
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: qsTr("The certificate of %1 is not the one this phone knows. "
                                    + "If you reinstalled or moved the core, trust the new one. "
                                    + "Otherwise someone may be in between.").arg(Core.host)
@@ -63,6 +65,7 @@ Page {
                     Label {
                         visible: Core.state === Core.CertMismatch
                         text: Core.pendingFingerprint
+                        textFormat: Text.PlainText
                         font.family: Fmt.monoFont()
                         font.pixelSize: 11
                         wrapMode: Text.WrapAnywhere
@@ -96,10 +99,19 @@ Page {
             Repeater {
                 model: Profiles.profiles
                 delegate: ItemDelegate {
+                    id: coreItem
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
                     text: modelData.name + "  —  " + modelData.host + ":" + modelData.port
+                    // the host may come from a pair link: never markup
+                    contentItem: Label {
+                        text: coreItem.text
+                        textFormat: Text.PlainText
+                        font: coreItem.font
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                    }
                     onClicked: Core.connectProfile(index)
                     onPressAndHold: removeDialog.ask(index, modelData.name)
                 }
@@ -220,6 +232,7 @@ Page {
         function ask(i, name) { index = i; title = qsTr("Forget %1?").arg(name); open() }
         anchors.centerIn: parent
         standardButtons: Dialog.Yes | Dialog.No
+        Component.onCompleted: header.textFormat = Text.PlainText   // names a core
         onAccepted: Profiles.remove(index)
     }
 

@@ -59,6 +59,11 @@ public:
     void setPin(const QString& host, uint16_t port, const QString& fingerprint);
     /// The tunnel fields of host:port (all but name, token and pin)
     void setTunnel(const CoreProfile& profile);
+    /// A pair link changes the saved core @p saved: until commitTrial() only in memory, the disk
+    /// keeps @p saved. A login not reached or refused: dropTrial() puts it back.
+    void beginTrial(const CoreProfile& saved);
+    void commitTrial();
+    void dropTrial();
     Q_INVOKABLE void remove(int index);
     Q_INVOKABLE void rename(int index, const QString& name);
 
@@ -68,11 +73,15 @@ signals:
 private:
     void load();
     void save() const;
+    /// What the disk gets: m_profiles, but the saved core for the one on trial
+    [[nodiscard]] QList<CoreProfile> stored() const;
     /// tokens and pair secrets into the secret store: only what changed, gone ones removed
     void syncSecrets() const;
 
     QList<CoreProfile> m_profiles;
     int m_last = -1;
+    std::optional<CoreProfile> m_trial;   ///< the core as saved while a pair link tries another identity
+    int m_trialLast = -1;                 ///< m_last then
     /// secret name -> value as in the store (saves only write what changed)
     mutable QHash<QString, QByteArray> m_storedSecrets;
 };

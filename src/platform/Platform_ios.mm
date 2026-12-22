@@ -10,6 +10,7 @@
 
 #include <QCoreApplication>
 
+#include <atomic>
 #include <memory>
 
 namespace qdonkey::platform {
@@ -37,20 +38,18 @@ void submitCheck()
 void runTask(BGTask* task)
 {
     submitCheck();   // the next one
-    auto over = std::make_shared<bool>(false);   // completed once: by the check or the system
+    // completed once: by the check or the system, whose expiration handler runs on another queue
+    auto over = std::make_shared<std::atomic<bool>>(false);
     const auto finished = [task, over] {
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (*over)
+            if (over->exchange(true))
                 return;
-            *over = true;
             [task setTaskCompletedWithSuccess:YES];
         });
     };
     task.expirationHandler = ^{
-        if (!*over) {
-            *over = true;
+        if (!over->exchange(true))
             [task setTaskCompletedWithSuccess:NO];
-        }
     };
     g_checkHandler(finished);
 }

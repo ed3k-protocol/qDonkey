@@ -18,7 +18,7 @@ Page {
             ColumnLayout {
                 spacing: 0
                 Layout.fillWidth: true
-                Label { text: Chat.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label { textFormat: Text.PlainText; text: Chat.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                 Label {
                     // gateway.md: a closed room's posts stay sealed at the gateway; others it reads
                     text: qsTr("%n member(s)", "", Chat.current.memberCount || 0)
@@ -56,6 +56,7 @@ Page {
         Label {
             visible: Chat.state !== Chat.Ready
             text: Chat.stateText
+            textFormat: Text.PlainText
             padding: 6
             opacity: 0.8
             Layout.fillWidth: true
@@ -81,7 +82,7 @@ Page {
                 Button { text: qsTr("Copy My Member Key"); onClicked: page.copyKey() }
                 Button { text: qsTr("Paste Admit Code..."); onClicked: admitDialog.open() }
             }
-            Label { id: hintLabel; visible: text.length > 0; opacity: 0.7; wrapMode: Text.WordWrap; padding: 8; Layout.fillWidth: true }
+            Label { id: hintLabel; textFormat: Text.PlainText; visible: text.length > 0; opacity: 0.7; wrapMode: Text.WordWrap; padding: 8; Layout.fillWidth: true }
         }
 
         Label {
@@ -124,6 +125,7 @@ Page {
                         Label {
                             visible: !post.row.mine
                             text: (post.row.nick || post.row.authorId.substring(0, 8)) + (post.row.moderator ? " ★" : "")
+                            textFormat: Text.PlainText
                             font.bold: true
                             font.pixelSize: 12
                         }
@@ -131,6 +133,7 @@ Page {
                             visible: (post.row.replyTo || "").length > 0
                             readonly property var target: Chat.posts.revision >= 0 ? Chat.posts.byKey(post.row.replyTo || "") : ({})
                             text: "↩ " + (target.retracted ? qsTr("Message deleted") : target.text || qsTr("earlier post"))
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             opacity: 0.6
                             font.pixelSize: 12
@@ -168,7 +171,7 @@ Page {
             visible: page.replyTo.length > 0
             Layout.fillWidth: true
             Layout.leftMargin: 10
-            Label { text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
+            Label { textFormat: Text.PlainText; text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
             ToolButton { text: "✕"; onClicked: page.replyTo = "" }
         }
 
@@ -233,6 +236,14 @@ Page {
                 readonly property bool canChat: memberItem.row.invites === true && memberItem.row.key !== Chat.current.memberKey
                 width: ListView.view.width
                 text: memberItem.row.nick + (memberItem.row.moderator ? " ★" : "")
+                // a nick is the member's own words: never markup
+                contentItem: Label {
+                    text: memberItem.text
+                    textFormat: Text.PlainText
+                    font: memberItem.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
                 ToolButton {
                     visible: memberItem.canChat
                     anchors.right: parent.right

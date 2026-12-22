@@ -19,8 +19,9 @@ Page {
             ColumnLayout {
                 spacing: 0
                 Layout.fillWidth: true
-                Label { text: Rooms.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label { textFormat: Text.PlainText; text: Rooms.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                 Label {
+                    textFormat: Text.PlainText
                     text: qsTr("%n member(s)", "", Rooms.current.memberCount || 0)
                           + (Rooms.current.nick ? "  ·  " + qsTr("you: %1").arg(Rooms.current.nick) : "")
                     font.pixelSize: 11
@@ -105,6 +106,7 @@ Page {
                         Label {
                             visible: !post.row.mine
                             text: (post.row.nick || post.row.authorId.substring(0, 8)) + (post.row.moderator ? " ★" : "")
+                            textFormat: Text.PlainText
                             font.bold: true
                             font.pixelSize: 12
                         }
@@ -112,6 +114,7 @@ Page {
                             visible: (post.row.replyTo || "").length > 0
                             readonly property var target: Rooms.posts.revision >= 0 ? Rooms.posts.byKey(post.row.replyTo || "") : ({})
                             text: "↩ " + (target.retracted ? qsTr("Message deleted") : target.text || qsTr("earlier post"))
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             opacity: 0.6
                             font.pixelSize: 12
@@ -160,7 +163,7 @@ Page {
             visible: page.replyTo.length > 0
             Layout.fillWidth: true
             Layout.leftMargin: 10
-            Label { text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
+            Label { textFormat: Text.PlainText; text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
             ToolButton { text: "✕"; onClicked: page.replyTo = "" }
         }
 
@@ -242,6 +245,14 @@ Page {
                 readonly property bool canChat: memberItem.row.invites === true && memberItem.row.key !== Rooms.current.memberKey
                 width: ListView.view.width
                 text: (memberItem.row.nick || memberItem.row.key.substring(0, 10)) + (memberItem.row.moderator ? " ★" : "")
+                // a nick is the member's own words: never markup
+                contentItem: Label {
+                    text: memberItem.text
+                    textFormat: Text.PlainText
+                    font: memberItem.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
                 ToolButton {
                     visible: memberItem.canChat
                     anchors.right: parent.right
@@ -278,7 +289,7 @@ Page {
         anchors.centerIn: parent
         title: qsTr("Download this file?")
         standardButtons: Dialog.Yes | Dialog.No
-        Label { text: fetchDialog.name; wrapMode: Text.WrapAnywhere; width: 260 }
+        Label { textFormat: Text.PlainText; text: fetchDialog.name; wrapMode: Text.WrapAnywhere; width: 260 }
         onAccepted: RoomMedia.fetch(Rooms.currentRoom, root)
     }
 
@@ -293,6 +304,7 @@ Page {
             width: 260
             wrapMode: Text.Wrap
             text: qsTr("%1 goes to the core, which adds what it lists.").arg(addDialog.name)
+            textFormat: Text.PlainText
         }
         onAccepted: RoomMedia.addToCore(root, name)
     }

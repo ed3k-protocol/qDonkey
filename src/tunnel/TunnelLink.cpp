@@ -167,7 +167,10 @@ void TunnelLink::dial()
     }
     logInfo(QStringLiteral("ed3k tunnel: dialling core %1 (%2 endpoints, %3 relays)")
                 .arg(m_core.nodeId.left(12)).arg(eps.size()).arg(relays.size()));
-    LeafNode::instance().post([this, n = *node, eps, relays](ffi::Engine& e, ffi::Now now) {
+    // post() may run it later, from a pump: this link can be gone by then
+    LeafNode::instance().post([this, self = QPointer(this), n = *node, eps, relays](ffi::Engine& e, ffi::Now now) {
+        if (!self)
+            return;
         auto id = e.tunnelOpen(now, n, kAlpn, eps, relays);
         if (!id) {
             QMetaObject::invokeMethod(this, [this, err = int(id.error())] {
@@ -216,7 +219,9 @@ void TunnelLink::lookUp()
         return;
     ffi::Key32 key{};
     std::copy_n(reinterpret_cast<const std::uint8_t*>(m_coreKey.constData()), 32, key.begin());
-    LeafNode::instance().post([this, key](ffi::Engine& e, ffi::Now now) {
+    LeafNode::instance().post([this, self = QPointer(this), key](ffi::Engine& e, ffi::Now now) {
+        if (!self)
+            return;
         if (auto ok = e.friendFind(now, key); !ok)
             QMetaObject::invokeMethod(this, [this] { onLookFailed(); }, Qt::QueuedConnection);
     });
@@ -368,10 +373,10 @@ void TunnelLink::flush()
     if (!m_open || m_tunnel == 0 || m_toTunnel.isEmpty())
         return;
     QByteArray data = std::exchange(m_toTunnel, {});
-    LeafNode::instance().post([this, id = m_tunnel, data](ffi::Engine& e, ffi::Now now) {
+    LeafNode::instance().post([self = QPointer(this), id = m_tunnel, data](ffi::Engine& e, ffi::Now now) {
         auto ok = e.tunnelSend(now, id, std::as_bytes(std::span(data.constData(), std::size_t(data.size()))));
-        if (!ok && ok.error() == ffi::Error::Busy)
-            m_toTunnel.prepend(data);   // again on TunnelDrained
+        if (self && !ok && ok.error() == ffi::Error::Busy)
+            self->m_toTunnel.prepend(data);   // again on TunnelDrained
     });
 #endif
 }

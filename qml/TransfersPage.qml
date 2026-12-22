@@ -162,6 +162,7 @@ Page {
             anchors.margins: 12
             Label {
                 text: actions.row.name || ""
+                textFormat: Text.PlainText
                 font.bold: true
                 elide: Text.ElideMiddle
                 Layout.fillWidth: true
@@ -285,6 +286,7 @@ Page {
     Label {
         visible: Transfers.error.length > 0
         text: Transfers.error
+        textFormat: Text.PlainText
         color: "tomato"
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter

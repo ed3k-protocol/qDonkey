@@ -101,6 +101,7 @@ ApplicationWindow {
             anchors.rightMargin: 12
             Label {
                 text: Core.host
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.bold: true
                 Layout.fillWidth: true
@@ -215,6 +216,8 @@ ApplicationWindow {
         id: toast
         function show(text) { toast.text = text; toast.open() }
         timeout: 3000
+        // nicks, titles, file names: never markup (every style's contentItem is a Text)
+        Component.onCompleted: contentItem.textFormat = Text.PlainText
         x: (window.width - width) / 2
         y: window.height - height - 96
     }

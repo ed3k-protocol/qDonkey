@@ -11,6 +11,7 @@ ColumnLayout {
     spacing: 6
     Label {
         id: titleLabel
+        textFormat: Text.PlainText
         font.pixelSize: 18
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -18,6 +19,7 @@ ColumnLayout {
     }
     Label {
         id: hintLabel
+        textFormat: Text.PlainText
         opacity: 0.7
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

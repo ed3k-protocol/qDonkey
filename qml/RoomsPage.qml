@@ -72,12 +72,14 @@ Page {
                     spacing: 2
                     Label {
                         text: (row.closed ? "🔒 " : row.private ? "🔑 " : "") + row.title
+                        textFormat: Text.PlainText
                         font.bold: row.unread > 0
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
                     Label {
                         text: (row.about || "") + (row.joined ? "" : "  ·  " + qsTr("no members reached yet"))
+                        textFormat: Text.PlainText
                         opacity: 0.7
                         font.pixelSize: 12
                         elide: Text.ElideRight
@@ -164,6 +166,7 @@ Page {
     Label {
         visible: bar.currentIndex === 0 && Rooms.error.length > 0
         text: Rooms.error
+        textFormat: Text.PlainText
         color: "tomato"
         wrapMode: Text.WordWrap
         width: parent.width - 24

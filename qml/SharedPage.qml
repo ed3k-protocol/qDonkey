@@ -40,6 +40,7 @@ Page {
                 spacing: 2
                 Label {
                     text: row.fileName
+                    textFormat: Text.PlainText
                     elide: Text.ElideMiddle
                     Layout.fillWidth: true
                 }

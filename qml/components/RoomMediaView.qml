@@ -129,6 +129,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 font.pixelSize: 13
+                textFormat: Text.PlainText
                 text: {
                     const n = view.media.name || ""
                     const s = view.sizeText()

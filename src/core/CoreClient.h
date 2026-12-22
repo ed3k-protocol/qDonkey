@@ -74,7 +74,9 @@ public:
     Q_INVOKABLE bool connectLast();
     /// Saved core @p index with its stored token (tokens never go to QML)
     Q_INVOKABLE void connectProfile(int index);
-    /// qdonkey://pair?... link (QR code, share sheet). False: not a pair link.
+    /// qdonkey://pair?... link (QR code, share sheet). False: not a pair link. The saved token
+    /// goes only to the saved identity: a link without one cannot change pin or node ID. One with a
+    /// token changes a saved core only once its login worked.
     Q_INVOKABLE bool connectPairLink(const QString& link);
     Q_INVOKABLE void disconnectFromCore();
     /// CertMismatch: pin the new certificate and connect again
@@ -112,6 +114,8 @@ signals:
     void requestFailed(const QString& text);
 
 private:
+    /// connectTo() without giving up a pair link's trial
+    void dial(const QString& host, int port, const QString& token, const QString& fingerprint);
     void openSocket();
     /// A socket to the core or the tunnel's loopback port, wired to the handlers below
     QSslSocket* newSocket();

@@ -20,6 +20,7 @@ ItemDelegate {
         spacing: 4
         Label {
             text: row.name
+            textFormat: Text.PlainText
             elide: Text.ElideMiddle
             font.pixelSize: 15
             Layout.fillWidth: true
@@ -33,6 +34,7 @@ ItemDelegate {
             Layout.fillWidth: true
             Label {
                 text: row.status
+                textFormat: Text.PlainText
                 opacity: 0.75
                 font.pixelSize: 12
                 elide: Text.ElideRight
@@ -40,6 +42,7 @@ ItemDelegate {
             }
             Label {
                 text: row.detail
+                textFormat: Text.PlainText
                 opacity: 0.75
                 font.pixelSize: 12
             }

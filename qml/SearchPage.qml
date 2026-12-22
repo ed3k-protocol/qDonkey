@@ -41,7 +41,7 @@ Page {
             CheckBox { id: liveBox; text: qsTr("Live channels") }
             Item { Layout.fillWidth: true }
             BusyIndicator { running: Search.running; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
-            Label { text: Search.stateText; opacity: 0.7 }
+            Label { textFormat: Text.PlainText; text: Search.stateText; opacity: 0.7 }
         }
 
         ListView {
@@ -61,6 +61,7 @@ Page {
                     spacing: 2
                     Label {
                         text: row.fileName
+                        textFormat: Text.PlainText
                         elide: Text.ElideMiddle
                         color: flagged ? "tomato" : palette.text
                         Layout.fillWidth: true
@@ -101,7 +102,7 @@ Page {
         width: Math.min(page.width - 32, 420)
         ColumnLayout {
             anchors.fill: parent
-            Label { id: info; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
+            Label { id: info; textFormat: Text.PlainText; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
             Label {
                 visible: confirm.flagged
                 text: qsTr("A filter list marks this file as fake or harmful.")
