@@ -250,6 +250,11 @@ Page {
         id: scan
         hint: qsTr("Point the camera at the Pair Phone code on the computer")
         onScanned: (text) => {
+            // a room identity in front of the wrong camera: taken all the same
+            if (text.startsWith("ed3k:member?")) {
+                Core.openLink(text)
+                return
+            }
             pairField.text = text
             pairError.visible = !Core.connectPairLink(text)
         }

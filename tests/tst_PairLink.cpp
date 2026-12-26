@@ -4,6 +4,7 @@
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/PairLink.h"
+#include "utils/RoomIdentity.h"
 
 #include <QSettings>
 #include <QTest>
@@ -20,7 +21,9 @@ private slots:
     void minimal();
     void rejects();
     void fingerprintForms();
+    void newerEndpointsKeepAFamily();
     void tunnelFields();
+    void roomIdentities();
     void savedTokenStaysWithItsCore_data();
     void savedTokenStaysWithItsCore();
     void sameNodeKeepsFriendLinkAndSeeds();
@@ -334,6 +337,52 @@ void tst_PairLink::withoutAddressFindsSavedNode()
     p = profiles.find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->token == core.token && p->friendLink.isEmpty());
     QSettings().clear();
+}
+
+// a core just started may not know its public addresses yet: the phone keeps the last ones
+void tst_PairLink::newerEndpointsKeepAFamily()
+{
+    const QString v4 = QStringLiteral("198.51.100.7:4662"), v6 = QStringLiteral("[2001:db8::7]:4662");
+    const QString new4 = QStringLiteral("203.0.113.9:4662");
+    QCOMPARE(CoreProfile::newerEndpoints({v4, v6}, {}), QStringList({v4, v6}));
+    QCOMPARE(CoreProfile::newerEndpoints({v4, v6}, {new4}), QStringList({new4, v6}));
+    QCOMPARE(CoreProfile::newerEndpoints({v4}, {new4, v6}), QStringList({new4, v6}));
+    QCOMPARE(CoreProfile::newerEndpoints({}, {}), QStringList());
+}
+
+// a room's member key as link, as code and in a pair link
+void tst_PairLink::roomIdentities()
+{
+    using eMule::RoomIdentity;
+    const QString key(52, u'a');   // 32 zero bytes
+    RoomIdentity id{.link = QStringLiteral("ed3k:room?key=%1&id=h2id42fprwhvs&s=%1&dn=x").arg(key), .seed = QByteArray(32, 7),
+                    .nick = QStringLiteral("me & \u00fc"), .title = QStringLiteral("My room"), .admit = QByteArray("\1\0\2", 3)};
+    QVERIFY(id.isPrivate());
+    QString mail = id.toLink();
+    QVERIFY(mail.startsWith(QStringLiteral("ed3k:member?c=")));
+    mail.insert(40, QStringLiteral("\n "));
+    const auto back = RoomIdentity::fromLink(mail);
+    QVERIFY(back);
+    QCOMPARE(back->link, QStringLiteral("ed3k:room?key=%1&id=h2id42fprwhvs&s=%1&dn=My%20room").arg(key));
+    QCOMPARE(back->seed, id.seed);
+    QCOMPARE(back->nick, id.nick);
+    QCOMPARE(back->title, id.title);
+    QCOMPARE(back->admit, id.admit);
+    id.link = QStringLiteral("ed3k:room?key=%1&id=h2id42fprwhvs").arg(key);
+    QVERIFY(!id.isPrivate());
+    // refused: another version, cut off, no room, a short key
+    QVERIFY(!RoomIdentity::fromCode(id.toCode().chopped(20)));
+    QVERIFY(!RoomIdentity::fromCode(QStringLiteral("AAAA")));
+    QVERIFY(!RoomIdentity::fromLink(QStringLiteral("ed3k:room?key=a")));
+    RoomIdentity bad = id;
+    bad.seed.chop(1);
+    QVERIFY(bad.toCode().isEmpty() && bad.toLink().isEmpty());
+
+    const QString codes = id.toCode() + u',' + id.toCode();
+    const auto pair = PairLink::parse(QStringLiteral("qdonkey://pair?h=192.0.2.1&t=x&i=%1").arg(codes));
+    QVERIFY(pair);
+    QCOMPARE(pair->identities, codes);
+    QVERIFY(PairLink::parse(QStringLiteral("qdonkey://pair?h=192.0.2.1&t=x"))->identities.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(tst_PairLink)

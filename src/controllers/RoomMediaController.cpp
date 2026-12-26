@@ -1,6 +1,7 @@
 #include "controllers/RoomMediaController.h"
 
 #include "core/CoreClient.h"
+#include "core/FileTypes.h"
 #include "core/Log.h"
 
 #include "IpcProtocol.h"
@@ -13,7 +14,6 @@
 #include <QImageReader>
 #include <QPointer>
 #include <QStandardPaths>
-#include <QStringDecoder>
 #include <QUuid>
 
 #include <algorithm>
@@ -70,7 +70,7 @@ QString RoomMediaController::kind(const QString& type, const QString& name)
         return QStringLiteral("torrent");
     if (lower.endsWith(u".dlc"))
         return QStringLiteral("dlc");
-    if (lower.endsWith(u".txt") || type.startsWith(u"text/"))
+    if (type.startsWith(u"text/") || FileTypes::viewer(name) == u"text")
         return QStringLiteral("text");
     return QStringLiteral("file");
 }
@@ -110,12 +110,7 @@ QString RoomMediaController::text(const QString& root) const
     QFile f(m_files.value(root));
     if (!f.open(QIODevice::ReadOnly))
         return {};
-    const QByteArray bytes = f.read(kMaxText);
-    QStringDecoder utf8(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
-    QString t = utf8.decode(bytes);
-    if (utf8.hasError())
-        t = QString::fromLatin1(bytes);
-    return t;
+    return FileTypes::decodeText(f.read(kMaxText));
 }
 
 void RoomMediaController::addToCore(const QString& root, const QString& name)

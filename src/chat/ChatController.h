@@ -8,6 +8,7 @@
 ///        in a file sealed with a key from the secret store. A new account's puzzle is solved
 ///        off-thread.
 
+#include "chat/RoomFinder.h"
 #include "core/QmlInstance.h"
 #include "models/RowModel.h"
 
@@ -56,6 +57,8 @@ class ChatController : public QObject, public QmlInstance<ChatController> {
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages WRITE setPrivateMessages NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
+    /// Rooms to join: the built-in ones and a Kad search by the phone's own node
+    Q_PROPERTY(qdonkey::RoomFinder* finder READ finder CONSTANT)
     Q_PROPERTY(bool gatewayChat READ gatewayChat CONSTANT)
 
 public:
@@ -78,6 +81,7 @@ public:
     [[nodiscard]] QString puzzleText() const;
     [[nodiscard]] int roomsMax() const { return m_roomsMax; }
     [[nodiscard]] RowModel* rooms() const { return m_roomRows; }
+    [[nodiscard]] RoomFinder* finder() const { return m_finder; }
     [[nodiscard]] RowModel* posts() const { return m_postRows; }
     [[nodiscard]] RowModel* members() const { return m_memberRows; }
     [[nodiscard]] QString currentRoom() const { return m_current; }
@@ -119,6 +123,14 @@ public:
     Q_INVOKABLE void laterInvite(const QString& id);
     /// This phone's member key of @p room (base32, what a moderator admits) to the clipboard
     Q_INVOKABLE void copyMemberKey(const QString& room) const;
+    /// This phone's identity in @p room as ed3k:member link (core/utils/RoomIdentity.h): a secret
+    [[nodiscard]] Q_INVOKABLE QString identityLink(const QString& room) const;
+    Q_INVOKABLE void copyIdentity(const QString& room) const;
+    /// The identities of an ed3k:member link or of a pair code (codes with commas): [{code, title,
+    /// nick, private, state: "new", "same" (held), "other" (the room is held as another member)}]
+    [[nodiscard]] Q_INVOKABLE QVariantList readIdentities(const QString& text) const;
+    /// Holds the rooms of these codes under their member keys; an "other" is replaced
+    Q_INVOKABLE void importIdentities(const QStringList& codes);
 
 signals:
     void settingsChanged();
@@ -130,6 +142,9 @@ signals:
     /// what happened, for a toast
     void notice(const QString& text);
     void joined(const QString& room);
+    void identitiesImported(int rooms);
+    /// a new post of another member, whatever is on screen
+    void arrived(const QString& room, const QString& title, const QString& nick, const QString& text);
 
 private:
     struct Member {
@@ -146,11 +161,12 @@ private:
     };
     struct Held {
         QString link;
-        QByteArray seed;     ///< member key seed (32): never leaves the phone
+        QByteArray seed;     ///< member key seed (32): leaves the phone only as identityLink()
         QByteArray key;      ///< public member key (32)
         QString nick;
         QByteArray admit;    ///< RoomItem bytes, empty none
         QString title, about;
+        bool hasInfo = false;   ///< its room info came
         bool closed = false;
         bool moderated = false;
         bool joined = false;
@@ -173,6 +189,8 @@ private:
     /// Holds @p link as a room with a new member key; its hex, empty: refused (@p why)
     QString holdNew(::ed3k::Engine& e, ::ed3k::Now now, const QString& link, const QString& nick, QString* why);
 #endif
+    /// The room hex held for the room of @p link, whatever its name; empty: none
+    [[nodiscard]] QString heldRoom(const QString& link) const;
     void dropInvite(const QString& id);
     void answeredInvite(const Invite& inv, bool declined);
     void onAppStateChanged(Qt::ApplicationState state);
@@ -209,6 +227,8 @@ private:
     RowModel* m_roomRows = nullptr;
     RowModel* m_postRows = nullptr;
     RowModel* m_memberRows = nullptr;
+    RoomFinder* m_finder = nullptr;
+    QStringList m_gatewayNodes;    ///< "<node hex>@ip:port" as dialled last: also the way into Kad
     QMap<QString, Held> m_rooms;   ///< by room hex
     QString m_current;
     QString m_gateway;

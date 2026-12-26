@@ -1,5 +1,7 @@
 #include "controllers/RoomsController.h"
 
+#include "controllers/CoreRoomFinder.h"
+#include "core/AppFront.h"
 #include "core/CoreClient.h"
 #include "core/Format.h"
 #include "models/RowModel.h"
@@ -40,7 +42,7 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
                             QStringLiteral("unread"), QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"),
                             QStringLiteral("mediaMax"), QStringLiteral("keepHours"), QStringLiteral("keepPosts"),
                             QStringLiteral("files"), QStringLiteral("privateChat"), QStringLiteral("notAlone"),
-                            QStringLiteral("editSecs"), QStringLiteral("retractSecs")},
+                            QStringLiteral("editSecs"), QStringLiteral("retractSecs"), QStringLiteral("loading")},
                            this))
     , m_posts(new RowModel(QStringLiteral("id"),
                            {QStringLiteral("id"), QStringLiteral("author"), QStringLiteral("authorId"),
@@ -51,13 +53,22 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
     , m_members(new RowModel(QStringLiteral("key"),
                              {QStringLiteral("key"), QStringLiteral("nick"), QStringLiteral("moderator"),
                               QStringLiteral("invites")}, this))
+    , m_finder(new CoreRoomFinder(client, m_rooms, this))
 {
+    unloadOnDisconnect({m_rooms, m_posts});
     m_reloadDebounce.setSingleShot(true);
     m_reloadDebounce.setInterval(kDebounceMs);
     connect(&m_reloadDebounce, &QTimer::timeout, this, &RoomsController::refresh);
     m_reloadPosts.setSingleShot(true);
     m_reloadPosts.setInterval(kDebounceMs);
     connect(&m_reloadPosts, &QTimer::timeout, this, &RoomsController::loadPosts);
+    // the open room is read when the user sees it again
+    connect(&AppFront::instance(), &AppFront::changed, this, [this](bool front) {
+        if (front && !m_current.isEmpty() && m_unread.remove(m_current)) {
+            refresh();
+            emit roomsChanged();
+        }
+    });
     m_rooms->setDecorator([this](QVariantMap& row) {
         const QVariantList members = row.value(QStringLiteral("members")).toList();
         row.insert(QStringLiteral("memberCount"), members.size());
@@ -67,8 +78,7 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
         });
         row.insert(QStringLiteral("notAlone"), row.value(QStringLiteral("privateChat")).toBool() && others > 1);
         row.insert(QStringLiteral("unread"), m_unread.value(row.value(QStringLiteral("room")).toString()));
-        if (row.value(QStringLiteral("title")).toString().isEmpty())
-            row.insert(QStringLiteral("title"), tr("Unnamed room"));
+        RoomFinder::fillRoom(row);
     });
     m_posts->setDecorator([this](QVariantMap& row) {
         row.insert(QStringLiteral("mine"), row.value(QStringLiteral("author")).toString() == myMemberKey());
@@ -92,6 +102,7 @@ void RoomsController::open(const QString& room)
 {
     m_current = room;
     m_posts->clear();
+    m_posts->setLoaded(false);
     if (!room.isEmpty() && m_unread.remove(room))
         refresh();   // unread column
     applyMembers();
@@ -264,7 +275,8 @@ void RoomsController::laterInvite(const QString& id)
 
 void RoomsController::reload()
 {
-    call(IpcMessage(IpcMsgType::GetEd3kRooms), [this](const QCborValue& v) { applyRooms(v); });
+    call(IpcMessage(IpcMsgType::GetEd3kRooms), [this](const QCborValue& v) { applyRooms(v); },
+         [this] { m_rooms->setLoaded(!m_starting); });
     if (!m_current.isEmpty() && m_posts->count() == 0)
         loadPosts();
 }
@@ -272,6 +284,11 @@ void RoomsController::reload()
 void RoomsController::onPush(const IpcMessage& msg)
 {
     switch (msg.type()) {
+    case IpcMsgType::PushEd3kStatus:   // the node started, stopped or waits
+        if (const QCborMap st = msg.fieldMap(0); st.value(QStringLiteral("running")).toBool() != m_running
+            || st.value(QStringLiteral("starting")).toBool() != m_starting)
+            m_reloadDebounce.start();
+        break;
     case IpcMsgType::PushEd3kRoomsChanged:
     case IpcMsgType::PushEd3kRoomPresence:
         m_reloadDebounce.start();
@@ -282,6 +299,16 @@ void RoomsController::onPush(const IpcMessage& msg)
         const bool late = post.value(QStringLiteral("sent")).toInteger() < QDateTime::currentSecsSinceEpoch() - 600;
         // §2.8: an own or another's post, edited or taken back: in its place, no news
         const bool changed = post.value(QStringLiteral("edited")).toBool() || post.value(QStringLiteral("retracted")).toBool();
+        const QVariantMap r = m_rooms->byKey(room);
+        const bool mine = post.value(QStringLiteral("author")).toString() == r.value(QStringLiteral("memberKey")).toString();
+        const auto tell = [&] {
+            if (late || mine || r.value(QStringLiteral("muted")).toList().contains(post.value(QStringLiteral("authorId")).toString()))
+                return;
+            QString text = post.value(QStringLiteral("text")).toString();
+            if (text.isEmpty())
+                text = post.value(QStringLiteral("media")).toMap().value(QStringLiteral("name")).toString();
+            emit arrived(room, r.value(QStringLiteral("title")).toString(), post.value(QStringLiteral("nick")).toString(), text);
+        };
         // shown already: also a post back as its moderator was dropped
         if (room == m_current && m_posts->indexOf(post.value(QStringLiteral("id")).toString()) >= 0) {
             m_posts->mergeRows(QCborArray{post});
@@ -293,13 +320,19 @@ void RoomsController::onPush(const IpcMessage& msg)
                 m_reloadPosts.start();   // in the order of sent (room.md §6)
             else
                 m_posts->appendRow(post);
+            if (!changed) {
+                if (!mine && !AppFront::instance().inFront())
+                    ++m_unread[room];   // until the user is back
+                tell();
+            }
         } else if (const bool again = std::exchange(m_removedIn, QString()) == room; late && again) {
             // ToDo: remove once all clients use the new post id formula (a stored post under its new id)
             m_reloadDebounce.start();
         } else {
-            ++m_unread[room];
-            const QVariantMap r = m_rooms->byKey(room);
-            if (!late)
+            if (!mine)
+                ++m_unread[room];
+            tell();
+            if (!late && !mine)
                 emit postElsewhere(r.value(QStringLiteral("title")).toString(),
                                post.value(QStringLiteral("nick")).toString(),
                                post.value(QStringLiteral("text")).toString());
@@ -372,6 +405,9 @@ void RoomsController::loadPosts()
     call(std::move(msg), [this, room](const QCborValue& v) {
         if (room == m_current)
             m_posts->setRows(v.toArray());
+    }, [this, room] {
+        if (room == m_current)
+            m_posts->setLoaded(true);
     });
 }
 
@@ -397,6 +433,7 @@ void RoomsController::applyRooms(const QCborValue& v)
 {
     const QCborMap m = v.toMap();
     m_running = m.value(QStringLiteral("running")).toBool();
+    m_starting = m.value(QStringLiteral("starting")).toBool();
     m_rooms->setRows(m.value(QStringLiteral("rooms")).toArray());
     m_privateMessages = m.value(QStringLiteral("privateMessages")).toBool();
     applyMembers();

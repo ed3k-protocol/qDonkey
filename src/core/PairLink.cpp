@@ -26,6 +26,7 @@ std::optional<PairLink> PairLink::parse(const QString& text)
         link.port = static_cast<uint16_t>(port);
     link.fingerprint = normalizeFingerprint(value(QStringLiteral("fp")));
     link.token = value(QStringLiteral("t"));
+    link.identities = value(QStringLiteral("i"));
     static const QRegularExpression hex32(QStringLiteral("^[0-9a-f]{32}$"));
     const QString node = value(QStringLiteral("n")).trimmed().toLower();
     if (hex32.match(node).hasMatch()) {

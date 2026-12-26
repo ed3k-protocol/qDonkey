@@ -1,5 +1,6 @@
 #include "controllers/FriendsController.h"
 
+#include "core/AppFront.h"
 #include "core/CoreClient.h"
 #include "core/Format.h"
 #include "models/RowModel.h"
@@ -38,7 +39,8 @@ FriendsController::FriendsController(CoreClient* client, QObject* parent)
                            {QStringLiteral("node"), QStringLiteral("key"), QStringLiteral("title"),
                             QStringLiteral("isFriend"), QStringLiteral("mutual"), QStringLiteral("asking"),
                             QStringLiteral("lastSeen"), QStringLiteral("lastText"), QStringLiteral("lastMine"),
-                            QStringLiteral("lastRetracted"), QStringLiteral("lastAt"), QStringLiteral("unread")},
+                            QStringLiteral("lastRetracted"), QStringLiteral("lastAt"), QStringLiteral("unread"),
+                            QStringLiteral("paired")},
                            this))
     , m_requests(new RowModel(QStringLiteral("key"),
                               {QStringLiteral("key"), QStringLiteral("node"), QStringLiteral("text"),
@@ -51,6 +53,14 @@ FriendsController::FriendsController(CoreClient* client, QObject* parent)
     m_reloadDebounce.setSingleShot(true);
     m_reloadDebounce.setInterval(kDebounceMs);
     connect(&m_reloadDebounce, &QTimer::timeout, this, &FriendsController::refresh);
+    // the open chat is read when the user sees it again
+    connect(&AppFront::instance(), &AppFront::changed, this, [this](bool front) {
+        if (!front || m_current.isEmpty())
+            return;
+        markRead(m_current);
+        rebuild();
+    });
+    unloadOnDisconnect({m_chats, m_messages});
     m_requests->setDecorator([](QVariantMap& row) {
         row.insert(QStringLiteral("title"), titleOf({}, row.value(QStringLiteral("node")).toString()));
     });
@@ -94,6 +104,7 @@ void FriendsController::open(const QString& node)
     }
     m_current = node;
     m_messages->clear();
+    m_messages->setLoaded(false);
     setProgress({});
     if (!node.isEmpty())
         markRead(node);
@@ -185,42 +196,28 @@ void FriendsController::copyMyLink()
     });
 }
 
+void FriendsController::checkOnce(std::function<void()> done)
+{
+    useCore();
+    loadLogs(std::move(done));
+}
+
 // ---------------------------------------------------------------------------
 // Protected
 // ---------------------------------------------------------------------------
 
 void FriendsController::reload()
 {
-    if (coreId() != m_core) {
-        m_core = coreId();
-        m_friends = {};
-        m_logs.clear();
-        m_changes.clear();
-        m_requests->clear();
-        loadRead();
-        open({});
-    }
+    useCore();
     call(IpcMessage(IpcMsgType::GetEd3kFriends), [this](const QCborValue& v) {
         const QCborMap m = v.toMap();
         m_running = m.value(QStringLiteral("running")).toBool();
+        m_starting = m.value(QStringLiteral("starting")).toBool();
         m_friends = m.value(QStringLiteral("friends")).toArray();
         m_requests->setRows(m.value(QStringLiteral("requests")).toArray());
         rebuild();
-    });
-    IpcMessage log(IpcMsgType::GetEd3kChatLog);
-    log.append(QString());
-    // a core without ed3k has none: no error
-    client()->request(std::move(log), [self = QPointer(this)](const IpcMessage& r) {
-        if (!self || !CoreClient::ok(r))
-            return;
-        self->m_logs.clear();
-        const QCborArray chats = r.fieldMap(1).value(QStringLiteral("chats")).toArray();
-        for (const QCborValue& v : chats)
-            self->m_logs.insert(v.toMap().value(QStringLiteral("node")).toString(), v.toMap());
-        if (!self->m_current.isEmpty())
-            self->markRead(self->m_current);
-        self->rebuild();
-    });
+    }, [this] { noteAnswered(m_friendsIn); });
+    loadLogs();
     if (std::exchange(m_stale, false))
         loadMessages();
 }
@@ -228,11 +225,17 @@ void FriendsController::reload()
 void FriendsController::onPush(const IpcMessage& msg)
 {
     switch (msg.type()) {
+    case IpcMsgType::PushEd3kStatus:   // the node started, stopped or waits
+        if (const QCborMap st = msg.fieldMap(0); st.value(QStringLiteral("running")).toBool() != m_running
+            || st.value(QStringLiteral("starting")).toBool() != m_starting)
+            m_reloadDebounce.start();
+        break;
     case IpcMsgType::PushEd3kFriendsChanged:
         m_reloadDebounce.start();
         break;
     case IpcMsgType::PushEd3kFriendRequest:
         emit notice(tr("%1 asks to become your friend").arg(titleOf({}, msg.fieldString(1))));
+        emit requested(titleOf({}, msg.fieldString(1)));
         m_reloadDebounce.start();
         break;
     case IpcMsgType::PushEd3kChatLog:
@@ -261,6 +264,7 @@ void FriendsController::onDisconnected()
     m_reloadDebounce.stop();
     m_changes.clear();
     m_stale = true;
+    m_friendsIn = m_logsIn = false;
     setProgress({});
 }
 
@@ -287,6 +291,68 @@ void FriendsController::ask(IpcMessage msg, std::function<void(const QCborValue&
     });
 }
 
+void FriendsController::useCore()
+{
+    if (coreId() == m_core)
+        return;
+    m_core = coreId();
+    m_friends = {};
+    m_logs.clear();
+    m_changes.clear();
+    m_requests->clear();
+    loadRead();
+    open({});
+}
+
+void FriendsController::loadLogs(std::function<void()> done)
+{
+    IpcMessage log(IpcMsgType::GetEd3kChatLog);
+    log.append(QString());
+    // a core without ed3k has none: no error
+    client()->request(std::move(log), [self = QPointer(this), done = std::move(done)](const IpcMessage& r) {
+        if (self && CoreClient::ok(r)) {
+            self->m_logs.clear();
+            const QCborArray chats = r.fieldMap(1).value(QStringLiteral("chats")).toArray();
+            for (const QCborValue& v : chats)
+                self->m_logs.insert(v.toMap().value(QStringLiteral("node")).toString(), v.toMap());
+            if (!self->m_current.isEmpty() && AppFront::instance().inFront())
+                self->markRead(self->m_current);
+            self->tellMissed();
+            self->rebuild();
+        }
+        if (self && r.isValid())
+            self->noteAnswered(self->m_logsIn);
+        if (done)
+            done();
+    });
+}
+
+void FriendsController::tellMissed()
+{
+    for (auto it = m_logs.cbegin(); it != m_logs.cend(); ++it) {
+        const QCborArray arrivals = it->value(QStringLiteral("arrivals")).toArray();
+        const qint64 newest = arrivals.isEmpty() ? 0 : arrivals.last().toInteger();
+        if (newest <= std::max(m_told.value(it.key()), m_read.value(it.key())))
+            continue;
+        setTold(it.key(), newest);
+        const QCborMap last = it->value(QStringLiteral("last")).toMap();
+        // seen in the list when the app is in front; answered from elsewhere: known
+        if (!AppFront::instance().inFront() && !last.value(QStringLiteral("mine")).toBool())
+            emit arrived(it.key(), titleOf(it->value(QStringLiteral("name")).toString(), it.key()),
+                         last.value(QStringLiteral("text")).toString());
+    }
+}
+
+void FriendsController::setTold(const QString& node, qint64 at)
+{
+    m_told.insert(node, at);
+    QVariantMap keep;
+    for (auto it = m_told.cbegin(); it != m_told.cend(); ++it)
+        if (m_logs.contains(it.key()))
+            keep.insert(it.key(), it.value());
+    QSettings().setValue(QStringLiteral("friends/%1/told").arg(m_core), keep);
+}
+
 void FriendsController::loadMessages()
 {
     if (m_current.isEmpty())
@@ -295,14 +361,25 @@ void FriendsController::loadMessages()
     msg.append(m_current);
     const QString node = m_current;
     client()->request(std::move(msg), [self = QPointer(this), node](const IpcMessage& r) {
-        if (!self || node != self->m_current || !CoreClient::ok(r))
+        if (!self || node != self->m_current || !r.isValid())
             return;
+        if (!CoreClient::ok(r)) {
+            self->m_messages->setLoaded(true);
+            return;
+        }
         const QCborMap m = r.fieldMap(1);
         self->m_editSecs = int(m.value(QStringLiteral("editSecs")).toInteger());
         self->m_retractSecs = int(m.value(QStringLiteral("retractSecs")).toInteger());
         self->m_messages->setRows(m.value(QStringLiteral("messages")).toArray());
+        self->m_messages->setLoaded(true);
         emit self->currentChanged();
     });
+}
+
+void FriendsController::noteAnswered(bool& part)
+{
+    part = true;
+    m_chats->setLoaded(m_friendsIn && m_logsIn && !m_starting);
 }
 
 void FriendsController::onLogPush(const IpcMessage& msg)
@@ -318,13 +395,13 @@ void FriendsController::onLogPush(const IpcMessage& msg)
         return;
     }
     const QCborValue at = entry.value(QStringLiteral("at"));
-    const bool arrived = isNew && !entry.value(QStringLiteral("mine")).toBool();
+    const bool news = isNew && !entry.value(QStringLiteral("mine")).toBool();
     QCborMap chat = m_logs.value(node);
     chat.insert(QStringLiteral("node"), node);
     chat.insert(QStringLiteral("name"), msg.fieldString(1));
     if (isNew || chat.value(QStringLiteral("last")).toMap().value(QStringLiteral("at")) == at)
         chat.insert(QStringLiteral("last"), entry);
-    if (arrived) {
+    if (news) {
         QCborArray arrivals = chat.value(QStringLiteral("arrivals")).toArray();
         arrivals.append(at);
         chat.insert(QStringLiteral("arrivals"), arrivals);
@@ -335,11 +412,18 @@ void FriendsController::onLogPush(const IpcMessage& msg)
             m_messages->mergeRows(QCborArray{entry});
         if (entry.value(QStringLiteral("state")).toInteger() != 0)
             setProgress({});
-        markRead(node);
+        if (AppFront::instance().inFront())
+            markRead(node);
     }
     rebuild();
-    if (arrived && node != m_current)
-        emit messageElsewhere(titleOf(msg.fieldString(1), node), entry.value(QStringLiteral("text")).toString());
+    if (!news)
+        return;
+    const QString who = titleOf(msg.fieldString(1), node);
+    const QString text = entry.value(QStringLiteral("text")).toString();
+    setTold(node, at.toInteger());
+    emit arrived(node, who, text);
+    if (node != m_current)
+        emit messageElsewhere(who, text);
 }
 
 void FriendsController::change(const QString& message, const std::optional<QString>& text)
@@ -432,10 +516,15 @@ void FriendsController::setProgress(const QString& text)
 
 void FriendsController::loadRead()
 {
-    m_read.clear();
-    const QVariantMap kept = QSettings().value(QStringLiteral("friends/%1/read").arg(m_core)).toMap();
-    for (auto it = kept.cbegin(); it != kept.cend(); ++it)
-        m_read.insert(it.key(), it.value().toLongLong());
+    const auto load = [this](const char* what) {
+        QHash<QString, qint64> out;
+        const QVariantMap kept = QSettings().value(QStringLiteral("friends/%1/%2").arg(m_core, QLatin1StringView(what))).toMap();
+        for (auto it = kept.cbegin(); it != kept.cend(); ++it)
+            out.insert(it.key(), it.value().toLongLong());
+        return out;
+    };
+    m_read = load("read");
+    m_told = load("told");
 }
 
 int FriendsController::unreadOf(const QString& node) const

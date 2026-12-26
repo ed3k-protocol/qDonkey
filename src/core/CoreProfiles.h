@@ -41,6 +41,10 @@ struct CoreProfile {
     /// @p host for the user: "Core 93a270cd" for a nodeHost()
     [[nodiscard]] static QString displayHost(const QString& host);
 
+    /// @p now, the core's public addresses as it tells them; a family (IPv4, IPv6) it does not
+    /// know yet keeps the one of @p known
+    [[nodiscard]] static QStringList newerEndpoints(const QStringList& known, const QStringList& now);
+
     [[nodiscard]] QString key() const;   ///< "host:port"
     [[nodiscard]] QVariantMap toVariant() const;
 };

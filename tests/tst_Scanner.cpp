@@ -18,6 +18,7 @@ class tst_Scanner : public QObject {
 private slots:
     void pairLink();
     void rotatedAndScaled();
+    void fullPairCode();
     void noCode();
 
 private:
@@ -42,6 +43,23 @@ void tst_Scanner::rotatedAndScaled()
     QCOMPARE(QrScanner::decode(photo), link);
 }
 
+// Pair Phone with as many room identities as its code takes (QrLinkDialog::kMaxLink), photographed:
+// smaller than drawn, a bit askew and soft
+void tst_Scanner::fullPairCode()
+{
+    QString link = QStringLiteral("qdonkey://pair?i=");
+    for (int i = 0; link.size() < 1200; ++i)
+        link += QString::fromLatin1(QByteArray::number(i * 7919 + 104729, 36));
+    link.truncate(1200);
+    const QImage code = render(link, 4);
+    const QImage seen = code.scaledToWidth(int(code.width() * 0.8), Qt::SmoothTransformation)
+                            .transformed(QTransform().rotate(4), Qt::SmoothTransformation).convertToFormat(QImage::Format_ARGB32);
+    QImage photo(1920, 1080, QImage::Format_RGB32);
+    photo.fill(Qt::white);
+    QPainter(&photo).drawImage(500, 200, seen);
+    QCOMPARE(QrScanner::decode(photo), link);
+}
+
 void tst_Scanner::noCode()
 {
     QImage blank(640, 480, QImage::Format_RGB32);
@@ -53,7 +71,7 @@ void tst_Scanner::noCode()
 QImage tst_Scanner::render(const QString& text, int scale)
 {
     using qrcodegen::QrCode;
-    const QrCode qr = QrCode::encodeText(text.toUtf8().constData(), QrCode::Ecc::MEDIUM);
+    const QrCode qr = QrCode::encodeText(text.toUtf8().constData(), text.size() > 700 ? QrCode::Ecc::LOW : QrCode::Ecc::MEDIUM);
     const int quiet = 4;
     const int n = qr.getSize();
     QImage img((n + 2 * quiet) * scale, (n + 2 * quiet) * scale, QImage::Format_RGB32);

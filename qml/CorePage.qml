@@ -22,9 +22,10 @@ Page {
                 ColumnLayout {
                     anchors.fill: parent
                     Switch {
-                        text: qsTr("ed3k") + (Status.ed3kRunning ? "  ·  " + qsTr("%1 contacts").arg(Status.ed3kContacts) : "")
+                        text: qsTr("ed3k") + (Status.ed3kRunning ? "  ·  " + qsTr("%1 contacts").arg(Status.ed3kContacts)
+                                              : Status.ed3kStarting ? "  ·  " + qsTr("starting") : "")
                         enabled: Status.ed3kAvailable
-                        checked: Status.ed3kRunning
+                        checked: Status.ed3kRunning || Status.ed3kStarting
                         onToggled: Status.connectEd3k(checked)
                     }
                     Switch {
@@ -234,23 +235,35 @@ Page {
                         checked: Settings.notifyFinished
                         onToggled: Settings.notifyFinished = checked
                     }
+                    Switch {
+                        text: qsTr("Tell me about chat messages")
+                        checked: Settings.notifyMessages
+                        onToggled: Settings.notifyMessages = checked
+                    }
+                    Switch {
+                        text: qsTr("Show who wrote and the text")
+                        enabled: Settings.notifyMessages
+                        checked: Settings.notifyText
+                        onToggled: Settings.notifyText = checked
+                        Layout.leftMargin: 24
+                    }
                     // closed-app check: Android job, iOS background refresh (FinishCheck)
                     Switch {
                         text: qsTr("Also while the app is closed")
-                        enabled: Settings.notifyFinished
+                        enabled: Settings.notifyFinished || Settings.notifyMessages
                         checked: Settings.notifyClosed
                         onToggled: Settings.notifyClosed = checked
-                        Layout.leftMargin: 24
                     }
                     Label {
-                        visible: Settings.notifyFinished && Settings.notifyClosed
+                        visible: (Settings.notifyFinished || Settings.notifyMessages) && Settings.notifyClosed
                         Layout.fillWidth: true
                         Layout.leftMargin: 24
                         wrapMode: Text.WordWrap
                         opacity: 0.7
                         font.pixelSize: 12
-                        text: qsTr("The app looks at the core about every 30 minutes; the phone may wait longer. "
-                                   + "Not while battery saving is on.")
+                        text: qsTr("The app looks at the core about every 30 minutes for finished downloads and friends' "
+                                   + "messages; the phone may wait longer. Not while battery saving is on. "
+                                   + "Room messages come only while the app runs.")
                     }
                     Switch {
                         text: qsTr("Load room pictures by themselves")

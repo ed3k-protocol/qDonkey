@@ -20,6 +20,18 @@ Page {
         joinDialog.open()
     }
 
+    // a tapped message notification
+    function showChat(kind, id) {
+        bar.currentIndex = kind === "room" ? 0 : 1
+        if (kind === "room") {
+            Rooms.open(id)
+            page.roomOpened()
+        } else if (kind === "friend") {
+            Friends.open(id)
+            page.chatOpened()
+        }
+    }
+
     Binding { target: Rooms; property: "active"; value: Core.connected }
 
     Connections {
@@ -43,6 +55,7 @@ Page {
                     width: implicitWidth
                 }
             }
+            ToolButton { visible: bar.currentIndex === 0; text: qsTr("Search"); enabled: Rooms.running; onClicked: finderDialog.open() }
             ToolButton { visible: bar.currentIndex === 0; text: qsTr("Join"); onClicked: page.askJoin("") }
             ToolButton { visible: bar.currentIndex === 0; text: qsTr("New"); onClicked: createDialog.open() }
             ToolButton { visible: bar.currentIndex === 1; text: qsTr("My Link"); enabled: Friends.running; onClicked: Friends.copyMyLink() }
@@ -78,7 +91,8 @@ Page {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: (row.about || "") + (row.joined ? "" : "  ·  " + qsTr("no members reached yet"))
+                        text: row.loading ? qsTr("Loading room data...")
+                                          : (row.about || "") + (row.joined ? "" : "  ·  " + qsTr("no members reached yet"))
                         textFormat: Text.PlainText
                         opacity: 0.7
                         font.pixelSize: 12
@@ -86,7 +100,9 @@ Page {
                         Layout.fillWidth: true
                     }
                 }
+                BusyIndicator { visible: row.loading === true; running: visible; Layout.preferredWidth: 24; Layout.preferredHeight: 24 }
                 Label {
+                    visible: row.loading !== true
                     text: qsTr("%n member(s)", "", row.memberCount)
                     opacity: 0.6
                     font.pixelSize: 12
@@ -105,13 +121,31 @@ Page {
                 page.roomOpened()
             }
         }
+        footer: RoomSuggestions {
+            width: list.width
+            visible: Rooms.running
+            finder: Rooms.finder
+            onJoinRequested: (link) => page.askJoin(link)
+            onSearchRequested: finderDialog.open()
+        }
+        ListLoading {
+            visible: list.count === 0 && !Rooms.rooms.loaded
+            text: Rooms.starting ? qsTr("The ed3k node is starting...") : qsTr("Loading rooms...")
+        }
         EmptyState {
-            visible: list.count === 0
+            visible: list.count === 0 && !Rooms.running && Rooms.rooms.loaded
             title: Rooms.running ? qsTr("No rooms yet") : qsTr("The ed3k node is off")
             hint: Rooms.running ? qsTr("Join a room with its ed3k:room link, or start one.")
                                 : qsTr("Turn it on under Core.")
         }
         ScrollIndicator.vertical: ScrollIndicator {}
+    }
+
+    RoomFinderDialog {
+        id: finderDialog
+        finder: Rooms.finder
+        onJoinRequested: (link) => page.askJoin(link)
+        onOpenRequested: (room) => page.showChat("room", room)
     }
 
     Dialog {

@@ -6,6 +6,7 @@
 ///        looked up in Kad by f, from the seeds s (docs/ed3k-tunnel.md).
 ///        With an address (older desktops, by hand): h=HOST&p=PORT&fp=SHA256HEX&t=TOKEN, the tunnel
 ///        adds n=&ps=&u=UDPPORT&e=EP,..&r=NODE@EP,..
+///        i=CODE,.. the user's identity in ed3k rooms (core/utils/RoomIdentity.h), offered to import
 
 #include <QString>
 #include <QStringList>
@@ -28,6 +29,7 @@ struct PairLink {
     QStringList relays;    ///< "<node hex>@ip:port"
     QString friendLink;    ///< open ed3k:friend link of the core, a credential: never logged
     QStringList seeds;     ///< Kad contacts to start from, "<node hex>@ip:port"
+    QString identities;    ///< codes with commas, secrets: never logged
     QStringList lan;       ///< the core's private "ip:port"s: a shortcut on the same network
 
     [[nodiscard]] static std::optional<PairLink> parse(const QString& text);

@@ -12,18 +12,18 @@ Nested repo at `eMuleQt/libs/qDonkey` (origin `ed3k-protocol/qDonkey`). Like pac
 
 ```
 CMakeLists.txt      builds eMuleQt/src/ipc (QDONKEY_EMULEQT_DIR, default ../..) + the app
-src/app/            AppSettings (Settings), FinishWatch (finish told once), FinishCheck (closed-app look)
+src/app/            AppSettings (Settings), FinishWatch (finish told once), FinishCheck (closed-app look), ChatNotices, PictureProvider
 src/core/           CoreClient (IPC link), CoreProfiles, PairLink, Format (Fmt), Log, QmlInstance
 src/models/         RowModel: one list model for all lists (CBOR rows, keyed, in-place updates)
 src/controllers/    PollingController base + Status, Transfers, Search, Friends, Rooms, RoomMedia, Shared, Archive
-src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / hand-off)
+src/stream/         StreamProxy (loopback HTTP), FileOpener (player / viewer / hand-off), Picture (decoding)
 src/scan/           QrScanner (camera frames → ZXing-C++)
-src/platform/       power saver, notifications, check scheduling, secrets, open-in (JNI + Java, iOS .mm)
+src/platform/       power saver, notifications, check scheduling, secrets, open-in, screen on (Display), picture decoder (JNI + Java, iOS .mm)
 src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
-src/chat/           ChatController (chat-only mode: rooms at a room gateway)
+src/chat/           ChatController (chat-only mode: rooms at a room gateway), RoomFinder + LeafRoomFinder (room search)
 qml/                pages + components
 platform/           ios/Info.plist.in, macos/Info.plist.in, android/ (manifest, src/ Java: CheckJob, CheckService, SecretBox)
-tests/              tst_PairLink, tst_Friends, tst_Scanner, tst_FinishWatch, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
+tests/              tst_PairLink, tst_Friends, tst_Scanner, tst_FinishWatch, tst_Pictures, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
 ```
 
 The controllers are QML singletons (`Core`, `Status`, `Transfers`, `Search`, `Friends`, `Rooms`, `RoomMedia`, `Shared`, `Archive`, `Streams`, `Opener`, `Profiles`, `Settings`, `Chat`) in module `qDonkey`. They are created in `main.cpp` and handed to QML through `QmlInstance<T>::create`.
@@ -51,7 +51,7 @@ QDONKEY_TEST_CORE=127.0.0.1:4799:<token> QDONKEY_TEST_SHARED=<shared dir> build/
 - **Keepalive and reconnect:**
   - Ping every 15 s; 45 s of silence counts as a dropped link.
   - Reconnect backoff runs 1 s to 30 s.
-  - On suspend the app drops the link (iOS and Android kill sockets) and reconnects on resume.
+  - In the background the link is held quiet for a minute, then dropped: [app-management.md](app-management.md) "Held link".
 - **Subscribe (200):** `PushGroupTransfers | PushGroupShared`. No Kad, torrent or Usenet row pushes.
 
 ### Pairing link
@@ -59,7 +59,7 @@ QDONKEY_TEST_CORE=127.0.0.1:4799:<token> QDONKEY_TEST_SHARED=<shared dir> build/
 Created by eMuleQt under Options › General › Core › **Pair Phone...**, shown as a QR code plus a link. It holds no address: the core is found in Kad by its key ([ed3k-tunnel.md](ed3k-tunnel.md), *Pairing*):
 
 ```
-qdonkey://pair?n=<node id>&ps=<pair secret>&f=<open friend link>&s=<Kad seeds>&l=<LAN shortcut>&t=<token>
+qdonkey://pair?n=<node id>&ps=<pair secret>&f=<open friend link>&s=<Kad seeds>&l=<LAN shortcut>&t=<token>[&i=<room identity codes, commas>]
 qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>     (with an address: older desktops)
 ```
 
@@ -74,18 +74,18 @@ qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>    
 | Stats, rates | GetStats 180 (rates in KiB/s) | — |
 | Prefs | GetPreferences 190, SetPreferences 191 (`maxUpload`, `maxDownload`, `downloadSeeking`, `altSpeed`, `altSpeedUp`, `altSpeedDown`) | — |
 | Port test | TestPorts 224 | — |
-| eD2K downloads | GetDownloads 110 (polled while shown), PauseDownload 112, ResumeDownload 113, CancelDownload 114, SetDownloadPriority 115, ClearCompleted 116, SetDownloadCategory 248 | PushNotifierEvent 413 (finished, disk full) |
+| eD2K downloads | GetDownloads 110 slim (polled while shown), PauseDownload 112, ResumeDownload 113, CancelDownload 114, SetDownloadPriority 115, ClearCompleted 116, SetDownloadCategory 248 | PushNotifierEvent 413 (finished, disk full) |
 | Categories | GetCategories 268 | PushCategoriesChanged 540 |
 | eD2K | GetConnection 140, ConnectToServer 141, DisconnectFromServer 142 | PushServerState 420 |
 | Kad | GetKadStatus 211, BootstrapKad 212, DisconnectKad 213 | PushKadUpdate 480 |
 | ed3k node | GetEd3kStatus 1000, SetEd3kConnected 1205 | PushEd3kStatus 1050 |
 | ed3k downloads | GetEd3kDownloads 1140, AddEd3kDownload 1141, AddEd3kDownloadLink 1142, Ed3kDownloadControl 1143 | PushEd3kDownloads 1180 |
 | Uploads | GetUploads 120 (polled while shown; ed3k rows carry no rate, so the app computes it from byte deltas) | — |
-| ed3k search | StartSearch 150 (type 9 files, 10 live), GetSearchResults 151 (deltas by stamp), StopSearch 152, RemoveSearch 153 | PushSearchResult 430, PushSearchState 432 |
+| Search | StartSearch 150 (type 12 all networks, 9 ed3k, 10 live), GetSearchResults 151 (deltas by stamp, `more`: ask again), StopSearch 152, RemoveSearch 153; downloads by network: AddEd3kDownload 1141 (with the MD4), DownloadSearchFile 155, DownloadMetaResult 751, AddMagnet 802, FetchMetaFile 750 + AddTorrentFile 801 | PushSearchResult 430, PushSearchState 432 |
 | Rooms | GetEd3kRooms 1120, GetEd3kRoomPosts 1121, CreateEd3kRoom 1122, JoinEd3kRoom 1123, LeaveEd3kRoom 1124, PostEd3kRoom 1125, SetEd3kRoomNick 1126, MuteEd3kRoomMember 1044 | 1160–1164 |
 | Friends and one-to-one chat | GetEd3kFriends 1001, AddEd3kFriend 1002, RemoveEd3kFriend 1003, AnswerEd3kFriendRequest 1004, GetEd3kMyFriendLink 1005, SendEd3kChat 1006, EndEd3kChat 1007, GetEd3kChatLog 1009 | 1051, 1053–1056, 1058 |
 | Room media | SetEd3kRoomLimits 1250, PostEd3kRoomMedia 1251, GetEd3kRoomMedia 1252, FetchEd3kRoomMedia 1253; download lists to the core: AddNzb 724, AddTorrentFile 801, OpenHosterContainer 1109 | PushEd3kRoomMedia 1166 |
-| Shared files | GetSharedFiles 160 (pages of 500) | PushSharedFileUpdate 460, PushSharedFileRemoved 461 |
+| Shared files | GetSharedFiles 160 with a query (filter, type, offset: the core sorts and sends 100 slim rows at a time, more on scrolling) | PushSharedFileUpdate 460, PushSharedFileRemoved 461 |
 | Archive contents | GetArchiveListing 1236 (scan on: the core reads it) | - (asked every 3 s while its table of contents is fetched) |
 | **Streaming (new)** | StatStream 1230, ReadStream 1231 | — |
 | **Pairing (new)** | GetIpcIdentity 1232 | — |
@@ -109,8 +109,14 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
   - It keeps 2 reads of 512 KiB in flight and stops asking for more once 4 MiB sit unsent in the socket.
   - The random secret keeps other apps on the phone from reading the core's files.
 - **Opening a file:**
-  - Video and audio: `MediaPlayer` (FFmpeg backend on Android, AVFoundation on iOS).
-  - Images: `Image`, with pinch zoom.
+  - Video and audio: `MediaPlayer` (FFmpeg backend on Android and iOS).
+    iOS takes the proxy's listening socket while the app is suspended: it listens again, on the
+    same port, when the app is back.
+    A video left alone 3.5 s takes the whole screen, a tap brings the controls back. A spinner shows while the
+    clock stands still. The screen stays on while it plays.
+  - Images: read as a whole over IPC (at most 200 MB), decoded by their bytes, not their name (`decodePicture`):
+    ImageIO on iOS and macOS, ImageDecoder on Android, then Qt (SVG, ICO...). At most 4096 px a side; pinch zoom.
+    HEIC, WebP, TIFF, AVIF, JPEG 2000 and PSD as the system knows them.
   - Text (`text/*`, .nfo, .srt, .log, ...): the first 2 MiB, UTF-8 or else Latin-1.
   - Anything else: copied to the cache, then `platform::openFile`: Android `QDesktopServices::openUrl` (FileProvider `qtprovider`), iOS the share sheet (Open in, Save to Files).
 - **Why not the web server's preview route (:4711)?** It binds to loopback unless the web UI, REST or MCP is on. Using it would mean a second port and a second credential.
@@ -144,7 +150,9 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 - pause all, resume all, clear completed
 - per download: open/play, pause/resume, priority, category, cancel
 - turtle mode (core prefs `altSpeed*`), free space, ed3k credit balance, port test
-- eD2K downloads as a second list, categories as a filter
+- one download list, on request with the other networks; category and type filters
+- lists tell "loading" from "empty": `RowModel::loaded` is set once the core answered every part of a list, and cleared when the link drops (`ListLoading.qml`, then `EmptyState.qml`). A core whose replies say `starting` (node waits for the core to load, or the temp dirs are still read) keeps them loading; `PushEd3kStatus` asks rooms and friends again
+- search of all networks; "Merge networks": one file on several networks is one row, by the desktop's rule (`core/utils/SearchMerge`). Never chosen while the core hides: ed3k only
 - finish notifications, battery saving, QR scanner, room media: [app-management.md](app-management.md)
 
 ## Qt Quick in 2026

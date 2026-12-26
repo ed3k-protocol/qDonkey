@@ -6,6 +6,7 @@
 #include "IpcProtocol.h"
 
 #include <QCborMap>
+#include <QGuiApplication>
 #include <QMap>
 #include <QMimeDatabase>
 #include <QPointer>
@@ -16,6 +17,7 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <utility>
 
 namespace qdonkey {
 
@@ -252,6 +254,8 @@ StreamProxy::StreamProxy(CoreClient* client, QObject* parent)
     const quint64 b = QRandomGenerator::system()->generate64();
     m_secret = QString::number(a, 36) + QString::number(b, 36);
     connect(&m_server, &QTcpServer::newConnection, this, &StreamProxy::onNewConnection);
+    if (auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+        connect(app, &QGuiApplication::applicationStateChanged, this, &StreamProxy::onAppStateChanged);
 }
 
 QString StreamProxy::urlFor(const QString& id, const QString& name)
@@ -261,6 +265,22 @@ QString StreamProxy::urlFor(const QString& id, const QString& name)
     return QStringLiteral("http://127.0.0.1:%1/%2/%3/%4")
         .arg(m_server.serverPort())
         .arg(m_secret, id, QString::fromLatin1(QUrl::toPercentEncoding(name)));
+}
+
+void StreamProxy::onAppStateChanged(Qt::ApplicationState state)
+{
+    if (state == Qt::ApplicationSuspended) {
+        m_suspended = true;
+        return;
+    }
+    if (state != Qt::ApplicationActive || !std::exchange(m_suspended, false) || !m_server.isListening())
+        return;
+    // was: the dead socket kept for good, nothing played after the first lock of the phone.
+    // The same port: a player still open keeps its URL
+    const quint16 port = m_server.serverPort();
+    m_server.close();
+    if (!m_server.listen(QHostAddress::LocalHost, port))
+        ensureListening();
 }
 
 // ---------------------------------------------------------------------------

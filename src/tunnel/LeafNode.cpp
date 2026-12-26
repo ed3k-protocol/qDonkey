@@ -110,9 +110,11 @@ bool LeafNode::start()
     cfg.mobile = true;
     // a leaf that dials: no optional extension (hops, live, ...) but packet flood protection,
     // friend (the core keeps a sealed record of its addresses for this phone) and rooms (chat-only
-    // mode: thin client of a room gateway; it holds no room itself)
+    // mode: thin client of a room gateway; it holds no room itself), node list files (the way
+    // into Kad for the room search)
     // was: ~(FLOOD_PROTECTION | FRIEND)
-    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND | ED3K_EXT_ROOM};
+    cfg.extOff = ~std::uint64_t{ED3K_EXT_FLOOD_PROTECTION | ED3K_EXT_FRIEND | ED3K_EXT_ROOM
+                                   | ED3K_EXT_BOOTSTRAP};
     cfg.local4 = ffi::Address::v4(0, 0, 0, 0, port);
     cfg.local6 = ffi::Address{{}, port};
     auto engine = ffi::Engine::create(cfg, now());
@@ -147,6 +149,11 @@ void LeafNode::suspend()
 bool LeafNode::isRunning() const
 {
     return m_engine && !m_engine->suspended();
+}
+
+quint16 LeafNode::localPort() const
+{
+    return m_socket ? m_socket->localPort() : 0;
 }
 
 void LeafNode::stop()
@@ -294,8 +301,8 @@ std::array<std::uint8_t, 32> LeafNode::seed()
 
 void LeafNode::onAppStateChanged(Qt::ApplicationState state)
 {
-    // tunnels are gone with CoreClient's sockets by now (it drops them first); with a
-    // background grace CoreClient stops the leaf when it drops the link
+    // CoreClient keeps its link a while and suspends the leaf when it drops it
+    // (dropForBackground); without a CoreClient link to keep it does so at once
     if (state == Qt::ApplicationSuspended && isRunning() && AppSettings::instance().backgroundGraceMs() == 0) {
         logInfo(QStringLiteral("ed3k leaf: app suspended"));
         suspend();

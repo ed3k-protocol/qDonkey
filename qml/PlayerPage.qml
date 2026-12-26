@@ -4,17 +4,40 @@ import QtQuick.Layouts
 import QtMultimedia
 import qDonkey
 
-// video / audio from the stream proxy (a download plays while it downloads)
+// video / audio from the stream proxy (a download plays while it downloads). Untouched for a few
+// seconds a video takes the whole screen (Main hides the app's bars while `immersive`)
 Page {
     id: page
     property url source
     property string fileName
     property bool audioOnly: false
+    property bool controlsShown: true
+    readonly property bool immersive: !controlsShown && !audioOnly
+    readonly property bool playing: player.playbackState === MediaPlayer.PlayingState
+    property string fileId                // of the core; else `source` is a local file
+    property string errorText
+    readonly property bool failed: errorText.length > 0
+    // the clock stands still although it should play: loading, or out of data on the way
+    property bool stuck: true
+    readonly property bool buffering: !failed && playing
+        && (stuck || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
 
     title: fileName
+    background: Rectangle { color: page.audioOnly ? palette.window : "black" }
     StackView.onRemoved: player.stop()
 
+    function touched() {
+        controlsShown = true
+        idle.restart()
+    }
+    function seek(ms) {
+        stuck = true
+        player.setPosition(Math.max(0, ms))
+        touched()
+    }
+
     header: ToolBar {
+        visible: !page.immersive
         RowLayout {
             anchors.fill: parent
             ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
@@ -28,65 +51,108 @@ Page {
         videoOutput: video
         audioOutput: AudioOutput {}
         Component.onCompleted: play()
-        onErrorOccurred: (error, text) => errorLabel.text = text
+        onErrorOccurred: (error, text) => {
+            page.errorText = text.length > 0 ? text : " "
+            page.controlsShown = true
+        }
+        onPlaybackStateChanged: page.touched()
     }
 
-    Rectangle {
+    // the screen stays on and unlocked while it plays
+    Binding { target: Display; property: "keepOn"; value: page.playing && !page.failed }
+    Component.onDestruction: Display.keepOn = false
+
+    Timer {
+        id: idle
+        interval: 3500
+        running: page.playing && page.controlsShown && !page.audioOnly && !page.failed && !position.pressed
+        onTriggered: page.controlsShown = false
+    }
+    Timer {
+        property real last: -1
+        property int still: 0
+        interval: 400
+        repeat: true
+        running: page.playing
+        onTriggered: {
+            still = player.position === last ? still + 1 : 0
+            if (still >= 2)
+                page.stuck = true
+            else if (still === 0 && last >= 0)
+                page.stuck = false
+            last = player.position
+        }
+        onRunningChanged: { last = -1; still = 0 }
+    }
+
+    VideoOutput {
+        id: video
         anchors.fill: parent
-        color: "black"
-        VideoOutput {
-            id: video
-            anchors.fill: parent
-            visible: !page.audioOnly
-        }
-        Label {
-            visible: page.audioOnly
+        visible: !page.audioOnly
+    }
+    Label {
+        visible: page.audioOnly
+        anchors.centerIn: parent
+        text: "♪"
+        font.pixelSize: 96
+    }
+    Spinner {
+        anchors.centerIn: parent
+        running: page.buffering
+    }
+    // a format the phone's player does not know: other apps may
+    Rectangle {
+        visible: page.failed
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 32, 420)
+        height: elsewhere.implicitHeight + 32
+        radius: 10
+        color: palette.window
+        OpenElsewhere {
+            id: elsewhere
             anchors.centerIn: parent
-            text: "♪"
-            font.pixelSize: 96
-            color: "white"
+            width: parent.width - 32
+            fileId: page.fileId
+            source: page.source
+            fileName: page.fileName
+            reason: qsTr("This file cannot be played here.") + "\n" + page.errorText
         }
-        BusyIndicator {
-            anchors.centerIn: parent
-            running: player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.BufferingMedia
-                     || player.mediaStatus === MediaPlayer.StalledMedia
+    }
+    TapHandler {
+        enabled: !page.audioOnly && !page.failed
+        onTapped: {
+            if (page.controlsShown && page.playing)
+                page.controlsShown = false
+            else
+                page.touched()
         }
-        Label {
-            id: errorLabel
-            textFormat: Text.PlainText
-            anchors.centerIn: parent
-            color: "tomato"
-            wrapMode: Text.WordWrap
-            width: parent.width - 40
-            horizontalAlignment: Text.AlignHCenter
-        }
-        TapHandler { onTapped: controls.visible = !controls.visible }
     }
 
     footer: ToolBar {
-        id: controls
+        visible: !page.immersive
         ColumnLayout {
             anchors.fill: parent
             Slider {
+                id: position
                 Layout.fillWidth: true
                 from: 0
                 to: Math.max(player.duration, 1)
                 value: player.position
                 enabled: player.seekable
-                onMoved: player.setPosition(value)
+                onMoved: page.seek(value)
             }
             RowLayout {
                 Layout.fillWidth: true
                 ToolButton {
-                    text: player.playbackState === MediaPlayer.PlayingState ? "❚❚" : "▶"
-                    onClicked: player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play()
+                    text: page.playing ? "❚❚" : "▶"
+                    onClicked: page.playing ? player.pause() : player.play()
                 }
                 Label {
                     text: Fmt.duration(player.position / 1000) + " / " + Fmt.duration(player.duration / 1000)
                     Layout.fillWidth: true
                 }
-                ToolButton { text: "−10s"; onClicked: player.setPosition(Math.max(0, player.position - 10000)) }
-                ToolButton { text: "+30s"; onClicked: player.setPosition(player.position + 30000) }
+                ToolButton { text: "−10s"; onClicked: page.seek(player.position - 10000) }
+                ToolButton { text: "+30s"; onClicked: page.seek(player.position + 30000) }
             }
         }
     }

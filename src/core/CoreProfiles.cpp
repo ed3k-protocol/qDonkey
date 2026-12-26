@@ -27,6 +27,18 @@ QString CoreProfile::displayHost(const QString& host)
     return isNodeHost(host) ? CoreProfiles::tr("Core %1").arg(host.mid(5, 8)) : host;
 }
 
+QStringList CoreProfile::newerEndpoints(const QStringList& known, const QStringList& now)
+{
+    const auto isV6 = [](const QString& ep) { return ep.startsWith(u'['); };
+    QStringList out = now;
+    for (const bool v6 : {false, true})
+        if (std::ranges::none_of(now, [&](const QString& ep) { return isV6(ep) == v6; }))
+            for (const QString& ep : known)
+                if (isV6(ep) == v6 && !out.contains(ep))
+                    out.append(ep);
+    return out;
+}
+
 QVariantMap CoreProfile::toVariant() const
 {
     return {

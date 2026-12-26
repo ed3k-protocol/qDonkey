@@ -25,6 +25,10 @@ class AppSettings : public QObject, public QmlInstance<AppSettings> {
     Q_PROPERTY(bool notifyFinished READ notifyFinished WRITE setNotifyFinished NOTIFY changed)
     /// also while the app is closed: a look at the core now and then (FinishCheck)
     Q_PROPERTY(bool notifyClosed READ notifyClosed WRITE setNotifyClosed NOTIFY changed)
+    /// chat messages while the app is away (ChatNotices)
+    Q_PROPERTY(bool notifyMessages READ notifyMessages WRITE setNotifyMessages NOTIFY changed)
+    /// their notifications show who wrote and the text, else only that there is one
+    Q_PROPERTY(bool notifyText READ notifyText WRITE setNotifyText NOTIFY changed)
     /// room images (and videos when the core fetched them) load by themselves
     Q_PROPERTY(bool roomMedia READ roomMedia WRITE setRoomMedia NOTIFY changed)
     /// roomMedia and not saving
@@ -45,7 +49,11 @@ public:
     void setNotifyFinished(bool on);
     [[nodiscard]] bool notifyClosed() const { return m_notifyClosed; }
     void setNotifyClosed(bool on);
-    /// Closed-app check interval: 0 off (either switch off, battery saving On)
+    [[nodiscard]] bool notifyMessages() const { return m_notifyMessages; }
+    void setNotifyMessages(bool on);
+    [[nodiscard]] bool notifyText() const { return m_notifyText; }
+    void setNotifyText(bool on);
+    /// Closed-app check interval: 0 off (nothing to tell, switched off, battery saving On)
     [[nodiscard]] int checkMinutes() const;
     [[nodiscard]] bool roomMedia() const { return m_roomMedia; }
     void setRoomMedia(bool on);
@@ -53,8 +61,9 @@ public:
 
     /// Polling interval for @p baseMs under the current mode
     [[nodiscard]] int pollMs(int baseMs) const;
-    /// How long the core link (and a tunnel's leaf) stays up after the app went to the
-    /// background, for finish notifications: Android without battery saving; 0 = drop at once
+    /// How long the core link (and a tunnel's leaf) stays up, quiet, after the app went to the
+    /// background: a minute, so a short look elsewhere needs no new login; Android without
+    /// battery saving longer, for finish notifications
     [[nodiscard]] int backgroundGraceMs() const;
 
 signals:
@@ -71,6 +80,8 @@ private:
     bool m_systemSaving = false;
     bool m_notifyFinished = true;
     bool m_notifyClosed = true;
+    bool m_notifyMessages = true;
+    bool m_notifyText = true;
     bool m_roomMedia = true;
     QTimer m_systemPoll;
 };

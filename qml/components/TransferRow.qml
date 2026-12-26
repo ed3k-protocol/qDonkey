@@ -9,6 +9,7 @@ ItemDelegate {
     property string name
     property real progress: -1     // < 0: no bar
     property real rate: 0
+    property var networks: []      // NetworkIcons keys
     property string status
     property string detail
     property bool dimmed: false
@@ -32,6 +33,8 @@ ItemDelegate {
         }
         RowLayout {
             Layout.fillWidth: true
+            spacing: 8
+            NetworkIcons { networks: row.networks }
             Label {
                 text: row.status
                 textFormat: Text.PlainText

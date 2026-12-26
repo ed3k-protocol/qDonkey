@@ -56,6 +56,7 @@ void ArchiveController::show(const QString& id, const QString& fileName)
     m_busy = false;
     m_done = false;
     m_files->clear();
+    m_files->setLoaded(false);
     emit changed();
     if (isActive())
         refresh();
@@ -92,6 +93,7 @@ void ArchiveController::apply(const QCborMap& reply)
                             {QStringLiteral("here"), r.at(7)}});
     }
     m_files->setRows(out);
+    m_files->setLoaded(m_done || !out.isEmpty());
     emit changed();
 }
 
@@ -121,6 +123,7 @@ void ArchiveController::reload()
         }
         if (r.isValid()) {   // dropped link: asked again after the reconnect
             self->m_done = true;
+            self->m_files->setLoaded(true);
             self->m_status = tr("The file is not available yet");
         }
         emit self->changed();

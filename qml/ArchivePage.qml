@@ -54,6 +54,10 @@ Page {
                     }
                 }
             }
+            ListLoading {
+                visible: list.count === 0 && !Archive.files.loaded
+                text: qsTr("Loading contents...")
+            }
             ScrollIndicator.vertical: ScrollIndicator {}
         }
     }

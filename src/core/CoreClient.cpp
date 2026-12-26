@@ -1,9 +1,12 @@
 #include "core/CoreClient.h"
 
+#include "app/ChatNotices.h"
+
 #include "app/AppSettings.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
 #include "core/PairLink.h"
+#include "platform/Platform.h"
 #include "tunnel/TunnelLink.h"
 
 #ifdef QDONKEY_HAVE_PACKMULE
@@ -39,6 +42,10 @@ constexpr int kSavingPingMs = 40000;   ///< battery saving: fewer radio wake-ups
 constexpr int kSavingSilenceMs = 120000;
 constexpr int kHandshakeMs = 20000;
 constexpr int kMaxBackoffMs = 30000;
+constexpr int kProbeMs = 2000;         ///< a held link answers a ping within this, or is dead
+constexpr qint64 kFrozenMs = 25 * 1000;   ///< iOS froze the app by then
+constexpr qint64 kProbeMaxMs = 5 * 60 * 1000;   ///< held longer (the phone froze the app): not worth asking
+constexpr int kResumingMs = 15000;     ///< pages wait this long for the new login
 constexpr int kDirectFirstMs = 300;    ///< head start of the direct link before the tunnel races it
 
 /// @p pair has another certificate or node ID than the saved core. A first pin, or a node ID
@@ -80,6 +87,16 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
 
     m_backgroundTimer.setSingleShot(true);
     connect(&m_backgroundTimer, &QTimer::timeout, this, &CoreClient::dropForBackground);
+
+    m_probeTimer.setSingleShot(true);
+    m_probeTimer.setInterval(kProbeMs);
+    connect(&m_probeTimer, &QTimer::timeout, this, [this] {
+        logInfo(QStringLiteral("The held link is dead: connecting anew"));
+        reconnectNow();
+    });
+    m_resumingTimer.setSingleShot(true);
+    m_resumingTimer.setInterval(kResumingMs);
+    connect(&m_resumingTimer, &QTimer::timeout, this, [this] { setResuming(false); });
 
     m_handshakeTimer.setSingleShot(true);
     connect(&m_handshakeTimer, &QTimer::timeout, this,
@@ -254,9 +271,8 @@ void CoreClient::setSubscription(int mask)
     if (mask == m_subscription)
         return;
     m_subscription = mask;
-    IpcMessage msg(IpcMsgType::Subscribe);
-    msg.append(qint64(mask));
-    request(std::move(msg));
+    if (!m_suspended)
+        sendSubscription(mask);
 }
 
 bool CoreClient::ok(const IpcMessage& reply)
@@ -287,6 +303,11 @@ void CoreClient::holdForCheck(bool on)
         return;   // in front, or never suspended (check process): the link is managed as usual
     if (on) {
         m_backgroundTimer.stop();
+        // a held link may be long dead, and a frozen app would not know
+        if (m_heldSince.isValid() && m_state == State::Connected) {
+            dropSocket();
+            setState(State::Disconnected);
+        }
         if (m_state == State::Disconnected && (m_wanted || connectLast())) {
             m_backoffMs = 1000;
             m_suspended = false;
@@ -300,6 +321,10 @@ void CoreClient::holdForCheck(bool on)
 
 void CoreClient::openUrl(const QUrl& url)
 {
+    if (const auto chat = ChatNotices::parse(url)) {
+        emit chatRequested(chat->kind, chat->id);
+        return;
+    }
     if (url.scheme() == u"qdonkey") {
         if (!connectPairLink(url.toString(QUrl::FullyEncoded)))
             logWarning(QStringLiteral("Not a pair link"));
@@ -307,6 +332,40 @@ void CoreClient::openUrl(const QUrl& url)
     }
     if (url.scheme() == u"ed3k")
         emit externalLink(url.toString(QUrl::FullyEncoded));
+}
+
+void CoreClient::onAppStateChanged(Qt::ApplicationState s)
+{
+    // was: dropped at once (iOS, battery saving): every short look elsewhere meant a new login
+    if (s == Qt::ApplicationSuspended) {
+        if (m_suspended)
+            return;
+        m_suspended = true;
+        m_reconnectTimer.stop();
+        m_probeTimer.stop();
+        const bool resuming = m_resuming;   // away again before the login was done
+        setResuming(false);
+        const int grace = AppSettings::instance().backgroundGraceMs();
+        m_wasUp = m_state == State::Connected || resuming;
+        if (grace > 0 && m_state == State::Connected)
+            hold(grace);
+        else if (grace > 0 && chatting())
+            holdChat(grace);
+        else
+            dropForBackground();
+    } else if (s == Qt::ApplicationActive && m_suspended) {
+        m_suspended = false;
+        m_backgroundTimer.stop();
+        platform::keepRunning(false);
+        resumeChat();
+        if (m_state == State::Connected && m_heldSince.isValid()) {
+            resumeHeld();
+        } else if (m_wanted && m_state == State::Disconnected) {
+            setResuming(m_wasUp);
+            m_backoffMs = 1000;
+            openSocket();
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -324,6 +383,8 @@ void CoreClient::setPairQuestion(const QString& core, std::optional<PairLink> pa
 
 void CoreClient::applyPairLink(const PairLink& pair)
 {
+    if (!pair.identities.isEmpty())
+        emit identitiesOffered(pair.identities);
     m_profiles->dropTrial();
     const auto known = m_profiles->find(pair.host, pair.port);
     // the saved core keeps its identity until this login worked: a made-up token would else leave
@@ -538,7 +599,7 @@ void CoreClient::startSession(QSslSocket* socket)
     connect(m_conn.get(), &IpcConnection::disconnected, this,
             [this] { onLinkLost(tr("Connection to the core lost")); });
     connect(m_conn.get(), &IpcConnection::activity, this, [this] {
-        if (m_state == State::Connected)
+        if (m_state == State::Connected && !m_heldSince.isValid())
             m_silenceTimer.start();
     });
     m_conn->setCoalesceIncoming(true);
@@ -565,13 +626,13 @@ void CoreClient::onMessage(const IpcMessage& msg)
             m_backoffMs = 1000;
             m_profiles->commitTrial();
             logInfo(QStringLiteral("Connected to core %1 at %2:%3").arg(m_coreVersion, m_host).arg(m_port));
+            m_resuming = false;   // before the signal: one change for the pages
+            m_resumingTimer.stop();
             setState(State::Connected);
             emit coreLoadingChanged();
             m_pingTimer.start();
             m_silenceTimer.start();
-            IpcMessage sub(IpcMsgType::Subscribe);
-            sub.append(qint64(m_subscription));
-            request(std::move(sub));
+            sendSubscription(m_suspended ? 0 : m_subscription);
             refreshTunnel();
             emit sessionStarted();
         } else if (msg.type() == IpcMsgType::Error && msg.seqId() == m_handshakeSeq) {
@@ -613,6 +674,10 @@ void CoreClient::onLinkLost(const QString& why)
         return;
     logInfo(QStringLiteral("Link to %1 down: %2").arg(m_host, why));
     m_lastError = why;
+    if (m_probeTimer.isActive()) {   // the held link was dead: no backoff
+        reconnectNow();
+        return;
+    }
     dropSocket();
     setState(State::Disconnected);
     scheduleReconnect();
@@ -623,6 +688,10 @@ void CoreClient::setState(State s)
     if (s == m_state)
         return;
     m_state = s;
+    if (s == State::CertMismatch || s == State::AuthFailed) {
+        m_resuming = false;
+        m_resumingTimer.stop();
+    }
     emit stateChanged();
 }
 
@@ -646,6 +715,8 @@ void CoreClient::dropSocket()
 {
     m_directTimer.stop();
     m_tunnel.reset();
+    m_heldSince.invalidate();
+    m_probeTimer.stop();
     m_pingTimer.stop();
     m_silenceTimer.stop();
     m_handshakeTimer.stop();
@@ -663,29 +734,6 @@ void CoreClient::dropSocket()
         }
     }
     failPending();
-}
-
-void CoreClient::onAppStateChanged(Qt::ApplicationState s)
-{
-    // iOS/Android kill sockets of a suspended app: drop cleanly, come back on resume. Android
-    // without battery saving keeps the link a while (finish notifications).
-    if (s == Qt::ApplicationSuspended) {
-        m_suspended = true;
-        m_reconnectTimer.stop();
-        if (const int grace = AppSettings::instance().backgroundGraceMs(); grace > 0 && m_state == State::Connected) {
-            logInfo(QStringLiteral("App in the background: link kept for %1 s").arg(grace / 1000));
-            m_backgroundTimer.start(grace);
-        } else {
-            dropForBackground();
-        }
-    } else if (s == Qt::ApplicationActive && m_suspended) {
-        m_suspended = false;
-        m_backgroundTimer.stop();
-        if (m_wanted && m_state == State::Disconnected) {
-            m_backoffMs = 1000;
-            openSocket();
-        }
-    }
 }
 
 bool CoreClient::startTunnel(const QString& why)
@@ -706,6 +754,9 @@ bool CoreClient::startTunnel(const QString& why)
                 return;
             }
             m_tunnel.reset();
+            // the chat's gateway link, if up, shows that the socket is alive
+            if (!chatting())
+                renewLeaf();
             if (m_tunnelSocket) {
                 disconnect(m_tunnelSocket, nullptr, this, nullptr);
                 m_tunnelSocket->abort();
@@ -768,15 +819,19 @@ void CoreClient::refreshTunnel()
             p->tunnelPaired = false;
         p->nodeId = node;
         p->udpPort = static_cast<uint16_t>(m.value(QStringLiteral("udpPort")).toInteger());
-        p->endpoints.clear();
-        for (const QCborValue& v : m.value(QStringLiteral("endpoints")).toArray())
-            p->endpoints.append(v.toString());
-        p->relays.clear();
-        for (const QCborValue& v : m.value(QStringLiteral("relays")).toArray())
-            p->relays.append(v.toString());
-        p->lan.clear();
-        for (const QCborValue& v : m.value(QStringLiteral("lan")).toArray())
-            p->lan.append(v.toString());
+        // was: replaced always; a core just started knows no address yet, and the phone forgot the
+        // one that had worked
+        const auto listed = [&m](const QString& key) {
+            QStringList out;
+            for (const QCborValue& v : m.value(key).toArray())
+                out.append(v.toString());
+            return out;
+        };
+        p->endpoints = CoreProfile::newerEndpoints(p->endpoints, listed(QStringLiteral("endpoints")));
+        if (const QStringList relays = listed(QStringLiteral("relays")); !relays.isEmpty())
+            p->relays = relays;
+        if (const QStringList lan = listed(QStringLiteral("lan")); !lan.isEmpty())
+            p->lan = lan;
         // kept when the core sends none (ed3k friends off, empty table): older ones may still help
         if (const QString link = m.value(QStringLiteral("friendLink")).toString(); !link.isEmpty())
             p->friendLink = link;
@@ -850,8 +905,129 @@ bool CoreClient::lanOnMobileData() const
         && info->transportMedium() == QNetworkInformation::TransportMedium::Cellular;
 }
 
+qint64 CoreClient::heldMs() const
+{
+    return m_heldSince.isValid() ? m_heldSince.elapsed() : -1;
+}
+
+void CoreClient::hold(int graceMs)
+{
+    logInfo(QStringLiteral("App in the background: link kept for %1 s").arg(graceMs / 1000));
+    sendSubscription(0);
+    m_pingTimer.stop();
+    m_silenceTimer.stop();
+    m_heldSince.start();
+    platform::keepRunning(true);
+#if !defined(Q_OS_IOS)
+    m_backgroundTimer.start(graceMs);
+#else
+    // the system freezes the app before that, the link open: resumeHeld() finds out if it lives
+    Q_UNUSED(graceMs)
+#endif
+}
+
+bool CoreClient::chatting() const
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    return LeafNode::instance().chatWanted() && LeafNode::instance().isRunning();
+#else
+    return false;
+#endif
+}
+
+void CoreClient::holdChat(int graceMs)
+{
+    logInfo(QStringLiteral("App in the background: the chat's node kept for %1 s").arg(graceMs / 1000));
+    m_chatHeld.start();
+    platform::keepRunning(true);
+#if !defined(Q_OS_IOS)
+    m_backgroundTimer.start(graceMs);
+#else
+    Q_UNUSED(graceMs)   // frozen before that
+#endif
+}
+
+void CoreClient::resumeChat()
+{
+    if (!m_chatHeld.isValid())
+        return;
+    const qint64 away = m_chatHeld.elapsed();
+    m_chatHeld.invalidate();
+#if defined(Q_OS_IOS) && defined(QDONKEY_HAVE_PACKMULE)
+    // frozen and locked: its socket is gone, ChatController starts it with a new one
+    if (away > kFrozenMs)
+        LeafNode::instance().suspend();
+#else
+    Q_UNUSED(away)
+#endif
+}
+
+void CoreClient::resumeHeld()
+{
+    const qint64 away = m_heldSince.elapsed();
+    if (away > kProbeMaxMs) {
+        reconnectNow();
+        return;
+    }
+    m_probeTimer.start();
+    request(IpcMessage(IpcMsgType::Ping), [this, away](const IpcMessage& r) {
+        // dropped: whoever dropped it goes on
+        if (!r.isValid() || !m_probeTimer.isActive())
+            return;
+        m_probeTimer.stop();
+        m_heldSince.invalidate();
+        logInfo(QStringLiteral("Link still up after %1 s in the background").arg(away / 1000));
+        sendSubscription(m_subscription);
+        m_pingTimer.start();
+        m_silenceTimer.start();
+        emit resumed();
+    });
+}
+
+void CoreClient::reconnectNow()
+{
+    setResuming(true);
+    dropSocket();
+    renewLeaf();
+    setState(State::Disconnected);
+    m_backoffMs = 1000;
+    openSocket();
+}
+
+void CoreClient::renewLeaf()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    // iOS takes the UDP socket of a frozen app without a word: over it neither the core's known
+    // address nor Kad answers, however often we try. The next dial resumes on a new socket
+    if (LeafNode::instance().isRunning()) {
+        logInfo(QStringLiteral("ed3k leaf: a new socket for the next dial"));
+        LeafNode::instance().suspend();
+    }
+#endif
+}
+
+void CoreClient::setResuming(bool on)
+{
+    if (on)
+        m_resumingTimer.start();
+    else
+        m_resumingTimer.stop();
+    if (on == m_resuming)
+        return;
+    m_resuming = on;
+    emit stateChanged();
+}
+
+void CoreClient::sendSubscription(int mask)
+{
+    IpcMessage msg(IpcMsgType::Subscribe);
+    msg.append(qint64(mask));
+    request(std::move(msg));
+}
+
 void CoreClient::dropForBackground()
 {
+    platform::keepRunning(false);
     if (m_state != State::CertMismatch && m_state != State::AuthFailed) {
         dropSocket();
         setState(State::Disconnected);

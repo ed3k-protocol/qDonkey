@@ -26,7 +26,9 @@ constexpr int kKadWaitMs = 8000;   ///< Kad bootstrap of the leaf before the loo
 constexpr int kLookAgainMs = 3000;
 constexpr int kLookTotalMs = 120000;
 constexpr int kLanWaitMs = 2000;   ///< a private address answers in ms or is another network's
-constexpr int kLookSoonMs = 4000;  ///< not open by then: the look by key runs next to the dials
+/// the known addresses did not answer by then: the look by key runs next to the dials
+// was: 4000, often before a slow mobile link had answered
+constexpr int kLookSoonMs = 8000;
 
 #ifdef QDONKEY_HAVE_PACKMULE
 namespace ffi = ::ed3k;

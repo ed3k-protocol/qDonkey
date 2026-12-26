@@ -44,6 +44,8 @@ public:
     void suspend();
     /// Up and not suspended
     [[nodiscard]] bool isRunning() const;
+    /// Its UDP port; 0 while down
+    [[nodiscard]] quint16 localPort() const;
 
     /// This phone's node ID (16 bytes); creates the key on first use, node running or not
     [[nodiscard]] QByteArray nodeId();

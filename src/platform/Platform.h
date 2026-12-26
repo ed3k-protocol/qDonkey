@@ -23,6 +23,18 @@ void requestNotifications();
 /// A local notification; tapping it opens the app. @p id: same id replaces the last one.
 void notify(int id, const QString& title, const QString& text);
 
+/// A message of the chat named by link @p chat (ChatNotices): several stay together, a tap opens
+/// that chat. Android: a channel of its own.
+void notifyMessage(const QString& chat, const QString& title, const QString& text);
+/// That chat was read: its notifications go
+void clearMessages(const QString& chat);
+/// iOS: a tapped message's link; one tapped before this is set comes then. Android opens the
+/// link itself (the app's qdonkey: scheme).
+void setNotificationHandler(std::function<void(const QString& chat)> handler);
+
+/// The screen stays on and unlocked (a video plays)
+void keepScreenOn(bool on);
+
 /// Closed-app finish check (FinishCheck) about every @p minutes; 0 = off. Android: a
 /// JobScheduler job (any network, kept over reboots), iOS: background app refresh (the system
 /// picks the time), desktop: nothing
@@ -42,6 +54,11 @@ bool setSecret(const QString& name, const QByteArray& value);
 void removeSecret(const QString& name);
 /// The secrets are in a hardware-backed store (iOS Keychain, Android Keystore)
 [[nodiscard]] bool secretsProtected();
+
+/// App in the background: @p on asks the system for run time to keep the core link (iOS about
+/// 30 s, else it freezes the app within seconds and a locked phone's sockets go); off gives it
+/// back. Elsewhere the app runs on: nothing to do.
+void keepRunning(bool on);
 
 /// Hands a local file to another app: iOS share sheet (Open in, Save to Files), elsewhere
 /// QDesktopServices::openUrl (Android through the FileProvider). False: nothing took it.

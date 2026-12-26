@@ -36,6 +36,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <algorithm>
 #include <cstdio>
 #include <QDir>
 #include <QElapsedTimer>
@@ -47,10 +48,19 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QMediaPlayer>
+#include <QVideoFrame>
+#include <QVideoSink>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QSettings>
 #include <QTest>
+#include <QTimer>
+#ifndef Q_OS_WIN
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
 
 using namespace qdonkey;
 using eMule::Ipc::IpcMessage;
@@ -62,12 +72,17 @@ class tst_Live : public QObject {
 private slots:
     void initTestCase();
     void connects();
+    void listsTellWhenLoaded();
     void sharedFilesLoad();
     void streamProxyRange();
+    void streamProxyAfterSuspend();
     void streamProxyWholeFile();
     void textLoads();
     void roomPostRoundTrip();
     void friendChat();
+    void videosPlay_data();
+    void videosPlay();
+    void holdsLinkInBackground();
     void ed3kDownloadsList();
     void ed3kDownloadStreams();
     void statsArrive();
@@ -79,10 +94,14 @@ private slots:
     void finishCheckRuns();
     void tunnelConnects();
     void pairsWithoutAddress();
+    void tunnelAfterSuspend();
+    void findsCoreInKad();
     void deviceLink();
     void cleanupTestCase();
 
 private:
+    /// The socket at this local @p port dies without its owner noticing, as iOS does to a frozen app
+    static bool killSocket(int type, int port);
     QString idOf(const QString& name) const;
     QByteArray fetchRange(const QString& url, qint64 from, qint64 to, int timeoutMs, int* status) const;
 
@@ -124,13 +143,59 @@ void tst_Live::connects()
     QVERIFY(!m_client->coreVersion().isEmpty());
 }
 
+// no rows is "loading" until the core has answered, also after a new filter and a dropped link
+void tst_Live::listsTellWhenLoaded()
+{
+    CoreProfiles profiles;
+    CoreClient client(&profiles);
+    TransfersController transfers(&client);
+    RoomsController rooms(&client);
+    FriendsController friends(&client);
+    SharedController shared(&client);
+    const QList<RowModel*> lists{transfers.downloads(), rooms.rooms(), friends.chats(), shared.files()};
+    const auto loaded = [&lists] { return std::ranges::count_if(lists, &RowModel::isLoaded); };
+    for (PollingController* c : std::initializer_list<PollingController*>{&transfers, &rooms, &friends, &shared})
+        c->setActive(true);
+    QCOMPARE(loaded(), 0);
+    client.connectTo(m_host, m_port, m_token);
+    QTRY_VERIFY_WITH_TIMEOUT(client.isConnected(), 15000);
+    QTRY_COMPARE_WITH_TIMEOUT(loaded(), lists.size(), 15000);
+    QVERIFY(!transfers.uploads()->isLoaded());   // asked for when shown
+    transfers.setView(TransfersController::View::Uploads);
+    QTRY_VERIFY_WITH_TIMEOUT(transfers.uploads()->isLoaded(), 5000);
+
+    const bool all = transfers.allNetworks();
+    transfers.setAllNetworks(!all);
+    QVERIFY(!transfers.downloads()->isLoaded());
+    QTRY_VERIFY_WITH_TIMEOUT(transfers.downloads()->isLoaded(), 5000);
+    transfers.setAllNetworks(all);
+
+    shared.setFilter(QStringLiteral("no file has this name"));
+    QVERIFY(!shared.files()->isLoaded());
+    QTRY_VERIFY_WITH_TIMEOUT(shared.files()->isLoaded(), 5000);
+    QCOMPARE(shared.files()->count(), 0);
+
+    client.disconnectFromCore();
+    QCOMPARE(loaded(), 0);
+}
+
 void tst_Live::sharedFilesLoad()
 {
     m_shared->setActive(true);
     QTRY_VERIFY_WITH_TIMEOUT(m_shared->files()->count() > 0 && !m_shared->isLoading(), 15000);
     m_shared->setFilter(QStringLiteral("clip"));
-    QCOMPARE(m_shared->files()->count(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(m_shared->files()->count(), 1, 5000);
     m_shared->setFilter({});
+    QTRY_VERIFY_WITH_TIMEOUT(m_shared->files()->count() > 1 && !m_shared->isLoading(), 5000);
+    // more than one part: the next ones on scrolling
+    if (m_shared->total() > 200) {
+        QCOMPARE(m_shared->files()->count(), 100);
+        m_shared->fetchMore();
+        QTRY_COMPARE_WITH_TIMEOUT(m_shared->files()->count(), 200, 5000);
+        m_shared->refresh();   // the rows scrolled to stay
+        QTRY_VERIFY_WITH_TIMEOUT(!m_shared->isLoading(), 5000);
+        QCOMPARE(m_shared->files()->count(), 200);
+    }
 }
 
 void tst_Live::streamProxyRange()
@@ -160,6 +225,33 @@ void tst_Live::streamProxyRange()
     QNetworkReply* bad = nam.get(QNetworkRequest(QUrl(url.section(u'/', 0, 2) + u"/x/" + id + u"/a")));
     QTRY_VERIFY_WITH_TIMEOUT(bad->isFinished(), 5000);
     QCOMPARE(bad->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 404);
+}
+
+// iOS takes the listening socket of a suspended app; the player failed from then on
+void tst_Live::streamProxyAfterSuspend()
+{
+#ifdef Q_OS_WIN
+    QSKIP("no socket reclaim there");
+#else
+    const QString id = idOf(QStringLiteral("clip.mp4"));
+    if (id.isEmpty())
+        QSKIP("no clip.mp4 shared");
+    StreamProxy proxy(m_client);
+    const QString name = QStringLiteral("clip.mp4");
+    const QString url = proxy.urlFor(id, name);
+    int status = 0;
+    QCOMPARE(fetchRange(url, 0, 99, 10000, &status).size(), 100);
+
+    // the socket dies under QTcpServer, which goes on saying isListening()
+    QVERIFY(killSocket(SOCK_STREAM, QUrl(url).port()));
+    QVERIFY(fetchRange(url, 0, 99, 3000, &status).isEmpty());
+
+    proxy.onAppStateChanged(Qt::ApplicationSuspended);
+    proxy.onAppStateChanged(Qt::ApplicationActive);
+    QCOMPARE(proxy.urlFor(id, name), url);   // an open player keeps its URL
+    QCOMPARE(fetchRange(url, 0, 99, 10000, &status).size(), 100);
+    QCOMPARE(status, 206);
+#endif
 }
 
 void tst_Live::streamProxyWholeFile()
@@ -262,6 +354,65 @@ void tst_Live::friendChat()
     friends.clearChat(node);
     QTRY_COMPARE_WITH_TIMEOUT(later.messages()->count(), 0, 10000);
     QVERIFY(later.chats()->byKey(node).isEmpty());
+}
+
+/// Every video of the shared folder, through the proxy as the player page does it
+void tst_Live::videosPlay_data()
+{
+    QTest::addColumn<QString>("name");
+    if (m_sharedDir.isEmpty())
+        QSKIP("QDONKEY_TEST_SHARED not set");
+    const QStringList videos = QDir(m_sharedDir).entryList({QStringLiteral("*.mp4"), QStringLiteral("*.mkv"), QStringLiteral("*.avi"),
+                                                            QStringLiteral("*.wmv"), QStringLiteral("*.webm")}, QDir::Files);
+    for (const QString& v : videos)
+        QTest::newRow(qPrintable(v)) << v;
+}
+
+void tst_Live::videosPlay()
+{
+    QFETCH(QString, name);
+    const QString id = idOf(name);
+    QVERIFY(!id.isEmpty());
+    QCOMPARE(FileOpener::kind(name), QStringLiteral("video"));
+    QMediaPlayer player;
+    QVideoSink sink;
+    int frames = 0;
+    connect(&sink, &QVideoSink::videoFrameChanged, this, [&](const QVideoFrame& f) { frames += f.isValid(); });
+    player.setVideoSink(&sink);
+    player.setSource(QUrl(m_proxy->urlFor(id, name)));
+    player.play();
+    QTRY_VERIFY2_WITH_TIMEOUT(frames > 5 || player.error() != QMediaPlayer::NoError, "no frame came", 15000);
+    QVERIFY2(player.error() == QMediaPlayer::NoError, qPrintable(player.errorString()));
+    QVERIFY(player.isSeekable());
+    // a jump: a new Range request
+    const int before = frames;
+    player.setPosition(player.duration() / 2);
+    QTRY_VERIFY_WITH_TIMEOUT(player.position() >= player.duration() / 2 && frames > before + 5, 15000);
+}
+
+void tst_Live::holdsLinkInBackground()
+{
+    QSignalSpy sessions(m_client, &CoreClient::sessionStarted);
+    QSignalSpy resumed(m_client, &CoreClient::resumed);
+    // away and back: the same link, no new login
+    m_client->onAppStateChanged(Qt::ApplicationSuspended);
+    QVERIFY(m_client->isConnected());
+    QVERIFY(m_client->heldMs() >= 0);
+    QTest::qWait(1500);
+    m_client->onAppStateChanged(Qt::ApplicationActive);
+    QTRY_COMPARE_WITH_TIMEOUT(resumed.size(), 1, 3000);
+    QCOMPARE(m_client->heldMs(), -1);
+    QCOMPARE(sessions.size(), 0);
+    // the closed-app check replaces a held link, then the app comes back: pages stay up
+    m_client->onAppStateChanged(Qt::ApplicationSuspended);
+    m_client->holdForCheck(true);
+    QTRY_COMPARE_WITH_TIMEOUT(sessions.size(), 1, 10000);
+    m_client->holdForCheck(false);
+    QVERIFY(!m_client->isConnected());
+    m_client->onAppStateChanged(Qt::ApplicationActive);
+    QVERIFY(m_client->isResuming());
+    QTRY_VERIFY_WITH_TIMEOUT(m_client->isConnected(), 10000);
+    QVERIFY(!m_client->isResuming());
 }
 
 void tst_Live::ed3kDownloadsList()
@@ -424,16 +575,44 @@ void tst_Live::categoriesAndEd2kList()
     emit m_client->sessionStarted();   // categories load per session
     QTRY_VERIFY_WITH_TIMEOUT(transfers.categories()->count() >= 1, 10000);
     QCOMPARE(transfers.categories()->get(0).value(QStringLiteral("index")).toInt(), 0);
-    transfers.setView(TransfersController::View::Ed2k);
+    // paused: nothing is asked of a network
+    const QString hash = QStringLiteral("0123456789ABCDEF0123456789ABCDEF");
     transfers.setActive(true);
+    IpcMessage add(IpcMsgType::DownloadSearchFile);
+    add.append(hash);
+    add.append(QStringLiteral("qdonkey test.mkv"));
+    add.append(qint64(20'000'000));
+    m_client->request(std::move(add));
+    const auto drop = qScopeGuard([&] {
+        transfers.control(hash, TransfersController::Cancel);
+        QTest::qWait(500);
+    });
+    transfers.refresh();
+    QTRY_VERIFY_WITH_TIMEOUT(!transfers.downloads()->byKey(hash).isEmpty(), 10000);
     QTest::qWait(1500);
     QVERIFY2(transfers.error().isEmpty(), qPrintable(transfers.error()));
-    // every eD2K row carries what the page shows
-    for (int i = 0; i < transfers.ed2kDownloads()->count(); ++i) {
-        const QVariantMap row = transfers.ed2kDownloads()->get(i);
-        QCOMPARE(row.value(QStringLiteral("hash")).toString().size(), 32);
+    // every row carries what the page shows; eD2K and ed3k in one list
+    qsizetype ed2kRows = 0;
+    for (int i = 0; i < transfers.downloads()->count(); ++i) {
+        const QVariantMap row = transfers.downloads()->get(i);
         QVERIFY(row.contains(QStringLiteral("progress")));
+        if (row.value(QStringLiteral("network")).toString() == u"ed2k") {
+            ++ed2kRows;
+            QCOMPARE(row.value(QStringLiteral("id")).toString().size(), 32);
+        }
     }
+    // the type filter: a video, by the core's word or the name
+    transfers.setTypeFilter(QStringLiteral("Video"));
+    QVERIFY(!transfers.downloads()->byKey(hash).isEmpty());
+    transfers.setTypeFilter(QStringLiteral("Audio"));
+    QVERIFY(transfers.downloads()->byKey(hash).isEmpty());
+    transfers.setTypeFilter({});
+    // all networks: the same rows at least, and the answer's other form is understood
+    transfers.setAllNetworks(true);
+    QTest::qWait(1000);
+    QVERIFY2(transfers.error().isEmpty(), qPrintable(transfers.error()));
+    QVERIFY(!transfers.downloads()->byKey(hash).isEmpty());
+    transfers.setAllNetworks(false);
     // slim rows: what a list shows, no part maps or sources
     {
         bool done = false;
@@ -450,12 +629,11 @@ void tst_Live::categoriesAndEd2kList()
             QVERIFY(f.contains(QStringLiteral("hash")) && f.contains(QStringLiteral("status")));
             QVERIFY(!f.contains(QStringLiteral("partMap")) && !f.contains(QStringLiteral("gaps")));
         }
-        QCOMPARE(rows.size(), transfers.ed2kDownloads()->count());
+        QCOMPARE(rows.size(), ed2kRows);
     }
-    // a filter on a category nobody uses empties both lists
+    // a filter on a category nobody uses empties the list
     transfers.setCategoryFilter(99);
     QCOMPARE(transfers.downloads()->count(), 0);
-    QCOMPARE(transfers.ed2kDownloads()->count(), 0);
     transfers.setCategoryFilter(-1);
 }
 
@@ -495,7 +673,8 @@ void tst_Live::finishCheckRuns()
 {
     // the closed-app look over a live link: both lists, then done, FinishWatch filled
     TransfersController transfers(m_client);
-    FinishCheck check(m_client, &transfers);
+    FriendsController friends(m_client);
+    FinishCheck check(m_client, &transfers, &friends);
     bool done = false;
     QElapsedTimer t;
     t.start();
@@ -689,6 +868,23 @@ void tst_Live::tunnelConnects()
     QVERIFY(phone->viaTunnel());
     logInfo(QStringLiteral("tunnel: connected again as a paired phone in %1 ms").arg(t.elapsed()));
 
+    // a video over the tunnel, as away from home
+    if (const QString id = idOf(QStringLiteral("end_moov.mp4")); !id.isEmpty()) {
+        StreamProxy streams(phone);
+        QMediaPlayer player;
+        QVideoSink sink;
+        int frames = 0;
+        connect(&sink, &QVideoSink::videoFrameChanged, this, [&](const QVideoFrame& f) { frames += f.isValid(); });
+        player.setVideoSink(&sink);
+        t.restart();
+        player.setSource(QUrl(streams.urlFor(id, QStringLiteral("end_moov.mp4"))));
+        player.play();
+        QTRY_VERIFY2_WITH_TIMEOUT(frames > 5 || player.error() != QMediaPlayer::NoError, "no frame came over the tunnel", 20000);
+        QVERIFY2(player.error() == QMediaPlayer::NoError, qPrintable(player.errorString()));
+        logInfo(QStringLiteral("tunnel: video plays after %1 ms").arg(t.elapsed()));
+        player.stop();
+    }
+
     // home IP and relays changed while away: stale endpoints, no relays, no LAN port. Only the
     // look by key (friend.md: the core keeps a sealed record for this phone) finds it.
     QTRY_VERIFY_WITH_TIMEOUT(!m_profiles->find(host, uint16_t(m_port))->friendLink.isEmpty(), 10000);
@@ -807,6 +1003,110 @@ void tst_Live::pairsWithoutAddress()
 #endif
 }
 
+// iOS takes the UDP socket of a frozen app: back in front the tunnel needs a new one, else neither
+// the core's known address nor Kad ever answers.
+void tst_Live::tunnelAfterSuspend()
+{
+#if !defined(QDONKEY_HAVE_PACKMULE) || defined(Q_OS_WIN)
+    QSKIP("no packmule, or no socket reclaim there");
+#else
+    if (qEnvironmentVariableIntValue("QDONKEY_TEST_TUNNEL") != 1)
+        QSKIP("QDONKEY_TEST_TUNNEL=1 not set");
+    QVERIFY(m_client->isConnected());
+    IpcMessage on(IpcMsgType::SetEd3kConnected);
+    on.append(true);
+    m_client->request(std::move(on));
+    // pairsWithoutAddress ends with this phone revoked at the core: pair again
+    if (auto p = m_profiles->find(m_host, uint16_t(m_port))) {
+        p->tunnelPaired = false;
+        m_profiles->setTunnel(*p);
+    }
+    // a login with the node up pairs this phone and stores the core's addresses
+    const auto paired = [this] {
+        const auto p = m_profiles->find(m_host, uint16_t(m_port));
+        return p && p->tunnelPaired && !p->nodeId.isEmpty();
+    };
+    QElapsedTimer t;
+    t.start();
+    while (!paired() && t.elapsed() < 60000) {
+        m_client->connectTo(m_host, m_port, m_token);
+        (void)QTest::qWaitFor(paired, 3000);
+    }
+    QVERIFY(paired());
+
+    CoreClient phone(m_profiles);
+    phone.setTunnelOnly(true);
+    phone.connectLast();
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected(), 30000);
+    QVERIFY(phone.viaTunnel());
+    phone.onAppStateChanged(Qt::ApplicationSuspended);
+    QVERIFY(phone.heldMs() >= 0);
+    QVERIFY(killSocket(SOCK_DGRAM, LeafNode::instance().localPort()));
+    t.restart();
+    phone.onAppStateChanged(Qt::ApplicationActive);
+    QTRY_VERIFY_WITH_TIMEOUT(!phone.isConnected() || t.elapsed() > 5000, 6000);   // the probe gets no answer
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected() && phone.heldMs() < 0, 15000);
+    QVERIFY(phone.viaTunnel());
+    logInfo(QStringLiteral("tunnel: up again %1 ms after the return").arg(t.elapsed()));
+    phone.disconnectFromCore();
+#endif
+}
+
+// Only the look by key, nothing paired or changed: QDONKEY_TEST_KAD="<ed3k:friend link>|<seed>,<seed>..."
+// (GetIpcIdentity [true]: pairLink, seeds). Each round with a new node, as a phone just started.
+void tst_Live::findsCoreInKad()
+{
+#ifndef QDONKEY_HAVE_PACKMULE
+    QSKIP("built without packmule");
+#else
+    const QStringList what = qEnvironmentVariable("QDONKEY_TEST_KAD").split(u'|');
+    if (what.size() != 2)
+        QSKIP("QDONKEY_TEST_KAD=link|seeds not set");
+    const QByteArray key = LeafNode::keyOfFriendLink(what.at(0));
+    QCOMPARE(key.size(), 32);
+    int found = 0;
+    const int kRounds = std::max(1, qEnvironmentVariableIntValue("QDONKEY_TEST_KAD_ROUNDS"));
+    for (int round = 0; round < kRounds; ++round) {
+        LeafNode& leaf = LeafNode::instance();
+        leaf.stop();
+        QSettings().clear();
+        QVERIFY(leaf.start());
+        namespace e = ::ed3k::event;
+        QString result;
+        bool done = false;
+        const auto look = [&leaf, &key] {
+            ::ed3k::Key32 k{};
+            std::copy_n(reinterpret_cast<const std::uint8_t*>(key.constData()), 32, k.begin());
+            leaf.post([k](::ed3k::Engine& en, ::ed3k::Now now) { (void)en.friendFind(now, k); });
+        };
+        QElapsedTimer t;
+        t.start();
+        const auto conn = connect(&leaf, &LeafNode::event, this, [&](const ::ed3k::Event& ev) {
+            if (const auto* b = std::get_if<e::KadBootstrapped>(&ev)) {
+                result += QStringLiteral(" Kad up %1 ms (%2);").arg(t.elapsed()).arg(b->contacts);
+                look();
+            } else if (std::holds_alternative<e::FriendFound>(ev)) {
+                result += QStringLiteral(" found %1 ms").arg(t.elapsed());
+                ++found;
+                done = true;
+            } else if (const auto* n = std::get_if<e::FriendNotFound>(&ev)) {
+                result += QStringLiteral(" missed %1 ms (why %2);").arg(t.elapsed()).arg(int(n->why));
+                QTimer::singleShot(3000, &leaf, look);
+            }
+        });
+        leaf.post([link = what.at(0).toUtf8()](::ed3k::Engine& en, ::ed3k::Now now) {
+            (void)en.friendAdd(now, std::string_view(link.constData(), std::size_t(link.size())));
+        });
+        leaf.bootstrapKad(what.at(1).split(u','));
+        (void)QTest::qWaitFor([&] { return done; }, 90000);
+        disconnect(conn);
+        logInfo(QStringLiteral("Kad look, round %1:%2").arg(round + 1).arg(result));
+    }
+    LeafNode::instance().stop();
+    QCOMPARE(found, kRounds);
+#endif
+}
+
 void tst_Live::deviceLink()
 {
     const QString where = qEnvironmentVariable("QDONKEY_TEST_DEVICE_LINK");
@@ -856,8 +1156,62 @@ void tst_Live::cleanupTestCase()
     QSettings().clear();   // the core's token is in there
 }
 
+bool tst_Live::killSocket(int type, int port)
+{
+#ifdef Q_OS_WIN
+    Q_UNUSED(type)
+    Q_UNUSED(port)
+    return false;
+#else
+    for (int fd = 3; fd < 1024; ++fd) {
+        int is = 0;
+        socklen_t len = sizeof(is);
+        if (getsockopt(fd, SOL_SOCKET, SO_TYPE, &is, &len) != 0 || is != type)
+            continue;
+        sockaddr_storage a{};
+        len = sizeof(a);
+        sockaddr_storage peer{};
+        socklen_t peerLen = sizeof(peer);
+        // on that port and without a peer: the listener, not an accepted connection
+        if (getsockname(fd, reinterpret_cast<sockaddr*>(&a), &len) != 0
+            || getpeername(fd, reinterpret_cast<sockaddr*>(&peer), &peerLen) == 0)
+            continue;
+        const quint16 at = a.ss_family == AF_INET    ? reinterpret_cast<const sockaddr_in*>(&a)->sin_port
+                           : a.ss_family == AF_INET6 ? reinterpret_cast<const sockaddr_in6*>(&a)->sin6_port
+                                                     : 0;
+        if (ntohs(at) != port)
+            continue;
+        if (type == SOCK_DGRAM) {
+            // bound to one peer that never answers: sends elsewhere fail, nothing else comes in
+            sockaddr_in6 to6{};
+            to6.sin6_family = AF_INET6;
+            to6.sin6_addr = in6addr_loopback;
+            to6.sin6_port = htons(9);
+            sockaddr_in to4{};
+            to4.sin_family = AF_INET;
+            to4.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            to4.sin_port = htons(9);
+            return a.ss_family == AF_INET6 ? ::connect(fd, reinterpret_cast<sockaddr*>(&to6), sizeof(to6)) == 0
+                                           : ::connect(fd, reinterpret_cast<sockaddr*>(&to4), sizeof(to4)) == 0;
+        }
+        // an unbound socket in its place: the number stays taken, nothing listens
+        const int blank = ::socket(AF_INET, SOCK_STREAM, 0);
+        const bool ok = blank >= 0 && ::dup2(blank, fd) == fd;
+        ::close(blank);
+        return ok;
+    }
+    return false;
+#endif
+}
+
 QString tst_Live::idOf(const QString& name) const
 {
+    // the list holds its first part only: by the filter
+    m_shared->setFilter(name);
+    (void)QTest::qWaitFor([this] {
+        return !m_shared->isLoading() && m_shared->files()->count() > 0
+            && m_shared->files()->get(0).value(QStringLiteral("fileName")).toString().contains(m_shared->filter(), Qt::CaseInsensitive);
+    }, 5000);
     for (int i = 0; i < m_shared->files()->count(); ++i) {
         const QVariantMap row = m_shared->files()->get(i);
         if (row.value(QStringLiteral("fileName")).toString() == name)

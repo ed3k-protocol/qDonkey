@@ -10,6 +10,26 @@ import qDonkey
 Page {
     id: page
     signal closeRequested()
+    signal importRequested()
+
+    function askJoin(link) {
+        joinDialog.link = link
+        joinDialog.open()
+    }
+    // a tapped message notification, or a room of the finder joined already
+    function showRoom(room) {
+        page.visible = true
+        stack.pop(null, StackView.Immediate)
+        Chat.open(room)
+        stack.push(Qt.resolvedUrl("ChatRoomPage.qml"))
+    }
+
+    RoomFinderDialog {
+        id: finderDialog
+        finder: Chat.finder
+        onJoinRequested: (link) => page.askJoin(link)
+        onOpenRequested: (room) => page.showRoom(room)
+    }
 
     Connections {
         target: Chat
@@ -21,6 +41,7 @@ Page {
     }
 
     InviteDialog { source: Chat }
+    IdentityExportDialog { id: exportDialog }
 
     StackView {
         id: stack
@@ -52,8 +73,13 @@ Page {
                     }
                     ToolButton {
                         visible: Chat.gateway.length > 0
+                        text: qsTr("Search")
+                        onClicked: finderDialog.open()
+                    }
+                    ToolButton {
+                        visible: Chat.gateway.length > 0
                         text: qsTr("Join")
-                        onClicked: joinDialog.open()
+                        onClicked: page.askJoin("")
                     }
                     ToolButton {
                         visible: Chat.available
@@ -67,6 +93,7 @@ Page {
                                 enabled: Chat.rooms.count > 0
                                 onTriggered: admitDialog.open()
                             }
+                            MenuItem { text: qsTr("Import Identity..."); onTriggered: page.importRequested() }
                             MenuItem { text: qsTr("Nick..."); onTriggered: nickDialog.open() }
                             MenuItem {
                                 text: qsTr("Allow room members to send me private messages")
@@ -230,6 +257,7 @@ Page {
                                     text: roomItem.row.banned ? qsTr("banned")
                                         : roomItem.row.notAdmitted ? qsTr("not admitted yet")
                                         : roomItem.row.keyMissing ? qsTr("waiting for the room key")
+                                        : roomItem.row.loading ? qsTr("Loading room data...")
                                         : (roomItem.row.about || "") + (roomItem.row.joined ? "" : (roomItem.row.about ? "  ·  " : "") + qsTr("not reached yet"))
                                     opacity: 0.7
                                     font.pixelSize: 12
@@ -237,7 +265,9 @@ Page {
                                     Layout.fillWidth: true
                                 }
                             }
+                            BusyIndicator { visible: roomItem.row.loading === true; running: visible; Layout.preferredWidth: 24; Layout.preferredHeight: 24 }
                             Label {
+                                visible: roomItem.row.loading !== true
                                 text: qsTr("%n member(s)", "", roomItem.row.memberCount)
                                 opacity: 0.6
                                 font.pixelSize: 12
@@ -255,12 +285,19 @@ Page {
                             Chat.open(roomItem.row.room)
                             stack.push(Qt.resolvedUrl("ChatRoomPage.qml"))
                         }
+                        onPressAndHold: { rowMenu.row = roomItem.row; rowMenu.popup() }
                     }
-                    EmptyState {
-                        visible: list.count === 0
-                        title: qsTr("No rooms yet")
-                        hint: qsTr("Join a room with its ed3k:room link. A closed room also needs an admit code "
-                                   + "from a moderator: join first, then send your member key.")
+                    // was: no menu here, only in the room
+                    Menu {
+                        id: rowMenu
+                        property var row: ({})
+                        MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(rowMenu.row.room, rowMenu.row.title) }
+                    }
+                    footer: RoomSuggestions {
+                        width: list.width
+                        finder: Chat.finder
+                        onJoinRequested: (link) => page.askJoin(link)
+                        onSearchRequested: finderDialog.open()
                     }
                     ScrollIndicator.vertical: ScrollIndicator {}
                 }
@@ -270,11 +307,12 @@ Page {
 
     Dialog {
         id: joinDialog
+        property string link: ""
         anchors.centerIn: parent
         title: qsTr("Join Room")
         standardButtons: Dialog.Ok | Dialog.Cancel
         width: Math.min(page.width - 32, 420)
-        onAboutToShow: { linkField.clear(); joinNick.text = Chat.nick; joinAdmit.clear() }
+        onAboutToShow: { linkField.text = link; joinNick.text = Chat.nick; joinAdmit.clear() }
         ColumnLayout {
             anchors.fill: parent
             TextField {
@@ -284,6 +322,14 @@ Page {
                 Layout.fillWidth: true
             }
             Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
+            Label {
+                text: qsTr("A closed room also needs an admit code from a moderator: join first, then send your "
+                           + "member key (room menu).")
+                wrapMode: Text.WordWrap
+                opacity: 0.6
+                font.pixelSize: 12
+                Layout.fillWidth: true
+            }
             TextField { id: joinNick; placeholderText: qsTr("Your nick in this room"); Layout.fillWidth: true }
             TextField {
                 id: joinAdmit

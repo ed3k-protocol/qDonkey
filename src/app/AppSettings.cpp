@@ -14,12 +14,15 @@ namespace {
 
 constexpr int kSystemPollMs = 60000;   ///< no change signal for the power saver: ask now and then
 constexpr int kSavingFactor = 3;       ///< polls this much slower while saving
-constexpr int kBackgroundGraceMs = 10 * 60 * 1000;
+constexpr int kBackgroundGraceMs = 10 * 60 * 1000;   ///< Android: finish notifications
+constexpr int kShortGraceMs = 60 * 1000;             ///< app switched, phone locked for a moment
 
 const QString kMode = QStringLiteral("app/batteryMode");
 const QString kNotify = QStringLiteral("app/notifyFinished");
 const QString kRoomMedia = QStringLiteral("app/roomMedia");
 const QString kNotifyClosed = QStringLiteral("app/notifyClosed");
+const QString kNotifyMessages = QStringLiteral("app/notifyMessages");
+const QString kNotifyText = QStringLiteral("app/notifyText");
 constexpr int kCheckMinutes = 30;      ///< closed-app look; Android runs a job at most every 15
 
 } // namespace
@@ -73,10 +76,30 @@ void AppSettings::setNotifyClosed(bool on)
     emit changed();
 }
 
+void AppSettings::setNotifyMessages(bool on)
+{
+    if (on == m_notifyMessages)
+        return;
+    m_notifyMessages = on;
+    save();
+    emit changed();
+    if (on)
+        platform::requestNotifications();
+}
+
+void AppSettings::setNotifyText(bool on)
+{
+    if (on == m_notifyText)
+        return;
+    m_notifyText = on;
+    save();
+    emit changed();
+}
+
 int AppSettings::checkMinutes() const
 {
     // Auto: the check itself skips while the phone saves power
-    return m_notifyFinished && m_notifyClosed && m_mode != BatteryMode::On ? kCheckMinutes : 0;
+    return (m_notifyFinished || m_notifyMessages) && m_notifyClosed && m_mode != BatteryMode::On ? kCheckMinutes : 0;
 }
 
 void AppSettings::setRoomMedia(bool on)
@@ -98,9 +121,10 @@ int AppSettings::backgroundGraceMs() const
 {
 #if defined(Q_OS_ANDROID)
     // Qt's thread runs on in the background there; iOS suspends the process within seconds
-    return saving() ? 0 : kBackgroundGraceMs;
+    // was: 0 while saving; a quiet link for a minute costs less than a new login
+    return saving() ? kShortGraceMs : kBackgroundGraceMs;
 #else
-    return 0;
+    return kShortGraceMs;
 #endif
 }
 
@@ -115,6 +139,8 @@ AppSettings::AppSettings()
     m_notifyFinished = s.value(kNotify, true).toBool();
     m_roomMedia = s.value(kRoomMedia, true).toBool();
     m_notifyClosed = s.value(kNotifyClosed, true).toBool();
+    m_notifyMessages = s.value(kNotifyMessages, true).toBool();
+    m_notifyText = s.value(kNotifyText, true).toBool();
     m_systemSaving = platform::systemPowerSave();
 
     m_systemPoll.setInterval(kSystemPollMs);
@@ -146,6 +172,8 @@ void AppSettings::save()
     s.setValue(kNotify, m_notifyFinished);
     s.setValue(kRoomMedia, m_roomMedia);
     s.setValue(kNotifyClosed, m_notifyClosed);
+    s.setValue(kNotifyMessages, m_notifyMessages);
+    s.setValue(kNotifyText, m_notifyText);
 }
 
 } // namespace qdonkey

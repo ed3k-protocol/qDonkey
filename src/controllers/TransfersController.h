@@ -1,9 +1,10 @@
 #pragma once
 
 /// @file TransfersController.h
-/// @brief Minimal transfer window: ed3k downloads (GetEd3kDownloads 1140, push 1180), eD2K
-///        downloads (GetDownloads 110 slim, polled), uploads (GetUploads 120, all networks),
-///        download categories (268, push 540) as a filter. No client details.
+/// @brief Minimal transfer window: one download list as the desktop's Transfers, ed3k
+///        (GetEd3kDownloads 1140, push 1180) and eD2K (GetDownloads 110 slim, polled), with
+///        "Show all downloads" also torrents, Usenet and hosters; uploads (GetUploads 120, all
+///        networks; who gets one: UploadDetailsController). Filters: category (268, push 540) and file type.
 ///        Tells when a download finished (FinishWatch: ed3k state seen turning complete, also
 ///        while the app was away; eD2K: PushNotifierEvent, or the list in the closed-app check).
 
@@ -24,38 +25,53 @@ class TransfersController : public PollingController, public QmlInstance<Transfe
     QML_NAMED_ELEMENT(Transfers)
     QML_SINGLETON
     Q_PROPERTY(qdonkey::RowModel* downloads READ downloads CONSTANT)
-    Q_PROPERTY(qdonkey::RowModel* ed2kDownloads READ ed2kDownloads CONSTANT)
     Q_PROPERTY(qdonkey::RowModel* uploads READ uploads CONSTANT)
     Q_PROPERTY(qdonkey::RowModel* categories READ categories CONSTANT)
     Q_PROPERTY(bool ed3kRunning READ ed3kRunning NOTIFY changed)
+    /// the core still reads its downloads, or its node waits: rows may be missing
+    Q_PROPERTY(bool ed3kStarting READ ed3kStarting NOTIFY changed)
     /// the list on screen: what is polled
     Q_PROPERTY(View view READ view WRITE setView NOTIFY viewChanged)
     /// category index shown, -1 all
     Q_PROPERTY(int categoryFilter READ categoryFilter WRITE setCategoryFilter NOTIFY categoryFilterChanged)
+    /// FileTypes key, "" all; both lists
+    Q_PROPERTY(QString typeFilter READ typeFilter WRITE setTypeFilter NOTIFY typeFilterChanged)
+    /// "Show all downloads": also the jobs of BitTorrent, Usenet and hosters (kept in QSettings)
+    Q_PROPERTY(bool allNetworks READ allNetworks WRITE setAllNetworks NOTIFY allNetworksChanged)
+    /// a finished row that clearCompleted() takes
+    Q_PROPERTY(bool hasCompleted READ hasCompleted NOTIFY hasCompletedChanged)
 
 public:
-    /// Ed3kDownloadControl actions (IpcProtocol.h 1143); eD2K rows map them to 112-116, 248
+    /// Ed3kDownloadControl actions (IpcProtocol.h 1143), other networks' jobs too; eD2K rows map
+    /// them to 112-116, 248
     enum Action { Pause = 0, Resume = 1, Cancel = 2, Priority = 3, Category = 4, ClearCompleted = 5,
                   PreviewFirst = 6, Delete = 7 };
     Q_ENUM(Action)
-    enum class View { Ed3k = 0, Ed2k = 1, Uploads = 2 };
+    // was: Ed3k and Ed2k lists of their own; now one
+    enum class View { Downloads = 0, Uploads = 1 };
     Q_ENUM(View)
 
     explicit TransfersController(CoreClient* client, QObject* parent = nullptr);
 
     [[nodiscard]] RowModel* downloads() const { return m_downloads; }
-    [[nodiscard]] RowModel* ed2kDownloads() const { return m_ed2k; }
     [[nodiscard]] RowModel* uploads() const { return m_uploads; }
     [[nodiscard]] RowModel* categories() const { return m_categories; }
     [[nodiscard]] bool ed3kRunning() const { return m_running; }
+    [[nodiscard]] bool ed3kStarting() const { return m_starting; }
     [[nodiscard]] View view() const { return m_view; }
     void setView(View v);
     [[nodiscard]] int categoryFilter() const { return m_categoryFilter; }
     void setCategoryFilter(int index);
+    [[nodiscard]] QString typeFilter() const { return m_typeFilter; }
+    void setTypeFilter(const QString& key);
+    [[nodiscard]] bool allNetworks() const { return m_allNetworks; }
+    void setAllNetworks(bool on);
+    [[nodiscard]] bool hasCompleted() const { return m_hasCompleted; }
 
-    /// An ed3k root (64 hex) or an eD2K hash (32 hex): the network follows from it
+    /// A row's `id`: an ed3k root (64 hex), an eD2K hash (32 hex) or another network's
+    /// "<network>|<job>": the network follows from it
     Q_INVOKABLE void control(const QString& id, int action, int value = 0);
-    /// The list on screen (ed3k or eD2K), within the category filter
+    /// The downloads on screen, within the filters
     Q_INVOKABLE void pauseAll();
     Q_INVOKABLE void resumeAll();
     Q_INVOKABLE void clearCompleted();
@@ -72,6 +88,9 @@ signals:
     void changed();
     void viewChanged();
     void categoryFilterChanged();
+    void typeFilterChanged();
+    void allNetworksChanged();
+    void hasCompletedChanged();
     void linkAdded(const QString& root);
     /// a download finished (any network); also one seen finished after the app was away
     void downloadFinished(const QString& name);
@@ -81,31 +100,45 @@ signals:
 protected:
     void reload() override;
     void onPush(const eMule::Ipc::IpcMessage& msg) override;
+    void onDisconnected() override;
 
 private:
-    void applyDownloads(const QCborValue& v);
+    void loadEd3k();
+    /// The downloads are loaded once both parts are in
+    void noteAnswered(bool& part);
+    /// GetEd3kDownloads, with the other networks' jobs as allNetworks() says
+    [[nodiscard]] eMule::Ipc::IpcMessage ed3kRequest() const;
+    /// @p push: the core's list without the other networks' jobs, those last seen stay
+    void applyDownloads(const QCborValue& v, bool push = false);
     void applyEd2k(const QCborValue& v);
     void applyUploads(const QCborValue& v);
     void loadCategories();
-    /// m_*All into the models, through the category filter
+    /// m_*All into the models, through the filters
     void showFiltered();
-    [[nodiscard]] QCborArray filtered(const QCborArray& rows) const;
     /// Finished since last seen (FinishWatch): downloadFinished when @p tell
     void noteFinished(const QCborArray& rows, const QString& list, const QString& keyField, bool tell);
     /// Off the Transfers page: both lists now and then, for finish news without pushes
     void backgroundCheck();
     void loadEd2k();
-    [[nodiscard]] RowModel* currentList() const;
+    /// @p action on every download shown in @p state
+    void controlAll(int state, Action action);
+    void updateHasCompleted();
 
     RowModel* m_downloads = nullptr;
-    RowModel* m_ed2k = nullptr;
     RowModel* m_uploads = nullptr;
     RowModel* m_categories = nullptr;
     QCborArray m_ed3kAll;
     QCborArray m_ed2kAll;
+    QCborArray m_uploadsAll;
     bool m_running = false;
-    View m_view = View::Ed3k;
+    bool m_starting = false;
+    bool m_ed3kIn = false;
+    bool m_ed2kIn = false;
+    View m_view = View::Downloads;
     int m_categoryFilter = -1;
+    QString m_typeFilter;
+    bool m_allNetworks = false;
+    bool m_hasCompleted = false;
     /// eD2K finishes from the list (closed-app check); the app has PushNotifierEvent
     bool m_ed2kFromList = false;
     QTimer m_background;

@@ -25,6 +25,7 @@ Page {
                 }
                 Label {
                     text: Friends.current.isFriend !== true ? qsTr("not a friend")
+                          : Friends.current.paired ? qsTr("Paired phone (qDonkey)")
                           : Friends.current.lastSeen > 0 ? qsTr("last seen %1").arg(Fmt.time(Friends.current.lastSeen))
                           : Friends.current.asking ? qsTr("Request sent") : qsTr("Friend")
                     font.pixelSize: 11
@@ -116,8 +117,12 @@ Page {
                     }
                 }
             }
+            ListLoading {
+                visible: messages.count === 0 && !Friends.messages.loaded
+                text: qsTr("Loading messages...")
+            }
             EmptyState {
-                visible: messages.count === 0
+                visible: messages.count === 0 && Friends.messages.loaded
                 title: qsTr("No messages yet")
                 hint: qsTr("Long-press your own message to edit or delete it. The core keeps the chat until it is restarted.")
             }

@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <memory>
+#include <utility>
 
 namespace qdonkey::platform {
 
@@ -23,6 +24,8 @@ NSString* const kKeychainService = @"org.emule-qt.qdonkey";
 std::function<void(std::function<void()>)> g_checkHandler;
 BGTask* g_pendingTask = nil;   // came before main() set the handler
 int g_checkMinutes = 0;
+
+UIBackgroundTaskIdentifier g_keepTask = UIBackgroundTaskInvalid;
 
 void submitCheck()
 {
@@ -54,6 +57,46 @@ void runTask(BGTask* task)
     g_checkHandler(finished);
 }
 
+std::function<void(const QString&)> g_tapHandler;
+QString g_pendingTap;   // tapped before main() set the handler
+
+/// The link of a message's chat in its notification
+NSString* const kChatKey = @"chat";
+
+} // namespace
+} // namespace qdonkey::platform
+
+/// Taps on notifications
+@interface QDonkeyNotificationDelegate : NSObject <UNUserNotificationCenterDelegate>
+@end
+
+@implementation QDonkeyNotificationDelegate
+- (void)userNotificationCenter:(UNUserNotificationCenter*)center
+    didReceiveNotificationResponse:(UNNotificationResponse*)response
+             withCompletionHandler:(void (^)(void))done
+{
+    Q_UNUSED(center)
+    using namespace qdonkey::platform;
+    NSString* chat = response.notification.request.content.userInfo[kChatKey];
+    if ([chat isKindOfClass:NSString.class]) {
+        const QString link = QString::fromNSString(chat);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (g_tapHandler)
+                g_tapHandler(link);
+            else
+                g_pendingTap = link;
+        });
+    }
+    done();
+}
+@end
+
+namespace qdonkey::platform {
+
+namespace {
+
+QDonkeyNotificationDelegate* g_notifications = nil;
+
 /// before launch ends (BGTaskScheduler wants it then): Qt calls main() later
 __attribute__((constructor)) void registerCheckTask()
 {
@@ -70,6 +113,14 @@ __attribute__((constructor)) void registerCheckTask()
                                                           object:nil
                                                            queue:nil
                                                       usingBlock:^(NSNotification*) { submitCheck(); }];
+        // the tap that started the app comes right after launch
+        [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidFinishLaunchingNotification
+                                                          object:nil
+                                                           queue:nil
+                                                      usingBlock:^(NSNotification*) {
+            g_notifications = [[QDonkeyNotificationDelegate alloc] init];
+            [UNUserNotificationCenter currentNotificationCenter].delegate = g_notifications;
+        }];
     }
 }
 
@@ -80,6 +131,21 @@ NSMutableDictionary* keychainQuery(const QString& name)
               (__bridge id)kSecAttrAccount: name.toNSString()} mutableCopy];
 }
 
+/// @p chat: the link of a message's chat, empty for anything else
+void post(NSString* ident, const QString& title, const QString& text, const QString& chat)
+{
+    UNMutableNotificationContent* content = [[UNMutableNotificationContent alloc] init];
+    content.title = title.toNSString();
+    content.body = text.toNSString();
+    content.sound = UNNotificationSound.defaultSound;
+    if (!chat.isEmpty()) {
+        content.threadIdentifier = chat.toNSString();
+        content.userInfo = @{kChatKey: chat.toNSString()};
+    }
+    UNNotificationRequest* req = [UNNotificationRequest requestWithIdentifier:ident content:content trigger:nil];
+    [[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:req withCompletionHandler:nil];
+}
+
 UIViewController* topController()
 {
     UIWindow* window = nil;
@@ -87,7 +153,8 @@ UIViewController* topController()
         if (![scene isKindOfClass:UIWindowScene.class])
             continue;
         for (UIWindow* w in static_cast<UIWindowScene*>(scene).windows)
-            if (w.isKeyWindow)
+            // Qt's window is not always the key one: then the one shown
+            if (w.isKeyWindow || (!window && !w.isHidden && w.rootViewController))
                 window = w;
     }
     UIViewController* vc = window.rootViewController;
@@ -112,13 +179,38 @@ void requestNotifications()
 
 void notify(int id, const QString& title, const QString& text)
 {
-    UNMutableNotificationContent* content = [[UNMutableNotificationContent alloc] init];
-    content.title = title.toNSString();
-    content.body = text.toNSString();
-    content.sound = UNNotificationSound.defaultSound;
-    NSString* ident = [NSString stringWithFormat:@"qdonkey-%d", id];
-    UNNotificationRequest* req = [UNNotificationRequest requestWithIdentifier:ident content:content trigger:nil];
-    [[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:req withCompletionHandler:nil];
+    post([NSString stringWithFormat:@"qdonkey-%d", id], title, text, {});
+}
+
+void notifyMessage(const QString& chat, const QString& title, const QString& text)
+{
+    post(NSUUID.UUID.UUIDString, title, text, chat);
+}
+
+void clearMessages(const QString& chat)
+{
+    UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+    NSString* thread = chat.toNSString();
+    [center getDeliveredNotificationsWithCompletionHandler:^(NSArray<UNNotification*>* list) {
+        NSMutableArray<NSString*>* gone = [NSMutableArray array];
+        for (UNNotification* n in list)
+            if ([n.request.content.threadIdentifier isEqualToString:thread])
+                [gone addObject:n.request.identifier];
+        if (gone.count > 0)
+            [center removeDeliveredNotificationsWithIdentifiers:gone];
+    }];
+}
+
+void setNotificationHandler(std::function<void(const QString&)> handler)
+{
+    g_tapHandler = std::move(handler);
+    if (g_tapHandler && !g_pendingTap.isEmpty())
+        g_tapHandler(std::exchange(g_pendingTap, QString()));
+}
+
+void keepScreenOn(bool on)
+{
+    UIApplication.sharedApplication.idleTimerDisabled = on;
 }
 
 void scheduleCheck(int minutes)
@@ -143,6 +235,24 @@ void setCheckHandler(std::function<void(std::function<void()>)> handler)
         g_pendingTask = nil;
         runTask(task);
     }
+}
+
+void keepRunning(bool on)
+{
+    UIApplication* app = UIApplication.sharedApplication;
+    if (on == (g_keepTask != UIBackgroundTaskInvalid))
+        return;
+    const auto end = [app] {
+        const UIBackgroundTaskIdentifier task = std::exchange(g_keepTask, UIBackgroundTaskInvalid);
+        if (task != UIBackgroundTaskInvalid)
+            [app endBackgroundTask:task];
+    };
+    if (!on) {
+        end();
+        return;
+    }
+    // not ended in time = the system kills the app
+    g_keepTask = [app beginBackgroundTaskWithName:@"core link" expirationHandler:^{ end(); }];
 }
 
 std::optional<QByteArray> secret(const QString& name)

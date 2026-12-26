@@ -14,6 +14,7 @@
 #include <QSet>
 #include <QTimer>
 
+#include <functional>
 #include <optional>
 
 namespace qdonkey {
@@ -32,6 +33,8 @@ class FriendsController : public PollingController, public QmlInstance<FriendsCo
     /// What a send waits for, "" nothing
     Q_PROPERTY(QString progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY chatsChanged)
+    /// the core's node waits for the core to load
+    Q_PROPERTY(bool starting READ isStarting NOTIFY chatsChanged)
     Q_PROPERTY(int totalUnread READ totalUnread NOTIFY chatsChanged)
 
 public:
@@ -44,6 +47,7 @@ public:
     [[nodiscard]] QVariantMap current() const;
     [[nodiscard]] QString progress() const { return m_progress; }
     [[nodiscard]] bool isRunning() const { return m_running; }
+    [[nodiscard]] bool isStarting() const { return m_starting; }
     [[nodiscard]] int totalUnread() const;
 
     /// Show the chat with @p node ("" closes)
@@ -64,12 +68,19 @@ public:
     /// The core's friend link to the clipboard; who has it can ask to be a friend
     Q_INVOKABLE void copyMyLink();
 
+    /// One look at the chat log (closed-app check): news come as arrived(), then @p done
+    void checkOnce(std::function<void()> done);
+
 signals:
     void chatsChanged();
     void currentChanged();
     void progressChanged();
     /// a message in a chat not on screen
     void messageElsewhere(const QString& who, const QString& text);
+    /// a new message of a peer, whatever is on screen; once per message
+    void arrived(const QString& node, const QString& who, const QString& text);
+    /// @p who asks to become a friend
+    void requested(const QString& who);
     /// something to tell the user
     void notice(const QString& text);
     /// not sent: the text back to the input
@@ -84,7 +95,15 @@ private:
     /// As call(), a failure (ed3k::Error) worded as a notice
     void ask(eMule::Ipc::IpcMessage msg, std::function<void(const QCborValue&)> onOk = nullptr,
              std::function<void()> onFail = nullptr, QString (*words)(int) = &FriendsController::errorText);
+    /// Another core than before: its own state
+    void useCore();
+    void loadLogs(std::function<void()> done = nullptr);
+    /// Messages that came without a push (the link was down) while nobody looks
+    void tellMissed();
+    void setTold(const QString& node, qint64 at);
     void loadMessages();
+    /// The chats are loaded once friends and logs are in
+    void noteAnswered(bool& part);
     void onLogPush(const eMule::Ipc::IpcMessage& msg);
     /// @p text nullopt: taken back
     void change(const QString& message, const std::optional<QString>& text);
@@ -103,14 +122,18 @@ private:
     RowModel* m_requests = nullptr;
     RowModel* m_messages = nullptr;
     QString m_current;
+    bool m_friendsIn = false;
+    bool m_logsIn = false;
     QString m_progress;
     bool m_running = false;
+    bool m_starting = false;
     int m_editSecs = 0;
     int m_retractSecs = 0;
     QCborArray m_friends;                   ///< as the core sent them
     QHash<QString, QCborMap> m_logs;        ///< by node: GetEd3kChatLog's chats
     QString m_core;                         ///< whose data this is
     QHash<QString, qint64> m_read;          ///< by node: `at` of the newest read
+    QHash<QString, qint64> m_told;          ///< by node: `at` of the newest told by arrived()
     QSet<qint64> m_changes;                 ///< own changes on their way
     bool m_stale = true;                    ///< the open chat may have missed pushes
     QTimer m_reloadDebounce;

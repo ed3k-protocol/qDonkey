@@ -10,6 +10,7 @@
 #include "IpcMessage.h"
 
 #include <QCborValue>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QObject>
 #include <QPointer>
@@ -38,6 +39,8 @@ class CoreClient : public QObject, public QmlInstance<CoreClient> {
     QML_SINGLETON
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(bool connected READ isConnected NOTIFY stateChanged)
+    /// back in front and logging in again: the pages stay up for it
+    Q_PROPERTY(bool resuming READ isResuming NOTIFY stateChanged)
     Q_PROPERTY(QString stateText READ stateText NOTIFY stateChanged)
     /// What the ed3k way does right now while connecting (Kad bootstrap, look, dial); empty else
     Q_PROPERTY(QString stepText READ stepText NOTIFY stateChanged)
@@ -63,6 +66,10 @@ public:
 
     [[nodiscard]] State state() const { return m_state; }
     [[nodiscard]] bool isConnected() const { return m_state == State::Connected; }
+    [[nodiscard]] bool isResuming() const { return m_resuming; }
+    /// App in the background, the link kept up quiet: no pings, no row pushes. For how long
+    /// already (ms); -1: not held.
+    [[nodiscard]] qint64 heldMs() const;
     [[nodiscard]] QString stateText() const;
     [[nodiscard]] QString stepText() const;
     [[nodiscard]] QString host() const { return m_host; }
@@ -113,17 +120,26 @@ public:
     [[nodiscard]] static QString errorText(const eMule::Ipc::IpcMessage& reply);
 
 public slots:
+    /// QGuiApplication::applicationStateChanged (tests call it)
+    void onAppStateChanged(Qt::ApplicationState s);
     /// QDesktopServices handler: qdonkey://pair connects, ed3k: goes to externalLink
     void openUrl(const QUrl& url);
+    Q_INVOKABLE void openLink(const QString& link) { openUrl(QUrl(link)); }
 
 signals:
     /// an ed3k: link opened from another app (room or file)
     void externalLink(const QString& link);
+    /// a chat notification was tapped (ChatNotices::Target)
+    void chatRequested(const QString& kind, const QString& id);
     void stateChanged();
     void pairQuestionChanged();
+    /// A pair link the user took brought room identities (codes with commas): ask to import them
+    void identitiesOffered(const QString& codes);
     void coreLoadingChanged();
     /// Handshake done: (re)load lists now
     void sessionStarted();
+    /// Back in front with the link still up: rows may have changed meanwhile
+    void resumed();
     void push(const eMule::Ipc::IpcMessage& msg);
     /// A request failed with this text (for a toast)
     void requestFailed(const QString& text);
@@ -150,7 +166,20 @@ private:
     void scheduleReconnect();
     void failPending();
     void dropSocket();
-    void onAppStateChanged(Qt::ApplicationState s);
+    /// Background: the link stays, but nothing is sent and no rows come
+    void hold(int graceMs);
+    /// Chat-only mode is on: its node is up without a core link
+    [[nodiscard]] bool chatting() const;
+    /// As hold() for that node alone: messages still come for a while
+    void holdChat(int graceMs);
+    void resumeChat();
+    /// In front again: is the held link alive? Then it goes on, else a new login at once
+    void resumeHeld();
+    void reconnectNow();
+    /// The ed3k node's socket may be dead: suspended, the next dial starts it on a new one
+    void renewLeaf();
+    void setResuming(bool on);
+    void sendSubscription(int mask);
     /// Background: the link goes (sockets would die anyway), reconnect on resume
     void dropForBackground();
     /// The ed3k tunnel, when the core has one: next to a direct dial still going (happy
@@ -197,6 +226,12 @@ private:
     QTimer m_silenceTimer;
     QTimer m_handshakeTimer;
     QTimer m_backgroundTimer;   ///< app in the background: the link ends when this fires
+    QTimer m_probeTimer;        ///< in front again: the held link must answer by then
+    QTimer m_resumingTimer;
+    QElapsedTimer m_chatHeld;   ///< valid: only the chat's node is held
+    QElapsedTimer m_heldSince;  ///< valid: held
+    bool m_resuming = false;
+    bool m_wasUp = false;       ///< connected when the app went to the background
 };
 
 } // namespace qdonkey

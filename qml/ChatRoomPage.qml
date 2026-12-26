@@ -21,7 +21,7 @@ Page {
                 Label { textFormat: Text.PlainText; text: Chat.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                 Label {
                     // gateway.md: a closed room's posts stay sealed at the gateway; others it reads
-                    text: qsTr("%n member(s)", "", Chat.current.memberCount || 0)
+                    text: (Chat.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Chat.current.memberCount || 0))
                           + "  ·  " + (Chat.current.closed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
                     font.pixelSize: 11
                     opacity: 0.7
@@ -37,6 +37,7 @@ Page {
                     MenuItem { text: qsTr("Members"); onTriggered: members.open() }
                     MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
                     MenuItem { text: qsTr("Copy My Member Key"); onTriggered: page.copyKey() }
+                    MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(Chat.currentRoom, Chat.current.title || "") }
                     MenuItem { text: qsTr("Paste Admit Code..."); onTriggered: admitDialog.open() }
                     MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
                 }
@@ -92,6 +93,13 @@ Page {
             padding: 8
             Layout.fillWidth: true
             background: Rectangle { color: "#40ffa500" }
+        }
+
+        RoomLoading {
+            large: false
+            visible: Chat.current.loading === true && posts.count > 0
+            Layout.fillWidth: true
+            Layout.margins: 8
         }
 
         ListView {
@@ -159,8 +167,13 @@ Page {
                     }
                 }
             }
+            RoomLoading {
+                visible: posts.count === 0 && Chat.current.loading === true
+                anchors.centerIn: parent
+                width: parent.width - 48
+            }
             EmptyState {
-                visible: posts.count === 0
+                visible: posts.count === 0 && Chat.current.loading !== true
                 title: qsTr("No posts yet")
                 hint: qsTr("Long-press a post to reply, or to edit or delete your own.")
             }
@@ -218,6 +231,7 @@ Page {
         }
     }
     PrivateChatDialog { id: privateChatDialog; source: Chat }
+    IdentityExportDialog { id: exportDialog }
     WithoutInfoDialog { source: Chat; onKept: (text) => { if (input.text.length === 0) input.text = text } }
 
     Drawer {

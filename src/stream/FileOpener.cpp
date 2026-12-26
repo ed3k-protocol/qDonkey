@@ -1,8 +1,10 @@
 #include "stream/FileOpener.h"
 
 #include "platform/Platform.h"
+#include "stream/Picture.h"
 
 #include "core/CoreClient.h"
+#include "core/FileTypes.h"
 #include "core/Log.h"
 
 #include "IpcProtocol.h"
@@ -11,12 +13,9 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
-#include <QMimeDatabase>
 #include <QPointer>
 #include <QRegularExpression>
 #include <QStandardPaths>
-#include <QStringDecoder>
 #include <QUrl>
 
 #include <memory>
@@ -29,6 +28,7 @@ using eMule::Ipc::IpcMsgType;
 namespace {
 
 constexpr qint64 kTextMax = 2 * 1024 * 1024;
+constexpr qint64 kPictureMax = 200 * 1024 * 1024;   ///< held in memory as a whole
 constexpr qint64 kChunk = 1024 * 1024;
 /// a part not downloaded yet: this many empty answers, then give up
 constexpr int kMaxWaits = 8;
@@ -60,21 +60,7 @@ FileOpener::FileOpener(CoreClient* client, QObject* parent)
 
 QString FileOpener::kind(const QString& fileName)
 {
-    const QMimeType mime = QMimeDatabase().mimeTypeForFile(fileName, QMimeDatabase::MatchExtension);
-    const QString name = mime.name();
-    if (name.startsWith(u"video/"))
-        return QStringLiteral("video");
-    if (name.startsWith(u"audio/"))
-        return QStringLiteral("audio");
-    if (name.startsWith(u"image/") && name != u"image/svg+xml")
-        return QStringLiteral("image");
-    static const QStringList textExt{QStringLiteral("nfo"), QStringLiteral("srt"), QStringLiteral("sub"),
-                                     QStringLiteral("log"), QStringLiteral("md"), QStringLiteral("ini"),
-                                     QStringLiteral("cue"), QStringLiteral("m3u"), QStringLiteral("sfv")};
-    if (mime.inherits(QStringLiteral("text/plain"))
-        || textExt.contains(QFileInfo(fileName).suffix().toLower()))
-        return QStringLiteral("text");
-    return QStringLiteral("other");
+    return FileTypes::viewer(fileName);
 }
 
 void FileOpener::loadText(const QString& id, const QString& name)
@@ -88,21 +74,40 @@ void FileOpener::loadText(const QString& id, const QString& name)
             [this, buffer, name](bool ok, qint64 size) {
                 if (!ok)
                     return;
-                QStringDecoder utf8(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
-                QString text = utf8.decode(*buffer);
-                if (utf8.hasError())
-                    text = QString::fromLatin1(*buffer);   // .nfo and old .txt files
-                emit textReady(name, text, size > buffer->size());
+                emit textReady(name, FileTypes::decodeText(*buffer), size > buffer->size());
             });
+}
+
+void FileOpener::loadPicture(const QString& id)
+{
+    auto buffer = std::make_shared<QByteArray>();
+    readAll(id, kPictureMax,
+            [buffer](const QByteArray& chunk) {
+                buffer->append(chunk);
+                return true;
+            },
+            [this, buffer, id](bool ok, qint64 size) {
+                if (!ok)
+                    return;
+                if (size > buffer->size()) {
+                    emit failed(tr("This picture is too large to show here"));
+                    return;
+                }
+                emit pictureReady(id, QUrl(QStringLiteral("image://picture/mem/") + keepPicture(*buffer)));
+            });
+}
+
+QUrl FileOpener::pictureUrl(const QUrl& file)
+{
+    if (!file.isLocalFile())
+        return file;
+    return QUrl(QStringLiteral("image://picture/file/")
+                + QString::fromLatin1(QUrl::toPercentEncoding(file.toLocalFile())));
 }
 
 void FileOpener::saveAndOpen(const QString& id, const QString& name)
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
-                      + QStringLiteral("/open");
-    QDir().mkpath(dir);
-    const QString safe = localFileName(name);
-    const QString path = QDir(dir).filePath(safe.isEmpty() ? id : safe);
+    const QString path = copyPath(name.isEmpty() ? id : name);
     auto file = std::make_shared<QFile>(path);
     if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         emit failed(tr("Cannot write %1").arg(path));
@@ -112,17 +117,23 @@ void FileOpener::saveAndOpen(const QString& id, const QString& name)
             [file](const QByteArray& chunk) { return file->write(chunk) == chunk.size(); },
             [this, file, path](bool ok, qint64) {
                 file->close();
-                if (!ok) {
-                    QFile::remove(path);
-                    return;
-                }
-                // iOS: share sheet (Open in, Save to Files); Android: openUrl via the
-                // FileProvider in the manifest (qtprovider)
-                if (!platform::openFile(path))
-                    emit failed(tr("No app on this device opens this file type"));
+                if (ok)
+                    handOver(path);
                 else
-                    emit opened(path);
+                    QFile::remove(path);
             });
+}
+
+void FileOpener::openLocal(const QUrl& file, const QString& name)
+{
+    // the cache names it by its hash: a copy with its own name
+    const QString path = copyPath(name);
+    QFile::remove(path);
+    if (!QFile::copy(file.toLocalFile(), path)) {
+        emit failed(tr("Cannot write %1").arg(path));
+        return;
+    }
+    handOver(path);
 }
 
 void FileOpener::cancel()
@@ -134,6 +145,24 @@ void FileOpener::cancel()
 // ---------------------------------------------------------------------------
 // Private
 // ---------------------------------------------------------------------------
+
+QString FileOpener::copyPath(const QString& name)
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/open");
+    QDir().mkpath(dir);
+    const QString safe = localFileName(name);
+    return QDir(dir).filePath(safe.isEmpty() ? QStringLiteral("file") : safe);
+}
+
+void FileOpener::handOver(const QString& path)
+{
+    // iOS: share sheet (Open in, Save to Files); Android: openUrl via the FileProvider in the
+    // manifest (qtprovider)
+    if (!platform::openFile(path))
+        emit failed(tr("No app on this device opens this file type"));
+    else
+        emit opened(path);
+}
 
 void FileOpener::readAll(const QString& id, qint64 limit, std::function<bool(const QByteArray&)> sink,
                          std::function<void(bool ok, qint64 size)> done)

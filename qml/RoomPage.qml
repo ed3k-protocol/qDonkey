@@ -22,7 +22,7 @@ Page {
                 Label { textFormat: Text.PlainText; text: Rooms.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                 Label {
                     textFormat: Text.PlainText
-                    text: qsTr("%n member(s)", "", Rooms.current.memberCount || 0)
+                    text: (Rooms.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Rooms.current.memberCount || 0))
                           + (Rooms.current.nick ? "  ·  " + qsTr("you: %1").arg(Rooms.current.nick) : "")
                     font.pixelSize: 11
                     opacity: 0.7
@@ -72,6 +72,13 @@ Page {
             padding: 8
             Layout.fillWidth: true
             background: Rectangle { color: "#40ffa500" }
+        }
+
+        RoomLoading {
+            large: false
+            visible: Rooms.current.loading === true && posts.count > 0
+            Layout.fillWidth: true
+            Layout.margins: 8
         }
 
         ListView {
@@ -127,6 +134,7 @@ Page {
                             onOpenImage: (source, name) => page.StackView.view.push(Qt.resolvedUrl("ImageViewerPage.qml"), { source: source, fileName: name })
                             onOpenVideo: (source, name) => page.StackView.view.push(Qt.resolvedUrl("PlayerPage.qml"), { source: source, fileName: name })
                             onOpenText: (text, name) => page.StackView.view.push(Qt.resolvedUrl("TextViewerPage.qml"), { initialText: text, fileName: name })
+                            onOpenOther: (source, name) => page.StackView.view.push(Qt.resolvedUrl("UnsupportedPage.qml"), { source: source, fileName: name })
                             onAskAdd: (root, name) => { addDialog.root = root; addDialog.name = name; addDialog.open() }
                             onAskFetch: (root, name) => { fetchDialog.root = root; fetchDialog.name = name; fetchDialog.open() }
                         }
@@ -151,8 +159,17 @@ Page {
                     }
                 }
             }
+            RoomLoading {
+                visible: posts.count === 0 && Rooms.current.loading === true
+                anchors.centerIn: parent
+                width: parent.width - 48
+            }
+            ListLoading {
+                visible: posts.count === 0 && Rooms.current.loading !== true && !Rooms.posts.loaded
+                text: qsTr("Loading messages...")
+            }
             EmptyState {
-                visible: posts.count === 0
+                visible: posts.count === 0 && Rooms.current.loading !== true && Rooms.posts.loaded
                 title: qsTr("No posts in the last day")
                 hint: qsTr("Long-press a post to reply, or to edit or delete your own.")
             }

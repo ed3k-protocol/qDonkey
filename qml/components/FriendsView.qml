@@ -100,8 +100,12 @@ Item {
                 view.chatOpened()
             }
         }
+        ListLoading {
+            visible: list.count === 0 && Friends.requests.count === 0 && !Friends.chats.loaded
+            text: Friends.starting ? qsTr("The ed3k node is starting...") : qsTr("Loading friends...")
+        }
         EmptyState {
-            visible: list.count === 0 && Friends.requests.count === 0
+            visible: list.count === 0 && Friends.requests.count === 0 && Friends.chats.loaded
             title: Friends.running ? qsTr("No friends yet") : qsTr("The ed3k node is off")
             hint: Friends.running ? qsTr("Add a friend with an ed3k:friend link, or send your own link to somebody.")
                                   : qsTr("Turn it on under Core.")
@@ -115,6 +119,8 @@ Item {
             return qsTr("Message deleted")
         if (row.lastText)
             return row.lastMine ? qsTr("You: %1").arg(row.lastText) : row.lastText
+        if (row.paired)
+            return qsTr("Paired phone (qDonkey)")
         if (row.mutual)
             return row.lastSeen > 0 ? qsTr("last seen %1").arg(Fmt.time(row.lastSeen)) : qsTr("Friend")
         return row.asking ? qsTr("Request sent") : ""

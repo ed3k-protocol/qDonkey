@@ -25,7 +25,10 @@ constexpr jint kImportanceDefault = 3;          // NotificationManager.IMPORTANC
 constexpr jint kPendingImmutable = 0x04000000;  // PendingIntent.FLAG_IMMUTABLE
 constexpr jint kPendingUpdate = 0x08000000;     // PendingIntent.FLAG_UPDATE_CURRENT
 constexpr jint kTiramisu = 33;                  // POST_NOTIFICATIONS is a runtime permission
+constexpr jint kImportanceHigh = 4;             // IMPORTANCE_HIGH: shown over other apps
+constexpr jint kKeepScreenOn = 0x80;            // WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 const char* const kChannel = "downloads";
+const char* const kMessageChannel = "messages";
 const char* const kPostPermission = "android.permission.POST_NOTIFICATIONS";
 const char* const kSealedPrefix = "ks1:";       // SecretBox text in QSettings
 
@@ -47,6 +50,72 @@ bool notificationsAllowed()
         return true;
     const QJniObject perm = QJniObject::fromString(QString::fromLatin1(kPostPermission));
     return context().callMethod<jint>("checkSelfPermission", "(Ljava/lang/String;)I", perm.object<jstring>()) == 0;
+}
+
+/// One notification per chat: the next message replaces it
+jint messageId(const QString& chat)
+{
+    return jint(qHash(chat) & 0x7fffffff);
+}
+
+/// @p open: a link of the app's own scheme a tap opens, empty: just the app
+void post(const char* channelKey, const QString& channelTitle, int id, const QString& title, const QString& text,
+          const QString& open)
+{
+    if (!notificationsAllowed()) {
+        logInfo(QStringLiteral("Notification not allowed (%1)").arg(channelTitle));
+        return;
+    }
+    const QJniObject ctx = context();
+    const QJniObject nm = systemService("NOTIFICATION_SERVICE");
+    if (!nm.isValid())
+        return;
+    const QJniObject channelId = QJniObject::fromString(QString::fromLatin1(channelKey));
+    const QJniObject channelName = QJniObject::fromString(channelTitle);
+    const QJniObject channel("android/app/NotificationChannel", "(Ljava/lang/String;Ljava/lang/CharSequence;I)V",
+                             channelId.object<jstring>(), channelName.object<jstring>(),
+                             open.isEmpty() ? kImportanceDefault : kImportanceHigh);
+    nm.callMethod<void>("createNotificationChannel", "(Landroid/app/NotificationChannel;)V", channel.object());
+
+    // a tap opens the app, or the chat in it
+    const QJniObject pkgName = ctx.callObjectMethod("getPackageName", "()Ljava/lang/String;");
+    const QJniObject pm = ctx.callObjectMethod("getPackageManager", "()Landroid/content/pm/PackageManager;");
+    const QJniObject launch = pm.callObjectMethod("getLaunchIntentForPackage",
+                                                  "(Ljava/lang/String;)Landroid/content/Intent;",
+                                                  pkgName.object<jstring>());
+    if (!open.isEmpty() && launch.isValid()) {
+        const QJniObject action = QJniObject::fromString(QStringLiteral("android.intent.action.VIEW"));
+        const QJniObject link = QJniObject::fromString(open);
+        const QJniObject uri = QJniObject::callStaticObjectMethod("android/net/Uri", "parse",
+                                                                  "(Ljava/lang/String;)Landroid/net/Uri;", link.object<jstring>());
+        launch.callObjectMethod("setAction", "(Ljava/lang/String;)Landroid/content/Intent;", action.object<jstring>());
+        launch.callObjectMethod("setData", "(Landroid/net/Uri;)Landroid/content/Intent;", uri.object());
+    }
+    const QJniObject tap = QJniObject::callStaticObjectMethod(
+        "android/app/PendingIntent", "getActivity",
+        "(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;", ctx.object(), jint(0),
+        launch.object(), kPendingImmutable | kPendingUpdate);
+
+    const jint icon = QJniObject::getStaticField<jint>("android/R$drawable",
+                                                       open.isEmpty() ? "stat_sys_download_done" : "stat_notify_chat");
+    const QJniObject jTitle = QJniObject::fromString(title);
+    const QJniObject jText = QJniObject::fromString(text);
+    QJniObject b("android/app/Notification$Builder", "(Landroid/content/Context;Ljava/lang/String;)V", ctx.object(),
+                 channelId.object<jstring>());
+    const char* const ret = "Landroid/app/Notification$Builder;";
+    b.callObjectMethod("setSmallIcon", QByteArray("(I)").append(ret).constData(), icon);
+    b.callObjectMethod("setContentTitle", QByteArray("(Ljava/lang/CharSequence;)").append(ret).constData(),
+                       jTitle.object<jstring>());
+    b.callObjectMethod("setContentText", QByteArray("(Ljava/lang/CharSequence;)").append(ret).constData(),
+                       jText.object<jstring>());
+    b.callObjectMethod("setAutoCancel", QByteArray("(Z)").append(ret).constData(), jboolean(true));
+    if (tap.isValid())
+        b.callObjectMethod("setContentIntent", QByteArray("(Landroid/app/PendingIntent;)").append(ret).constData(),
+                           tap.object());
+    const QJniObject n = b.callObjectMethod("build", "()Landroid/app/Notification;");
+    nm.callMethod<void>("notify", "(ILandroid/app/Notification;)V", jint(id), n.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
 }
 
 } // namespace
@@ -72,50 +141,37 @@ void requestNotifications()
 
 void notify(int id, const QString& title, const QString& text)
 {
-    if (!notificationsAllowed()) {
-        logInfo(QStringLiteral("Notification not allowed: %1").arg(title));
-        return;
-    }
-    const QJniObject ctx = context();
+    post(kChannel, QCoreApplication::translate("Platform", "Downloads"), id, title, text, {});
+}
+
+void notifyMessage(const QString& chat, const QString& title, const QString& text)
+{
+    post(kMessageChannel, QCoreApplication::translate("Platform", "Messages"), messageId(chat), title, text, chat);
+}
+
+void clearMessages(const QString& chat)
+{
     const QJniObject nm = systemService("NOTIFICATION_SERVICE");
-    if (!nm.isValid())
-        return;
-    const QJniObject channelId = QJniObject::fromString(QString::fromLatin1(kChannel));
-    const QJniObject channelName = QJniObject::fromString(QCoreApplication::translate("Platform", "Downloads"));
-    const QJniObject channel("android/app/NotificationChannel", "(Ljava/lang/String;Ljava/lang/CharSequence;I)V",
-                             channelId.object<jstring>(), channelName.object<jstring>(), kImportanceDefault);
-    nm.callMethod<void>("createNotificationChannel", "(Landroid/app/NotificationChannel;)V", channel.object());
+    if (nm.isValid())
+        nm.callMethod<void>("cancel", "(I)V", messageId(chat));
+}
 
-    // a tap opens the app
-    const QJniObject pkgName = ctx.callObjectMethod("getPackageName", "()Ljava/lang/String;");
-    const QJniObject pm = ctx.callObjectMethod("getPackageManager", "()Landroid/content/pm/PackageManager;");
-    const QJniObject launch = pm.callObjectMethod("getLaunchIntentForPackage",
-                                                  "(Ljava/lang/String;)Landroid/content/Intent;",
-                                                  pkgName.object<jstring>());
-    const QJniObject tap = QJniObject::callStaticObjectMethod(
-        "android/app/PendingIntent", "getActivity",
-        "(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;", ctx.object(), jint(0),
-        launch.object(), kPendingImmutable | kPendingUpdate);
+void setNotificationHandler(std::function<void(const QString&)>)
+{
+}
 
-    const jint icon = QJniObject::getStaticField<jint>("android/R$drawable", "stat_sys_download_done");
-    const QJniObject jTitle = QJniObject::fromString(title);
-    const QJniObject jText = QJniObject::fromString(text);
-    QJniObject b("android/app/Notification$Builder", "(Landroid/content/Context;Ljava/lang/String;)V", ctx.object(),
-                 channelId.object<jstring>());
-    const char* const ret = "Landroid/app/Notification$Builder;";
-    b.callObjectMethod("setSmallIcon", QByteArray("(I)").append(ret).constData(), icon);
-    b.callObjectMethod("setContentTitle", QByteArray("(Ljava/lang/CharSequence;)").append(ret).constData(),
-                       jTitle.object<jstring>());
-    b.callObjectMethod("setContentText", QByteArray("(Ljava/lang/CharSequence;)").append(ret).constData(),
-                       jText.object<jstring>());
-    b.callObjectMethod("setAutoCancel", QByteArray("(Z)").append(ret).constData(), jboolean(true));
-    if (tap.isValid())
-        b.callObjectMethod("setContentIntent", QByteArray("(Landroid/app/PendingIntent;)").append(ret).constData(),
-                           tap.object());
-    const QJniObject n = b.callObjectMethod("build", "()Landroid/app/Notification;");
-    nm.callMethod<void>("notify", "(ILandroid/app/Notification;)V", jint(id), n.object());
-    QJniEnvironment env;
-    env.checkAndClearExceptions();
+void keepScreenOn(bool on)
+{
+    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([on] {
+        const QJniObject activity = context();
+        if (!QNativeInterface::QAndroidApplication::isActivityContext())
+            return;
+        const QJniObject window = activity.callObjectMethod("getWindow", "()Landroid/view/Window;");
+        if (window.isValid())
+            window.callMethod<void>(on ? "addFlags" : "clearFlags", "(I)V", kKeepScreenOn);
+        QJniEnvironment env;
+        env.checkAndClearExceptions();
+    });
 }
 
 void scheduleCheck(int minutes)
@@ -210,6 +266,23 @@ void notify(int, const QString& title, const QString& text)
     logInfo(QStringLiteral("Notification: %1: %2").arg(title, text));
 }
 
+void notifyMessage(const QString&, const QString&, const QString&)
+{
+    logInfo(QStringLiteral("Notification: a chat message"));   // never its text in the log
+}
+
+void clearMessages(const QString&)
+{
+}
+
+void setNotificationHandler(std::function<void(const QString&)>)
+{
+}
+
+void keepScreenOn(bool)
+{
+}
+
 void scheduleCheck(int minutes)
 {
     logInfo(QStringLiteral("Finish check every %1 min (desktop: run qDonkey -check by hand)").arg(minutes));
@@ -255,5 +328,9 @@ bool openFile(const QString& path)
 }
 
 #endif
+
+void keepRunning(bool)
+{
+}
 
 } // namespace qdonkey::platform

@@ -24,6 +24,8 @@ class RowModel : public QAbstractListModel {
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     /// Goes up with any change: what a binding on byKey() depends on
     Q_PROPERTY(int revision READ revision NOTIFY countChanged)
+    /// The core has answered: no rows means none, not "still loading"
+    Q_PROPERTY(bool loaded READ isLoaded NOTIFY loadedChanged)
 
 public:
     /// Adds or derives fields of a row before it is stored (e.g. progress)
@@ -36,6 +38,9 @@ public:
 
     [[nodiscard]] int count() const { return static_cast<int>(m_rows.size()); }
     [[nodiscard]] int revision() const { return m_revision; }
+    [[nodiscard]] bool isLoaded() const { return m_loaded; }
+    /// Set by the owner once every part of the list is in
+    void setLoaded(bool on);
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] QVariant data(const QModelIndex& index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
@@ -55,10 +60,13 @@ public:
 
 signals:
     void countChanged();
+    void loadedChanged();
 
 private:
     [[nodiscard]] QVariantMap toRow(const QCborMap& m) const;
     [[nodiscard]] QString keyOf(const QVariantMap& row) const;
+    /// Per row: may stay where it is while the others move to @p target (key -> new place)
+    [[nodiscard]] QList<bool> risingRun(const QHash<QString, int>& target) const;
     void reindex();
     void touched();
 
@@ -68,6 +76,7 @@ private:
     QHash<QString, int> m_index;
     Decorator m_decorator;
     int m_revision = 0;
+    bool m_loaded = false;
 };
 
 } // namespace qdonkey

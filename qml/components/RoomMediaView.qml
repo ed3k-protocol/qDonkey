@@ -15,6 +15,8 @@ ColumnLayout {
     signal openImage(url source, string name)
     signal openVideo(url source, string name)
     signal openText(string text, string name)
+    /// no viewer for it
+    signal openOther(url source, string name)
     /// .nzb / .torrent / .dlc: ask before it goes to the core
     signal askAdd(string root, string name)
     /// a file line: ask before the core fetches it
@@ -49,6 +51,8 @@ ColumnLayout {
                 openVideo(localUrl, media.name || "")
             else if (kind === "text")
                 openText(RoomMedia.text(root), media.name || "")
+            else if (kind === "file")
+                openOther(localUrl, media.name || "")
             else
                 askAdd(root, media.name || "")
             return
@@ -80,7 +84,9 @@ ColumnLayout {
     // picture, scaled into the bubble keeping its shape
     Image {
         visible: view.kind === "image" && view.localUrl.length > 0
-        source: visible ? view.localUrl : ""
+        // by the app's own decoder: WebP and HEIC have no Qt plugin on a phone
+        source: visible ? Opener.pictureUrl(view.localUrl) : ""
+        sourceSize.width: view.maxWidth * 3
         asynchronous: true
         fillMode: Image.PreserveAspectFit
         Layout.preferredWidth: Math.min(view.maxWidth, (view.media.width || view.maxWidth))
@@ -145,7 +151,7 @@ ColumnLayout {
                              : qsTr("▶ Tap to download the video (%1)").arg(s)
                     // a small file: text, download list
                     const action = view.localUrl.length > 0 || view.mediaState === RoomMedia.Ready
-                                 ? (view.kind === "text" ? qsTr("Open") : qsTr("Add to Core"))
+                                 ? (view.kind === "text" || view.kind === "file" ? qsTr("Open") : qsTr("Add to Core"))
                                  : view.mediaState === RoomMedia.Failed ? qsTr("Not found, tap to try again")
                                  : qsTr("Download")
                     return "📄 " + n + "  ·  " + s + "\n" + action

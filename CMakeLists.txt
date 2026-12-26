@@ -73,7 +73,10 @@ set(QDONKEY_BACKEND_SOURCES
     src/app/AppSettings.cpp src/app/AppSettings.h
     src/app/FinishWatch.cpp src/app/FinishWatch.h
     src/app/FinishCheck.cpp src/app/FinishCheck.h
-    src/platform/Platform.h
+    src/app/ChatNotices.cpp src/app/ChatNotices.h
+    src/platform/Platform.h src/platform/Display.h
+    src/platform/NativeImage.cpp
+    src/core/AppFront.cpp src/core/AppFront.h
     src/core/Log.cpp src/core/Log.h
     src/core/QmlInstance.h
     src/core/PairLink.cpp src/core/PairLink.h
@@ -81,6 +84,15 @@ set(QDONKEY_BACKEND_SOURCES
     src/core/CoreProfiles.cpp src/core/CoreProfiles.h
     src/core/Format.cpp src/core/Format.h
     src/core/Base32.h
+    src/core/FileTypes.cpp src/core/FileTypes.h
+    # the core's own rules, Qt Core only: file types, merged search rows
+    "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"
+    "${QDONKEY_EMULEQT_DIR}/src/core/utils/CandidateName.cpp"
+    "${QDONKEY_EMULEQT_DIR}/src/core/utils/SearchMerge.cpp"
+    # a member key as link and code
+    "${QDONKEY_EMULEQT_DIR}/src/core/utils/RoomIdentity.cpp"
+    # listed and built-in ed3k rooms
+    "${QDONKEY_EMULEQT_DIR}/src/ed3k/Ed3kRoomList.cpp"
     src/models/RowModel.cpp src/models/RowModel.h
     src/controllers/PollingController.cpp src/controllers/PollingController.h
     src/controllers/StatusController.cpp src/controllers/StatusController.h
@@ -88,16 +100,21 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/SearchController.cpp src/controllers/SearchController.h
     src/controllers/FriendsController.cpp src/controllers/FriendsController.h
     src/controllers/RoomsController.cpp src/controllers/RoomsController.h
+    src/controllers/CoreRoomFinder.cpp src/controllers/CoreRoomFinder.h
     src/controllers/RoomMediaController.cpp src/controllers/RoomMediaController.h
     src/controllers/SharedController.cpp src/controllers/SharedController.h
+    src/controllers/UploadDetailsController.cpp src/controllers/UploadDetailsController.h
     src/controllers/ArchiveController.cpp src/controllers/ArchiveController.h
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
+    src/stream/Picture.cpp src/stream/Picture.h
     src/tunnel/TunnelLink.cpp src/tunnel/TunnelLink.h
     src/chat/ChatController.cpp src/chat/ChatController.h
+    src/chat/RoomFinder.cpp src/chat/RoomFinder.h
 )
 if(QDONKEY_WITH_PACKMULE)
-    list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h)
+    list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h
+        src/chat/LeafRoomFinder.cpp src/chat/LeafRoomFinder.h)
 endif()
 if(IOS)
     # power saver, notifications, Keychain, share sheet, app refresh: Objective-C++
@@ -110,7 +127,14 @@ else()
 endif()
 list(APPEND QDONKEY_BACKEND_SOURCES src/scan/QrScanner.cpp src/scan/QrScanner.h)
 
-qt_add_executable(qdonkey src/main.cpp ${QDONKEY_BACKEND_SOURCES})
+# system frameworks the backend uses: pictures (ImageIO); not linked by the tests that need no backend
+if(APPLE)
+    set(QDONKEY_BACKEND_LIBS "-framework ImageIO" "-framework CoreGraphics" "-framework CoreFoundation")
+endif()
+
+# the codes this app shows are drawn as the desktop's
+qt_add_executable(qdonkey src/main.cpp src/app/PictureProvider.h src/scan/QrCodeItem.cpp src/scan/QrCodeItem.h
+    "${QDONKEY_EMULEQT_DIR}/src/gui/utils/qrcodegen/qrcodegen.cpp" ${QDONKEY_BACKEND_SOURCES})
 
 qt_add_qml_module(qdonkey
     URI qDonkey
@@ -129,22 +153,40 @@ qt_add_qml_module(qdonkey
         qml/PlayerPage.qml
         qml/TextViewerPage.qml
         qml/ImageViewerPage.qml
+        qml/UnsupportedPage.qml
         qml/ChatOnlyPage.qml
         qml/ChatRoomPage.qml
         qml/ScanPopup.qml
         qml/components/RoomMediaView.qml
         qml/components/InviteDialog.qml
+        qml/components/IdentityExportDialog.qml
+        qml/components/IdentityImportDialog.qml
         qml/components/FriendsView.qml
         qml/components/PrivateChatDialog.qml
         qml/components/WithoutInfoDialog.qml
         qml/components/PostMenu.qml
         qml/components/TransferRow.qml
+        qml/components/TypeFilter.qml
         qml/components/SpeedBadge.qml
         qml/components/EmptyState.qml
+        qml/components/ListLoading.qml
+        qml/components/Spinner.qml
+        qml/components/NetworkIcons.qml
+        qml/components/RoomLoading.qml
+        qml/components/OpenElsewhere.qml
+        qml/components/RoomFinderDialog.qml
+        qml/components/RoomSuggestions.qml
 )
+# network icons: eMuleQt resources/icons (ClientCompatible, ClientEd3k, Kad, Torrent, Usenet, Hoster, Web) as PNG
+qt_add_resources(qdonkey "qdonkey_nets" PREFIX "/nets" BASE "resources/nets"
+    FILES resources/nets/ed2k.png resources/nets/ed3k.png resources/nets/kad.png resources/nets/torrent.png
+          resources/nets/usenet.png resources/nets/hoster.png resources/nets/web.png)
+# the way into Kad for chat-only mode's room search: the list the core ships with
+qt_add_resources(qdonkey "qdonkey_nodes" PREFIX "/" BASE "${QDONKEY_EMULEQT_DIR}/data/config"
+    FILES "${QDONKEY_EMULEQT_DIR}/data/config/nodes.ed3knod")
 
 # subdirs too: the generated QML type registrations include headers by bare name
-target_include_directories(qdonkey PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
+target_include_directories(qdonkey PRIVATE src src/app src/core src/platform src/models src/controllers src/stream src/tunnel src/scan src/chat "${QDONKEY_EMULEQT_DIR}/src/core" "${QDONKEY_EMULEQT_DIR}/src/ed3k" "${QDONKEY_EMULEQT_DIR}/src/gui/utils/qrcodegen")
 target_compile_definitions(qdonkey PRIVATE QDONKEY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(qdonkey PRIVATE
     eMule::Ipc
@@ -152,6 +194,7 @@ target_link_libraries(qdonkey PRIVATE
     Qt6::QuickControls2
     Qt6::Multimedia
     Qt6::Network
+    ${QDONKEY_BACKEND_LIBS}
 )
 
 if(QDONKEY_WITH_PACKMULE)
@@ -211,15 +254,15 @@ if(ANDROID)
     add_android_openssl_libraries(qdonkey)
 endif()
 
-# Tests: tst_PairLink, tst_Archive, tst_Friends always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
+# Tests: tst_PairLink, tst_Archive, tst_Friends, tst_NodeStarting always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
 option(QDONKEY_TESTS "Build qDonkey tests" ON)
 if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(_t tst_PairLink tst_Archive tst_Friends tst_Live)
+    foreach(_t tst_PairLink tst_Archive tst_Friends tst_NodeStarting tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
-        target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
-        target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test)
+        target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat "${QDONKEY_EMULEQT_DIR}/src/core" "${QDONKEY_EMULEQT_DIR}/src/ed3k")
+        target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test ${QDONKEY_BACKEND_LIBS})
         if(QDONKEY_WITH_PACKMULE)
             target_compile_definitions(${_t} PRIVATE QDONKEY_HAVE_PACKMULE)
             target_link_libraries(${_t} PRIVATE packmule::ffi)
@@ -234,15 +277,30 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     if(QDONKEY_WITH_PACKMULE)
         # chat-only mode against an in-process room gateway on loopback
         qt_add_executable(tst_ChatOnly tests/tst_ChatOnly.cpp ${QDONKEY_BACKEND_SOURCES})
-        target_include_directories(tst_ChatOnly PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat)
+        target_include_directories(tst_ChatOnly PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat "${QDONKEY_EMULEQT_DIR}/src/core" "${QDONKEY_EMULEQT_DIR}/src/ed3k")
         target_compile_definitions(tst_ChatOnly PRIVATE QDONKEY_HAVE_PACKMULE)
-        target_link_libraries(tst_ChatOnly PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test packmule::ffi)
+        target_link_libraries(tst_ChatOnly PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test packmule::ffi ${QDONKEY_BACKEND_LIBS})
         if(QDONKEY_WITH_SCANNER)
             target_compile_definitions(tst_ChatOnly PRIVATE QDONKEY_HAVE_SCANNER)
             target_link_libraries(tst_ChatOnly PRIVATE ZXing::ZXing)
         endif()
         add_test(NAME tst_ChatOnly COMMAND tst_ChatOnly)
     endif()
+    # type filter and merged search rows (the core's rules)
+    qt_add_executable(tst_FileLists tests/tst_FileLists.cpp src/core/FileTypes.cpp src/core/FileTypes.h
+        src/models/RowModel.cpp src/models/RowModel.h
+        "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"
+        "${QDONKEY_EMULEQT_DIR}/src/core/utils/CandidateName.cpp"
+        "${QDONKEY_EMULEQT_DIR}/src/core/utils/SearchMerge.cpp")
+    target_include_directories(tst_FileLists PRIVATE src src/core src/models "${QDONKEY_EMULEQT_DIR}/src/core")
+    target_link_libraries(tst_FileLists PRIVATE Qt6::Gui Qt6::Qml Qt6::Test)
+    add_test(NAME tst_FileLists COMMAND tst_FileLists)
+    # pictures by their bytes: the system's decoder, then Qt's
+    qt_add_executable(tst_Pictures tests/tst_Pictures.cpp src/stream/Picture.cpp src/stream/Picture.h
+        src/platform/NativeImage.cpp)
+    target_include_directories(tst_Pictures PRIVATE src)
+    target_link_libraries(tst_Pictures PRIVATE Qt6::Gui Qt6::Test ${QDONKEY_BACKEND_LIBS})
+    add_test(NAME tst_Pictures COMMAND tst_Pictures)
     # finish news told once (app, push, closed-app check share it); secrets on the desktop
     qt_add_executable(tst_FinishWatch tests/tst_FinishWatch.cpp src/app/FinishWatch.cpp src/app/FinishWatch.h
         src/platform/Platform.cpp src/platform/Platform.h src/core/Log.cpp src/core/Log.h)

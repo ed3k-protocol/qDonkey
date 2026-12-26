@@ -107,10 +107,16 @@ Happy eyeballs (RFC 8305 style):
 1. Dial `h:p` straight away. This is the LAN or VPN case, and it's fastest.
 2. After a 300 ms *(initial)* head start, or at once when the direct dial fails, the tunnel
    starts **next to it** (public endpoints and relays first, then `h:u`, the look by key from
-   4 s on).
+   8 s without an answer on).
 3. The first way through wins: direct after its TLS pin check, the tunnel when its loopback
    port connects. The other is dropped (its tunnel closed).
 4. Only when both failed is the link lost; a reconnect races both again.
+
+**Back from the background:** iOS takes the UDP socket of a frozen app, without a word. A held link
+that does not answer the ping within 2 s, and a tunnel that failed, therefore suspend the leaf: the
+next dial gets a new socket, else neither the known address nor Kad ever answers (`tst_Live
+tunnelAfterSuspend`). The core's last public addresses are kept while it cannot name its own (just
+started), per family. `tst_Live findsCoreInKad` measures the cold look by key: 13-21 s.
 
 **Mobile data:** when `h` is a LAN address (RFC 1918, ULA, link-local) and the phone is on
 mobile data (`QNetworkInformation` transport medium Cellular), the direct dial is skipped and

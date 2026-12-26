@@ -6,13 +6,17 @@
 
 #include "IpcMessage.h"
 
+#include <QList>
 #include <QObject>
 #include <QTimer>
 #include <QtQmlIntegration/qqmlintegration.h>
 
+#include <functional>
+
 namespace qdonkey {
 
 class CoreClient;
+class RowModel;
 
 class PollingController : public QObject {
     Q_OBJECT
@@ -44,8 +48,12 @@ protected:
     /// Disconnected: drop what is shown, or keep it greyed (default: keep)
     virtual void onDisconnected() {}
 
-    /// Sends @p msg; on failure sets `error` and skips @p onOk
-    void call(eMule::Ipc::IpcMessage msg, std::function<void(const QCborValue&)> onOk = nullptr);
+    /// Sends @p msg; on failure sets `error` and skips @p onOk. @p onAnswered: after either,
+    /// not when the link dropped
+    void call(eMule::Ipc::IpcMessage msg, std::function<void(const QCborValue&)> onOk = nullptr,
+              std::function<void()> onAnswered = nullptr);
+    /// Lists that count as not loaded again once the link is down
+    void unloadOnDisconnect(const QList<RowModel*>& lists) { m_lists = lists; }
     void setError(const QString& text);
     [[nodiscard]] CoreClient* client() const { return m_client; }
 
@@ -54,6 +62,7 @@ private:
 
     CoreClient* m_client = nullptr;
     QTimer m_timer;
+    QList<RowModel*> m_lists;
     bool m_active = false;
     QString m_error;
 };

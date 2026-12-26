@@ -1,6 +1,6 @@
 # App management: core extras, notifications, battery, QR scanner, room media
 
-Built 2026-11-19, extended 2026-11-20 (turtle limits in force, closed-app notifications, slim eD2K
+Built 2026-11-19, chat notifications 2026-12-26, extended 2026-11-20 (turtle limits in force, closed-app notifications, slim eD2K
 rows, IPC UPnP, room notices, secret store). What the Core and Transfers pages offer beyond the
 tray, and how the app keeps its own cost on the phone low.
 
@@ -21,8 +21,32 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
 
 ## Transfers page
 
-- Three lists: **ed3k** (GetEd3kDownloads 1140, push 1180), **eD2K** (GetDownloads 110, polled
-  every 2 s only while that list is shown: its rows carry part maps), **Uploads** (GetUploads 120).
+- Two lists: **Downloads**, one list by name as the desktop's Transfers: ed3k (GetEd3kDownloads
+  1140, push 1180) and eD2K (GetDownloads 110, polled); **Uploads** (GetUploads 120). A row's
+  `id` tells its network: 64 hex ed3k root, 32 hex eD2K hash, `<network>|<job>` another one.
+- **Show all downloads** (kept in the app, default off; shown while BitTorrent, Usenet or hosters
+  are on and not in single transfer mode, as on the desktop): GetEd3kDownloads `[0, true]` adds
+  torrent, Usenet and hoster jobs. Pause, resume, cancel through Ed3kDownloadControl 1143, no
+  streaming. The push carries ed3k rows only: the jobs last seen stay until the next poll. Clear
+  Completed Downloads (menu, and under the list while there is something to clear) takes finished eD2K, ed3k and
+  Usenet rows off; files stay. Torrents and hoster rows stay, as on the desktop.
+- **Files:** `FileTypes::viewer` picks player, picture view, text view (UTF-8, UTF-16 by its mark, else
+  Latin-1; first 2 MiB) or `UnsupportedPage`: "Open in Another App" copies the file to the cache and
+  hands it over (iOS share sheet, Android openUrl). A file the player or picture view fails on gets
+  the same button.
+- **Upload details:** a tap on an upload opens a short Client Details (`UploadDetailsController`): the
+  row's own fields at once, then GetClientDetails 252 every 2 s (eD2K, ed3k; BitTorrent peers have none).
+- **Network icons** (Search, Transfers): `NetworkIcons.qml`, the desktop's icons from `resources/nets`:
+  blue globe eD2K and its Kad (shown once), red globe ed3k.
+  Transfers show every network that has the file (2026-12-26): the core's `aliases` of an ed3k root,
+  `ed3kJoined` + `ed3kNets` of eD2K files, torrents and other jobs. Same on the desktop.
+- **Room loading:** a room without its info (row `loading`, `RoomFinder::fillRoom`) shows the name from
+  the link or the built-in list, a spinner and "Loading room data...".
+- **Search order** (2026-12-26): by sources, most first; size, name, order found, either way
+  (`SearchController::sortRows`), kept. A merged row counts the sources of all its networks. `RowModel::setRows`
+  moves the fewest rows, so a list that reorders while results come stays cheap; at the top it stays at the top.
+- **Type filter** (Transfers, Search, Shared): `FileTypes`, the desktop search's types by the
+  core's own table (`core/utils/FileTypeNames`), video and audio first.
 - eD2K rows are mapped to the ed3k row shape (`PartFileStatus` → 0 downloading, 1 paused,
   2 verifying, 3 complete, 4 failed). Actions: PauseDownload 112, ResumeDownload 113,
   CancelDownload 114 (a complete row: ClearCompleted 116, the file stays shared),
@@ -34,7 +58,7 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
   Completed act on the list on screen, within the filter.
 - **Slim eD2K rows:** GetDownloads `[slim: true]` gives only the fields a list shows (hash, name,
   sizes, rate, sources, status, priority, category, error...), no part maps, gaps or sources. The
-  app asks slim always, so the eD2K list is polled whenever the page is active (tab count), and
+  app asks slim always, whenever the page is active, and
   the background and closed-app checks read it too.
 
 ## Finish notifications
@@ -53,10 +77,9 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
 - In front: a toast. Not in front: a system notification (`src/platform`): Android
   `NotificationManager` through JNI (channel "Downloads", POST_NOTIFICATIONS asked on the first
   login, API 33+), iOS `UNUserNotificationCenter`; desktop logs only.
-- **Android, battery saving off:** the link (and a tunnel's leaf) stays up 10 min after the app
-  went to the background (`AppSettings::backgroundGraceMs`), pages are not polled meanwhile;
-  pushes still arrive, so a finish is notified then. iOS suspends the app within seconds: the
-  link drops at once and the next login tells what finished.
+- **In the background** the link is held (below); eD2K finishes are still told by push. Android
+  without battery saving holds it 10 min and looks at both lists every 60 s after the first
+  minute, for ed3k finishes. Later the closed-app check or the next login tells.
 - **While the app is closed** (`src/app/FinishCheck`, setting "Also while the app is closed",
   default on; off with notifications off or battery saving On, skipped at run time while the
   phone saves power):
@@ -74,8 +97,52 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
     (`CoreClient::holdForCheck`) and the app's usual notifications fire. iOS picks the time
     (often hours).
   - Desktop: `qDonkey -check` runs one look by hand.
+- The same check tells friends' new messages (below). It runs while either switch is on.
 - ToDo: push while closed without polling (needs the gateway or OS push, see
-  [gateway-extension.md](gateway-extension.md)).
+  [gateway-extension.md](gateway-extension.md);
+  plan: [push-notifications-plan.md](push-notifications-plan.md)).
+
+## Chat notifications
+
+`src/app/ChatNotices`, while the app is not in front (`AppFront`): friends' messages and requests, posts of the
+core's rooms, posts in chat-only mode. In front the pages and toasts tell.
+
+- Settings `app/notifyMessages`, `app/notifyText` (both default on). Without the text: "New message", no name.
+- Not told: own messages, edits, muted members, room history (older posts that arrive on a join).
+- A chat's link is its notification id: `qdonkey://chat/<friend|room|gwroom|requests>/<id>`. iOS groups by it
+  (`threadIdentifier`), Android shows the last message per chat (channel "Messages", high importance). A tap opens
+  the chat, after the login if needed (`Core.chatRequested`). Read = its notifications go.
+- An open chat counts as read only while the app is in front.
+- Closed-app check: `FriendsController::checkOnce` reads the core's chat log; what was told is kept in
+  `friends/<core>/told`, so nothing is told twice. Rooms are not checked.
+- Real push: [push-notifications-plan.md](push-notifications-plan.md).
+
+## Finding rooms
+
+`RoomFinder` (Rooms page and chat-only mode, "Search"): built-in rooms, then listed rooms from Kad (room.md §5.1).
+
+- **Built-in rooms** come from one list, eMuleQt `src/core/utils/OfficialRooms.h`: core and app compile it in.
+  They show without any search, also under an empty room list.
+- **Remote mode** (`CoreRoomFinder`): the core searches; "Ask Friends for Their Rooms" too.
+- **Chat-only mode** (`LeafRoomFinder`): the phone's own node searches Kad for `.ed3kroom` files and reads them.
+  It enters Kad through the gateways and the shipped `nodes.ed3knod`. No friends there.
+
+## Held link: a short look elsewhere
+
+App in the background or phone locked (`CoreClient::hold`): the link stays up but quiet, so
+coming back needs no new login. Subscribe mask 0 (no row pushes), no pings, no page polls.
+
+- **How long** (`AppSettings::backgroundGraceMs`): 60 s, then it is dropped with the leaf.
+  Android without battery saving: 10 min.
+- **iOS:** the app gets about 30 s of run time (`platform::keepRunning`, a UIKit background task),
+  then the system freezes it with the socket open. A direct link often outlives that, not always:
+  iOS may take the sockets of a locked phone. A tunnel has about 30 s more (QUIC idle timeout).
+- **Back in front:** one Ping. An answer within 2 s: subscription, pings and polls go on
+  (`resumed`), nothing is loaded but the page shown. None, or away more than 5 min: a new login at
+  once, no backoff.
+- Meanwhile the pages stay up with "Reconnecting..." in the title (`Core.resuming`, up to 15 s)
+  instead of the connect page.
+- The closed-app check on iOS replaces a held link: it may be dead without the app knowing.
 
 ## Battery saving
 
@@ -89,7 +156,7 @@ While saving:
 - the ed3k leaf node stops when the link is direct (it only carries the tunnel; the next tunnel
   starts it again)
 - room pictures are not copied to the phone by themselves (a tap does it)
-- Android: the link drops at once when the app goes to the background
+- Android: the link is held for 60 s in the background, not 10 min
 
 The leaf runs packmule's mobile power profile (`Config::mobile`: relays at index nodes, PING every
 60 s instead of 20 s) and is **suspended** instead of stopped (app in the background, or idle on a

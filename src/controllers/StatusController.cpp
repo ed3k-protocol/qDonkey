@@ -40,6 +40,7 @@ bool StatusController::kadRunning() const { return m_kad.value(QStringLiteral("r
 bool StatusController::kadFirewalled() const { return m_kad.value(QStringLiteral("firewalled")).toBool(); }
 bool StatusController::ed3kAvailable() const { return m_ed3k.value(QStringLiteral("available")).toBool(); }
 bool StatusController::ed3kRunning() const { return m_ed3k.value(QStringLiteral("running")).toBool(); }
+bool StatusController::ed3kStarting() const { return m_ed3k.value(QStringLiteral("starting")).toBool(); }
 int StatusController::ed3kContacts() const { return static_cast<int>(m_ed3k.value(QStringLiteral("contacts")).toInteger()); }
 double StatusController::ed3kUsers() const { return m_ed3k.value(QStringLiteral("users")).toDouble(); }
 
@@ -282,6 +283,16 @@ void StatusController::loadPrefs()
                                              .toInteger(m_altSpeed ? m_altUpKb : m_maxUpKb));
         m_inForceDownKb = static_cast<int>(p.value(QStringLiteral("inForceDownload"))
                                                .toInteger(m_altSpeed ? m_altDownKb : m_maxDownKb));
+        const auto on = [&p](const char* key) { return p.value(QLatin1StringView(key)).toBool(); };
+        const bool ed3k = on("ed3kEnabled");
+        // as the desktop's TransferPanel::hasOtherNetworks
+        m_otherNetworks = (on("btEnabled") && !(ed3k && on("btSingleTransfer")))
+            || (on("usenetEnabled") && !(ed3k && on("usenetSingleTransfer")))
+            || (ed3k && on("ed3kHosterEnabled") && !on("ed3kHosterSingleTransfer"));
+        m_candidates = ed3k && on("ed3kCandidates");
+        m_torrentsOn = on("btEnabled");
+        m_ed2kOn = !on("disableEd2k");
+        m_hiding = ed3k && on("ed3kHide");
         m_ipcUPnP = p.value(QStringLiteral("ipcUPnP")).toBool();
         m_portMapping = p.value(QStringLiteral("enableUPnP")).toBool();
         // as CoreSession::buildPortMapRequests: "" or loopback = this computer only

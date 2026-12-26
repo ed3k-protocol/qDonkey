@@ -5,6 +5,7 @@
 
 #include "IpcProtocol.h"
 
+#include <QCborArray>
 #include <QCborMap>
 #include <QPointer>
 
@@ -17,9 +18,11 @@ using eMule::Ipc::IpcMsgType;
 
 namespace {
 
-constexpr qint64 kPageSize = 500;
-/// shown at most: a phone list of 50k files helps nobody, the filter does
-constexpr int kMaxShown = 2000;
+constexpr int kPageSize = 100;
+/// held at most (the core's own limit too): a longer phone list helps nobody, the filter does
+constexpr int kMaxShown = 5000;
+constexpr int kTypingMs = 250;
+constexpr int kPushMs = 3000;
 
 } // namespace
 
@@ -27,12 +30,16 @@ SharedController::SharedController(CoreClient* client, QObject* parent)
     : PollingController(client, 0, parent)
     , m_files(new RowModel(QStringLiteral("hash"),
                            {QStringLiteral("hash"), QStringLiteral("fileName"), QStringLiteral("fileSize"),
-                            QStringLiteral("fileType"), QStringLiteral("ed3kOnly"), QStringLiteral("ed3kRoot"),
-                            QStringLiteral("isPartFile"), QStringLiteral("completedSize"),
-                            QStringLiteral("uploadDataRate"), QStringLiteral("uploadingClients"),
-                            QStringLiteral("requests"), QStringLiteral("allTimeTransferred"), QStringLiteral("path")},
+                            QStringLiteral("ed3kOnly"), QStringLiteral("isPartFile"),
+                            QStringLiteral("uploadDataRate"), QStringLiteral("uploadingClients")},
                            this))
 {
+    unloadOnDisconnect({m_files});
+    for (QTimer* t : {&m_filterDelay, &m_pushDelay}) {
+        t->setSingleShot(true);
+        connect(t, &QTimer::timeout, this, &SharedController::refresh);
+    }
+    m_pushDelay.setInterval(kPushMs);
 }
 
 void SharedController::setFilter(const QString& text)
@@ -40,8 +47,22 @@ void SharedController::setFilter(const QString& text)
     if (text == m_filter)
         return;
     m_filter = text;
-    emit filterChanged();
-    applyFilter();
+    newFilter(kTypingMs);
+}
+
+void SharedController::setTypeFilter(const QString& key)
+{
+    if (key == m_typeFilter)
+        return;
+    m_typeFilter = key;
+    newFilter(0);
+}
+
+void SharedController::fetchMore()
+{
+    const int have = m_files->count();
+    if (!m_loading && !m_newFilter && have > 0 && have < std::min(m_matched, kMaxShown) && client()->isConnected())
+        load(have, kPageSize);
 }
 
 // ---------------------------------------------------------------------------
@@ -50,107 +71,98 @@ void SharedController::setFilter(const QString& text)
 
 void SharedController::reload()
 {
-    if (m_loading)
-        return;
-    m_loading = true;
-    ++m_generation;
-    m_paging.clear();
-    m_pagingOrder.clear();
-    emit loadingChanged();
-    loadPage({});
+    // the rows scrolled to stay
+    load(0, m_newFilter ? kPageSize : std::clamp(m_files->count(), kPageSize, kMaxShown));
 }
 
 void SharedController::onPush(const IpcMessage& msg)
 {
+    if (!isActive())
+        return;   // loaded anew when the page shows
     if (msg.type() == IpcMsgType::PushSharedFileUpdate) {
-        bool added = false;
+        QCborArray known;
+        bool others = false;
         for (const QCborValue& v : msg.fieldArray(0)) {
-            const QCborMap row = v.toMap();
-            const QString hash = row.value(QStringLiteral("hash")).toString();
-            if (!m_all.contains(hash)) {
-                m_order.append(hash);
-                added = true;
-            }
-            m_all.insert(hash, row);
+            if (m_files->indexOf(v.toMap().value(QStringLiteral("hash")).toString()) >= 0)
+                known.append(v);
+            else
+                others = true;
         }
-        if (added)
-            emit loadingChanged();
-        applyFilter();
+        if (!known.isEmpty())
+            m_files->mergeRows(known);
+        if (others && !m_pushDelay.isActive())   // new, or not scrolled to: the core knows
+            m_pushDelay.start();
     } else if (msg.type() == IpcMsgType::PushSharedFileRemoved) {
         const QString hash = msg.fieldString(0);
-        m_all.remove(hash);
-        m_order.removeAll(hash);
-        m_files->removeKey(hash);
+        if (m_files->indexOf(hash) >= 0) {
+            m_files->removeKey(hash);
+            m_matched = std::max(m_matched - 1, 0);
+        }
+        m_total = std::max(m_total - 1, 0);
         emit loadingChanged();
     }
+}
+
+void SharedController::onDisconnected()
+{
+    ++m_generation;
+    m_pushDelay.stop();
+    setLoading(false);
 }
 
 // ---------------------------------------------------------------------------
 // Private
 // ---------------------------------------------------------------------------
 
-void SharedController::loadPage(const QString& afterHash)
+void SharedController::load(int offset, int count)
 {
     IpcMessage msg(IpcMsgType::GetSharedFiles);
-    msg.append(afterHash);
-    msg.append(kPageSize);
-    const int gen = m_generation;
-    client()->request(std::move(msg), [self = QPointer(this), gen](const IpcMessage& r) {
+    msg.append(QString());
+    msg.append(qint64(count));
+    msg.append(QCborMap{{QStringLiteral("text"), m_filter},
+                        {QStringLiteral("type"), m_typeFilter},
+                        {QStringLiteral("offset"), offset}});
+    const int gen = ++m_generation;
+    setLoading(true);
+    client()->request(std::move(msg), [self = QPointer(this), gen, offset](const IpcMessage& r) {
         if (!self || gen != self->m_generation)
             return;
+        const QCborMap m = CoreClient::ok(r) ? CoreClient::data(r).toMap() : QCborMap();
+        const QCborArray rows = m.value(QStringLiteral("files")).toArray();
         if (!CoreClient::ok(r)) {
-            self->m_loading = false;
-            emit self->loadingChanged();
             if (r.isValid())
                 self->setError(CoreClient::errorText(r));
-            return;
+        } else if (!m.contains(QStringLiteral("matched"))) {
+            self->setError(tr("This list needs a newer eMule Qt on the computer"));
+        } else {
+            self->setError({});
+            self->m_total = int(m.value(QStringLiteral("total")).toInteger());
+            self->m_matched = int(m.value(QStringLiteral("matched")).toInteger());
+            self->m_newFilter = false;
+            if (offset == 0)
+                self->m_files->setRows(rows);
+            else
+                self->m_files->mergeRows(rows);
         }
-        const QCborMap m = CoreClient::data(r).toMap();
-        QString last;
-        for (const QCborValue& v : m.value(QStringLiteral("files")).toArray()) {
-            const QCborMap row = v.toMap();
-            last = row.value(QStringLiteral("hash")).toString();
-            self->m_paging.insert(last, row);
-            self->m_pagingOrder.append(last);
-        }
-        if (m.value(QStringLiteral("more")).toBool() && !last.isEmpty()) {
-            self->loadPage(last);
-            return;
-        }
-        self->m_all = std::exchange(self->m_paging, {});
-        self->m_order = std::exchange(self->m_pagingOrder, {});
-        self->m_loading = false;
-        emit self->loadingChanged();
-        self->applyFilter();
+        if (r.isValid())
+            self->m_files->setLoaded(true);
+        self->setLoading(false);
     });
 }
 
-void SharedController::applyFilter()
+void SharedController::newFilter(int delayMs)
 {
-    const QStringList words = m_filter.split(u' ', Qt::SkipEmptyParts);
-    QList<const QCborMap*> hits;
-    for (const QString& hash : std::as_const(m_order)) {
-        const auto it = m_all.constFind(hash);
-        if (it == m_all.cend())
-            continue;
-        const QString name = it->value(QStringLiteral("fileName")).toString();
-        const bool match = std::ranges::all_of(words, [&name](const QString& w) {
-            return name.contains(w, Qt::CaseInsensitive);
-        });
-        if (match)
-            hits.append(&*it);
-        if (hits.size() >= kMaxShown)
-            break;
-    }
-    // by name: what a person scans for
-    std::ranges::sort(hits, [](const QCborMap* a, const QCborMap* b) {
-        return a->value(QStringLiteral("fileName")).toString().compare(
-                   b->value(QStringLiteral("fileName")).toString(), Qt::CaseInsensitive) < 0;
-    });
-    QCborArray rows;
-    for (const QCborMap* m : hits)
-        rows.append(*m);
-    m_files->setRows(rows);
+    m_newFilter = true;
+    m_files->setLoaded(false);
+    emit filterChanged();
+    if (isActive())
+        m_filterDelay.start(delayMs);
+}
+
+void SharedController::setLoading(bool on)
+{
+    m_loading = on;
+    emit loadingChanged();   // total too
 }
 
 } // namespace qdonkey

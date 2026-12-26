@@ -28,6 +28,9 @@ public:
     /// @p id: 32 hex (eD2K hash, shared file) or 64 hex (ed3k download root)
     Q_INVOKABLE QString urlFor(const QString& id, const QString& name);
 
+    /// iOS takes the listening socket of a suspended app; QTcpServer does not notice
+    void onAppStateChanged(Qt::ApplicationState state);
+
     [[nodiscard]] CoreClient* client() const { return m_client; }
     [[nodiscard]] QString secret() const { return m_secret; }
 
@@ -37,6 +40,7 @@ private:
 
     CoreClient* m_client = nullptr;
     QTcpServer m_server;
+    bool m_suspended = false;
     QString m_secret;   ///< other apps on the phone must not read the core's files
 };
 

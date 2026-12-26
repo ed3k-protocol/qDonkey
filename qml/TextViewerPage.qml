@@ -11,6 +11,7 @@ Page {
     property bool truncated: false
     /// text in hand (a room file): shown as it is, nothing loaded
     property string initialText
+    property string error
 
     Component.onCompleted: {
         if (initialText.length > 0)
@@ -27,6 +28,7 @@ Page {
             area.text = text
             page.truncated = truncated
         }
+        function onFailed(text) { page.error = text }
     }
 
     header: ToolBar {
@@ -62,5 +64,22 @@ Page {
             }
         }
     }
-    BusyIndicator { anchors.centerIn: parent; running: Opener.busy }
+    BusyIndicator { anchors.centerIn: parent; running: Opener.busy; visible: running }
+    ColumnLayout {
+        anchors.centerIn: parent
+        width: parent.width - 40
+        visible: page.error.length > 0 && area.text.length === 0
+        Label {
+            text: page.error
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            Layout.fillWidth: true
+        }
+        Button {
+            text: qsTr("Try Again")
+            Layout.alignment: Qt.AlignHCenter
+            onClicked: { page.error = ""; Opener.loadText(page.fileId, page.fileName) }
+        }
+    }
 }

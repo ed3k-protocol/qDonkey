@@ -9,9 +9,28 @@ ApplicationWindow {
     height: 820
     visible: true
     title: "qDonkey"
+    // back in front the pages stay up while the core link comes back
+    readonly property bool inSession: Core.connected || Core.resuming
+    // a video left alone: no bars of the app nor of the phone
+    readonly property bool immersive: {
+        const stack = tabs.children[tabs.currentIndex]
+        return inSession && !!stack && !!stack.currentItem && stack.currentItem.immersive === true
+    }
+    property int normalVisibility: Window.AutomaticVisibility
+    color: immersive ? "black" : palette.window
+    onImmersiveChanged: {
+        if (immersive) {
+            normalVisibility = visibility
+            showFullScreen()
+        } else {
+            visibility = normalVisibility
+        }
+    }
+    // a tapped message notification whose core is not there yet
+    property var pendingChat: null
 
     // a page asks the window to open a file: player, viewer or hand-off
-    function openFile(id, name) {
+    function openFile(id, name, size) {
         if (!id || id.length === 0) {
             toast.show(qsTr("This file cannot be opened from here"))
             return
@@ -19,13 +38,13 @@ ApplicationWindow {
         const kind = Opener.kind(name)
         const stack = tabs.currentStack()
         if (kind === "video" || kind === "audio")
-            stack.push(Qt.resolvedUrl("PlayerPage.qml"), { source: Streams.urlFor(id, name), fileName: name, audioOnly: kind === "audio" })
+            stack.push(Qt.resolvedUrl("PlayerPage.qml"), { source: Streams.urlFor(id, name), fileId: id, fileName: name, audioOnly: kind === "audio" })
         else if (kind === "image")
-            stack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { source: Streams.urlFor(id, name), fileName: name })
+            stack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { fileId: id, fileName: name })
         else if (kind === "text")
             stack.push(Qt.resolvedUrl("TextViewerPage.qml"), { fileId: id, fileName: name })
         else
-            Opener.saveAndOpen(id, name)
+            stack.push(Qt.resolvedUrl("UnsupportedPage.qml"), { fileId: id, fileName: name, fileSize: size || 0 })
     }
 
     // what an archive holds
@@ -35,21 +54,45 @@ ApplicationWindow {
 
     // ed3k link from another app: a room joins, a file downloads
     function handleLink(link) {
-        if (link.startsWith("ed3k:room")) {
-            tabs.currentIndex = 2
+        if (link.startsWith("ed3k:member?")) {
+            identities.offer(link)
+        } else if (link.startsWith("ed3k:room")) {
+            bar.currentIndex = 2
             roomsPage.askJoin(link)
         } else if (link.startsWith("ed3k:friend")) {
-            tabs.currentIndex = 2
+            bar.currentIndex = 2
             roomsPage.askAddFriend(link)
         } else {
             Transfers.addLink(link)
-            tabs.currentIndex = 0
+            bar.currentIndex = 0
         }
+    }
+
+    // a tapped message notification (ChatNotices): its chat
+    function openChat(kind, id) {
+        if (kind === "gwroom") {
+            chatOnly.showRoom(id)
+            return
+        }
+        if (!Core.connected) {
+            pendingChat = { kind: kind, id: id }
+            return
+        }
+        bar.currentIndex = 2
+        roomsStack.pop(null, StackView.Immediate)   // closes what was open
+        roomsPage.showChat(kind, id)
     }
 
     Connections {
         target: Core
         function onExternalLink(link) { window.handleLink(link) }
+        function onChatRequested(kind, id) { window.openChat(kind, id) }
+        function onSessionStarted() {
+            const chat = window.pendingChat
+            window.pendingChat = null
+            if (chat)
+                Qt.callLater(() => window.openChat(chat.kind, chat.id))   // the lists were asked for first
+        }
     }
     Connections {
         target: Opener
@@ -94,7 +137,7 @@ ApplicationWindow {
     }
 
     header: ToolBar {
-        visible: Core.connected
+        visible: window.inSession && !window.immersive
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
@@ -105,6 +148,18 @@ ApplicationWindow {
                 elide: Text.ElideRight
                 font.bold: true
                 Layout.fillWidth: true
+            }
+            BusyIndicator {
+                visible: Core.resuming
+                running: visible
+                Layout.preferredHeight: 24
+                Layout.preferredWidth: 24
+            }
+            Label {
+                visible: Core.resuming
+                text: qsTr("Reconnecting...")
+                font.pixelSize: 12
+                opacity: 0.7
             }
             // the link runs over the ed3k tunnel: may be slower than a direct one
             Label {
@@ -125,7 +180,7 @@ ApplicationWindow {
         id: connectPage
         anchors.fill: parent
         z: 2
-        visible: !Core.connected && !chatOnly.visible
+        visible: !window.inSession && !chatOnly.visible
         onChatOnlyRequested: chatOnly.visible = true
     }
     ChatOnlyPage {
@@ -133,9 +188,11 @@ ApplicationWindow {
         anchors.fill: parent
         z: 3
         // chat-only mode used last (started in main) and no core: straight to the rooms
-        visible: Chat.state !== Chat.Off && !Core.connected
+        visible: Chat.state !== Chat.Off && !window.inSession
         onCloseRequested: visible = false
+        onImportRequested: identities.ask()
     }
+    IdentityImportDialog { id: identities }
     InviteDialog { source: Rooms }
 
     // a pair link (scanned, pasted or opened by the OS) names another identity for a saved core
@@ -173,10 +230,16 @@ ApplicationWindow {
     Connections {
         target: Core
         function onPairQuestionChanged() { pairDialog.ask() }
+        function onIdentitiesOffered(codes) { identities.offer(codes) }
     }
     Connections {
         target: Chat
         function onNotice(text) { toast.show(text) }
+        function onArrived(room, title, nick, text) {
+            const vals = [nick, title, text]
+            if (room !== Chat.currentRoom)
+                toast.show(qsTr("%1 in %2: %3").replace(/%([1-3])/g, (m, n) => vals[n - 1]))
+        }
     }
 
     StackLayout {
@@ -188,7 +251,7 @@ ApplicationWindow {
 
         StackView {
             initialItem: TransfersPage {
-                onOpenRequested: (id, name) => window.openFile(id, name)
+                onOpenRequested: (id, name, size) => window.openFile(id, name, size)
                 onContentsRequested: (id, name) => window.showContents(id, name)
             }
         }
@@ -205,7 +268,7 @@ ApplicationWindow {
         }
         StackView {
             initialItem: SharedPage {
-                onOpenRequested: (id, name) => window.openFile(id, name)
+                onOpenRequested: (id, name, size) => window.openFile(id, name, size)
                 onContentsRequested: (id, name) => window.showContents(id, name)
             }
         }
@@ -216,7 +279,7 @@ ApplicationWindow {
 
     footer: TabBar {
         id: bar
-        visible: Core.connected
+        visible: window.inSession && !window.immersive
         TabButton { text: qsTr("Transfers") }
         TabButton { text: qsTr("Search") }
         TabButton {

@@ -7,6 +7,7 @@
 
 #include "core/QmlInstance.h"
 #include "controllers/PollingController.h"
+#include "chat/RoomFinder.h"
 #include "models/RowModel.h"
 
 #include <QCborArray>
@@ -28,9 +29,13 @@ class RoomsController : public PollingController, public QmlInstance<RoomsContro
     Q_PROPERTY(QString currentRoom READ currentRoom NOTIFY currentChanged)
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY roomsChanged)
+    /// the core's node waits for the core to load
+    Q_PROPERTY(bool starting READ isStarting NOTIFY roomsChanged)
     Q_PROPERTY(int totalUnread READ totalUnread NOTIFY roomsChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages NOTIFY roomsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
+    /// Rooms to join: the built-in ones, a Kad search, friends' rooms
+    Q_PROPERTY(qdonkey::RoomFinder* finder READ finder CONSTANT)
     Q_PROPERTY(bool gatewayChat READ gatewayChat CONSTANT)
 
 public:
@@ -41,11 +46,13 @@ public:
     explicit RoomsController(CoreClient* client, QObject* parent = nullptr);
 
     [[nodiscard]] RowModel* rooms() const { return m_rooms; }
+    [[nodiscard]] RoomFinder* finder() const { return m_finder; }
     [[nodiscard]] RowModel* posts() const { return m_posts; }
     [[nodiscard]] RowModel* members() const { return m_members; }
     [[nodiscard]] QString currentRoom() const { return m_current; }
     [[nodiscard]] QVariantMap current() const;
     [[nodiscard]] bool isRunning() const { return m_running; }
+    [[nodiscard]] bool isStarting() const { return m_starting; }
     [[nodiscard]] int totalUnread() const;
     /// The core's option: room members may invite it to a private chat (room.md §2.7)
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
@@ -88,6 +95,8 @@ signals:
     void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
     /// a post arrived in a room not on screen (for a banner)
     void postElsewhere(const QString& roomTitle, const QString& nick, const QString& text);
+    /// a new post of another member who isn't muted, whatever is on screen
+    void arrived(const QString& room, const QString& title, const QString& nick, const QString& text);
     /// what happened in the open room (Ed3kRooms::Notice, worded as on the desktop)
     void notice(const QString& text);
     void joined(const QString& room);
@@ -111,8 +120,10 @@ private:
     RowModel* m_rooms = nullptr;
     RowModel* m_posts = nullptr;
     RowModel* m_members = nullptr;
+    RoomFinder* m_finder = nullptr;
     QString m_current;
     bool m_running = false;
+    bool m_starting = false;
     bool m_privateMessages = false;
     QVariantMap m_invite;
     QSet<QString> m_invitesLater;   ///< answered or put off in this run

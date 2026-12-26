@@ -35,6 +35,7 @@ class StatusController : public PollingController, public QmlInstance<StatusCont
     Q_PROPERTY(bool kadFirewalled READ kadFirewalled NOTIFY connectionChanged)
     Q_PROPERTY(bool ed3kAvailable READ ed3kAvailable NOTIFY connectionChanged)
     Q_PROPERTY(bool ed3kRunning READ ed3kRunning NOTIFY connectionChanged)
+    Q_PROPERTY(bool ed3kStarting READ ed3kStarting NOTIFY connectionChanged)
     Q_PROPERTY(int ed3kContacts READ ed3kContacts NOTIFY connectionChanged)
     Q_PROPERTY(double ed3kUsers READ ed3kUsers NOTIFY connectionChanged)
     Q_PROPERTY(QStringList appLog READ appLog NOTIFY appLogChanged)
@@ -45,6 +46,11 @@ class StatusController : public PollingController, public QmlInstance<StatusCont
     /// the pair the core applies now (turtle, schedule, ratio rule), 0 = unlimited, -1 unknown
     Q_PROPERTY(int inForceUpKb READ inForceUpKb NOTIFY prefsChanged)
     Q_PROPERTY(int inForceDownKb READ inForceDownKb NOTIFY prefsChanged)
+    /// torrents, Usenet or hosters are on and keep a window of their own on the desktop: "Show all
+    /// downloads" has something to show
+    Q_PROPERTY(bool otherNetworks READ otherNetworks NOTIFY prefsChanged)
+    /// a download takes other networks' bytes: merged search rows mean something
+    Q_PROPERTY(bool candidates READ candidates NOTIFY prefsChanged)
     /// the core maps its IPC port by UPnP (pref ipcUPnP); needs portMapping and ipcListensOut
     Q_PROPERTY(bool ipcUPnP READ ipcUPnP NOTIFY prefsChanged)
     Q_PROPERTY(bool portMapping READ portMapping NOTIFY prefsChanged)
@@ -85,6 +91,7 @@ public:
     [[nodiscard]] bool kadFirewalled() const;
     [[nodiscard]] bool ed3kAvailable() const;
     [[nodiscard]] bool ed3kRunning() const;
+    [[nodiscard]] bool ed3kStarting() const;
     [[nodiscard]] int ed3kContacts() const;
     [[nodiscard]] double ed3kUsers() const;
     [[nodiscard]] QStringList appLog() const;
@@ -93,6 +100,12 @@ public:
     [[nodiscard]] int altDownKb() const { return m_altDownKb; }
     [[nodiscard]] int inForceUpKb() const { return m_inForceUpKb; }
     [[nodiscard]] int inForceDownKb() const { return m_inForceDownKb; }
+    [[nodiscard]] bool otherNetworks() const { return m_otherNetworks; }
+    [[nodiscard]] bool candidates() const { return m_candidates; }
+    [[nodiscard]] bool torrentsOn() const { return m_torrentsOn; }
+    [[nodiscard]] bool ed2kOn() const { return m_ed2kOn; }
+    /// the core's ed3k node hides its address (pref ed3kHide)
+    [[nodiscard]] bool hiding() const { return m_hiding; }
     [[nodiscard]] bool ipcUPnP() const { return m_ipcUPnP; }
     [[nodiscard]] bool portMapping() const { return m_portMapping; }
     [[nodiscard]] bool ipcListensOut() const { return m_ipcListensOut; }
@@ -159,6 +172,11 @@ private:
     int m_altDownKb = 50;
     int m_inForceUpKb = -1;
     int m_inForceDownKb = -1;
+    bool m_otherNetworks = false;
+    bool m_candidates = true;
+    bool m_torrentsOn = true;
+    bool m_ed2kOn = true;
+    bool m_hiding = false;
     bool m_ipcUPnP = false;
     bool m_portMapping = false;
     bool m_ipcListensOut = false;

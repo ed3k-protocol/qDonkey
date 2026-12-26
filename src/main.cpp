@@ -2,7 +2,9 @@
 /// @brief qDonkey: phone remote for an eMuleQt core, ed3k first.
 
 #include "app/AppSettings.h"
+#include "app/ChatNotices.h"
 #include "app/FinishCheck.h"
+#include "app/PictureProvider.h"
 #include "chat/ChatController.h"
 #include "controllers/FriendsController.h"
 #include "controllers/RoomMediaController.h"
@@ -12,6 +14,7 @@
 #include "controllers/ArchiveController.h"
 #include "controllers/StatusController.h"
 #include "controllers/TransfersController.h"
+#include "controllers/UploadDetailsController.h"
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
@@ -69,7 +72,8 @@ int main(int argc, char* argv[])
     QObject::connect(&settings, &AppSettings::savingChanged, client, subscribe);
     auto* status = new StatusController(client, &app);
     auto* transfers = new TransfersController(client, &app);
-    auto* search = new SearchController(client, &app);
+    auto* uploadDetails = new UploadDetailsController(client, transfers->uploads(), &app);
+    auto* search = new SearchController(client, status, &app);
     auto* friends = new FriendsController(client, &app);
     auto* rooms = new RoomsController(client, &app);
     auto* roomMedia = new RoomMediaController(client, &app);
@@ -92,18 +96,26 @@ int main(int argc, char* argv[])
     QObject::connect(transfers, &TransfersController::diskFull, &app, [notify](const QString& name) {
         notify(QCoreApplication::translate("main", "Out of disk space"), name);
     });
-    QObject::connect(client, &CoreClient::sessionStarted, &app, [&settings] {
+    const auto askRight = [&settings] {
         static bool asked = false;
-        if (!asked && settings.notifyFinished())
+        if (!asked && (settings.notifyFinished() || settings.notifyMessages()))
             platform::requestNotifications();
         asked = true;
+    };
+    QObject::connect(client, &CoreClient::sessionStarted, &app, askRight);
+    QObject::connect(chat, &ChatController::stateChanged, &app, [chat, askRight] {
+        if (chat->state() == ChatController::State::Ready)
+            askRight();
     });
+
+    // chat messages while the app is away; a tap opens the chat
+    new ChatNotices(friends, rooms, chat, &app);
 
     // while closed: Android job + check process, iOS app refresh inside the app
     platform::scheduleCheck(settings.checkMinutes());
     QObject::connect(&settings, &AppSettings::changed, &app,
                      [&settings] { platform::scheduleCheck(settings.checkMinutes()); });
-    auto* check = new FinishCheck(client, transfers, &app);
+    auto* check = new FinishCheck(client, transfers, friends, &app);
     platform::setCheckHandler([check](std::function<void()> finished) {
         check->run(25'000, std::move(finished));   // iOS gives about 30 s
     });
@@ -118,6 +130,7 @@ int main(int argc, char* argv[])
     CoreClient::s_instance = client;
     StatusController::s_instance = status;
     TransfersController::s_instance = transfers;
+    UploadDetailsController::s_instance = uploadDetails;
     SearchController::s_instance = search;
     FriendsController::s_instance = friends;
     RoomsController::s_instance = rooms;
@@ -137,9 +150,12 @@ int main(int argc, char* argv[])
         chat->start();
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("picture"), new PictureProvider);   // the engine owns it
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("qDonkey", "Main");
+
+    platform::setNotificationHandler([client](const QString& link) { client->openUrl(QUrl(link)); });
 
     // a pair link as the first argument (desktop testing: qDonkey "qdonkey://pair?...")
     const QStringList args = QCoreApplication::arguments();
