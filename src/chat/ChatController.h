@@ -14,6 +14,7 @@
 #include <QByteArray>
 #include <QCborMap>
 #include <QHash>
+#include <QHostAddress>
 #include <QList>
 #include <QMap>
 #include <QObject>
@@ -40,10 +41,13 @@ class ChatController : public QObject, public QmlInstance<ChatController> {
     QML_SINGLETON
     Q_PROPERTY(bool available READ available CONSTANT)
     Q_PROPERTY(QString gateway READ gateway NOTIFY settingsChanged)
+    Q_PROPERTY(QString defaultGateway READ defaultGateway CONSTANT)
     Q_PROPERTY(QString nick READ nick WRITE setNick NOTIFY settingsChanged)
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString stateText READ stateText NOTIFY stateChanged)
     Q_PROPERTY(double puzzleProgress READ puzzleProgress NOTIFY stateChanged)
+    /// Tries so far, the usual number and the usual time at this phone's speed
+    Q_PROPERTY(QString puzzleText READ puzzleText NOTIFY stateChanged)
     Q_PROPERTY(int roomsMax READ roomsMax NOTIFY stateChanged)
     Q_PROPERTY(qdonkey::RowModel* rooms READ rooms CONSTANT)
     Q_PROPERTY(qdonkey::RowModel* posts READ posts CONSTANT)
@@ -64,11 +68,14 @@ public:
 
     [[nodiscard]] static bool available();
     [[nodiscard]] QString gateway() const { return m_gateway; }
+    /// Filled in at first; the node ID pins it whatever the name resolves to
+    [[nodiscard]] static QString defaultGateway();
     [[nodiscard]] QString nick() const { return m_nick; }
     void setNick(const QString& nick);
     [[nodiscard]] State state() const { return m_state; }
     [[nodiscard]] QString stateText() const;
     [[nodiscard]] double puzzleProgress() const { return m_puzzleProgress; }
+    [[nodiscard]] QString puzzleText() const;
     [[nodiscard]] int roomsMax() const { return m_roomsMax; }
     [[nodiscard]] RowModel* rooms() const { return m_roomRows; }
     [[nodiscard]] RowModel* posts() const { return m_postRows; }
@@ -83,7 +90,7 @@ public:
     /// A gateway reads private rooms: the dialogs say so
     [[nodiscard]] static bool gatewayChat() { return true; }
 
-    /// "<node ID hex>@ip:port" of a room gateway; false when malformed. Connects at once.
+    /// "<node ID hex>@host:port" of a room gateway, host an IP or a DNS name (looked up at every dial); false when malformed. Connects at once.
     Q_INVOKABLE bool setGateway(const QString& text);
     /// Connects to the gateway set and holds the rooms kept (once per run; again: reconnect)
     Q_INVOKABLE void start();
@@ -172,6 +179,8 @@ private:
     void setState(State s, const QString& why = {});
     bool hold(const QString& room, Held& h);
     void connectGateway();
+    /// Dials it at the addresses found
+    void dialGateway(const QByteArray& id, quint16 port, const QList<QHostAddress>& ips);
     void scheduleReconnect();
     void solvePuzzle(const QByteArray& gateway, quint32 epoch, quint32 bits);
     void loadRooms();
@@ -210,11 +219,16 @@ private:
     State m_state = State::Off;
     QString m_why;
     double m_puzzleProgress = 0;
+    double m_puzzleTried = 0;
+    double m_puzzleExpected = 0;   ///< 2^bits: tries on average
+    qint64 m_puzzleMs = 0;         ///< for m_puzzleTried
+    QString m_step;                ///< of State::Connecting; empty: the gateway is dialled
     int m_roomsMax = 0;
     bool m_started = false;
     bool m_stateDirty = false;
     int m_backoffMs = 0;
     QTimer m_reconnect;
+    int m_lookup = -1;   ///< running QHostInfo lookup of the gateway's name
     QTimer m_saveTimer;
     std::shared_ptr<std::atomic<bool>> m_puzzleCancel;
 };

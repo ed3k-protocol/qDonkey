@@ -3,8 +3,10 @@
 #include "core/Log.h"
 #include "platform/Platform.h"
 
+#include <QRegularExpression>
 #include <QSettings>
 
+#include <algorithm>
 #include <utility>
 
 namespace qdonkey {
@@ -14,12 +16,24 @@ QString CoreProfile::key() const
     return host.toLower() + u':' + QString::number(port);
 }
 
+bool CoreProfile::isNodeHost(const QString& host)
+{
+    static const QRegularExpression re(QStringLiteral("^ed3k-[0-9a-f]{32}$"));
+    return re.match(host).hasMatch();
+}
+
+QString CoreProfile::displayHost(const QString& host)
+{
+    return isNodeHost(host) ? CoreProfiles::tr("Core %1").arg(host.mid(5, 8)) : host;
+}
+
 QVariantMap CoreProfile::toVariant() const
 {
     return {
-        {QStringLiteral("name"), name.isEmpty() ? host : name},
+        {QStringLiteral("name"), name.isEmpty() ? displayHost(host) : name},
         {QStringLiteral("host"), host},
         {QStringLiteral("port"), port},
+        {QStringLiteral("address"), isNodeHost(host) ? CoreProfiles::tr("via ed3k") : host + u':' + QString::number(port)},
         {QStringLiteral("hasToken"), !token.isEmpty()},
         {QStringLiteral("pinned"), !fingerprint.isEmpty()},
         {QStringLiteral("tunnel"), !nodeId.isEmpty()},
@@ -61,6 +75,13 @@ std::optional<CoreProfile> CoreProfiles::savedCore(const QString& host, uint16_t
     if (m_trial && m_trial->key() == CoreProfile{.host = host, .port = port}.key())
         return m_trial;
     return find(host, port);
+}
+
+std::optional<CoreProfile> CoreProfiles::savedNode(const QString& nodeId) const
+{
+    const QList<CoreProfile> saved = stored();
+    const auto it = std::ranges::find_if(saved, [&](const CoreProfile& p) { return !nodeId.isEmpty() && p.nodeId == nodeId; });
+    return it == saved.end() ? std::nullopt : std::optional(*it);
 }
 
 void CoreProfiles::upsert(const CoreProfile& profile)
@@ -120,6 +141,7 @@ void CoreProfiles::setTunnel(const CoreProfile& profile)
             p.relays = profile.relays;
             p.friendLink = profile.friendLink;
             p.seeds = profile.seeds;
+            p.lan = profile.lan;
             p.tunnelPaired = profile.tunnelPaired;
             save();
             emit changed();
@@ -212,6 +234,7 @@ void CoreProfiles::load()
         p.relays = s.value(QStringLiteral("relays")).toStringList();
         p.friendLink = s.value(QStringLiteral("friendLink")).toString();
         p.seeds = s.value(QStringLiteral("seeds")).toStringList();
+        p.lan = s.value(QStringLiteral("lan")).toStringList();
         p.tunnelPaired = s.value(QStringLiteral("tunnelPaired"), false).toBool();
         // plain ones (older versions, or the store refused) move to the store with a save
         if (!p.token.isEmpty() || !p.pairSecret.isEmpty())
@@ -270,6 +293,7 @@ void CoreProfiles::save() const
         s.setValue(QStringLiteral("relays"), p.relays);
         s.setValue(QStringLiteral("friendLink"), p.friendLink);
         s.setValue(QStringLiteral("seeds"), p.seeds);
+        s.setValue(QStringLiteral("lan"), p.lan);
         s.setValue(QStringLiteral("tunnelPaired"), p.tunnelPaired);
     }
     s.endArray();

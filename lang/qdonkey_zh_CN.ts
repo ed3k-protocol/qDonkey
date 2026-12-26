@@ -45,7 +45,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="78"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="146"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="185"/>
         <source>Connect</source>
         <translation>连接</translation>
     </message>
@@ -55,125 +55,131 @@
         <translation>断开</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="114"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="145"/>
         <source>This build has no ed3k node.</source>
         <translation>此版本没有 ed3k 节点。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="120"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="151"/>
         <source>Room gateway (node ID@address:port):</source>
         <translation>房间网关（节点 ID@地址:端口）：</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="133"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="165"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="340"/>
+        <source>Restore Default Gateway</source>
+        <translation>恢复默认网关</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatOnlyPage.qml" line="172"/>
         <source>Your nick</source>
         <translation>你的昵称</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="153"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>不是网关地址：节点 ID（32 位十六进制）@地址:端口</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="158"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="197"/>
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>新账户只需解一次谜题，需要几分钟。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="191"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="230"/>
         <source>banned</source>
         <translation>已封禁</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="231"/>
         <source>not admitted yet</source>
         <translation>尚未准入</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="193"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="232"/>
         <source>waiting for the room key</source>
         <translation>等待房间密钥</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="194"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="233"/>
         <source>not reached yet</source>
         <translation>尚未连通</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="202"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="241"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n 名成员</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="222"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="261"/>
         <source>No rooms yet</source>
         <translation>还没有房间</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="223"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
         <source>Join a room with its ed3k:room link. A closed room also needs an admit code from a moderator: join first, then send your member key.</source>
         <translation>用 ed3k:room 链接加入房间。封闭房间还需要版主的准入码：先加入，再发送你的成员密钥。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="235"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="274"/>
         <source>Join Room</source>
         <translation>加入房间</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="247"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="279"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="286"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="318"/>
         <source>Paste</source>
         <translation>粘贴</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="248"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
         <source>Your nick in this room</source>
         <translation>你在此房间的昵称</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="251"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="290"/>
         <source>Admit code (closed room, optional)</source>
         <translation>准入码（封闭房间，可选）</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="301"/>
         <source>Admit Code</source>
         <translation>准入码</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="269"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="308"/>
         <source>Paste the admit code a moderator gave you:</source>
         <translation>粘贴版主给你的准入码：</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="326"/>
         <source>Room Gateway</source>
         <translation>房间网关</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="295"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="334"/>
         <source>node ID@address:port</source>
         <translation>节点 ID@地址:端口</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="300"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="345"/>
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>另一个网关将接管房间；在那里的新账户需要重新解谜题。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="355"/>
         <source>Not a gateway address</source>
         <translation>不是网关地址</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="319"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="364"/>
         <source>Nick for New Rooms</source>
         <translation>新房间的昵称</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="105"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="136"/>
         <source>Chat in ed3k rooms without a computer at home: the phone keeps its own keys, signs and seals its posts, and a public ed3k gateway node relays them and keeps posts while the phone sleeps.</source>
         <translation>无需家中电脑即可在 ed3k 房间聊天：手机保存自己的密钥，为帖子签名并加密，公共 ed3k 网关节点负责转发，并在手机休眠时保存帖子。</translation>
     </message>
@@ -340,107 +346,107 @@
         <translation>未连接</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="61"/>
+        <location filename="../qml/ConnectPage.qml" line="70"/>
         <source>The certificate of %1 is not the one this phone knows. If you reinstalled or moved the core, trust the new one. Otherwise someone may be in between.</source>
         <translation>%1 的证书与本手机已知的不同。如果你重新安装或迁移了核心，请信任新证书。否则可能有人在中间拦截。</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="76"/>
+        <location filename="../qml/ConnectPage.qml" line="85"/>
         <source>Trust New Certificate</source>
         <translation>信任新证书</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="83"/>
+        <location filename="../qml/ConnectPage.qml" line="92"/>
         <source>Check the token: eMule Qt › Options › General › Core.</source>
         <translation>请检查令牌：eMule Qt › 选项 › 常规 › 核心。</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="87"/>
+        <location filename="../qml/ConnectPage.qml" line="96"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="94"/>
+        <location filename="../qml/ConnectPage.qml" line="103"/>
         <source>Saved cores</source>
         <translation>已保存的核心</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="121"/>
+        <location filename="../qml/ConnectPage.qml" line="130"/>
         <source>Add a core</source>
         <translation>添加核心</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="127"/>
-        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
-        <translation>在电脑上：eMule Qt › Options › General › Core › Create Connect Script › Pair Phone。扫描二维码、粘贴链接或手动输入地址。</translation>
+        <location filename="../qml/ConnectPage.qml" line="136"/>
+        <source>On the computer: eMule Qt › Options › General › Core › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
+        <translation>在电脑上：eMule Qt › Options › General › Core › Pair Phone。扫描二维码、粘贴链接或手动输入地址。</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="146"/>
+        <location filename="../qml/ConnectPage.qml" line="155"/>
         <source>Paste</source>
         <translation>粘贴</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="150"/>
+        <location filename="../qml/ConnectPage.qml" line="159"/>
         <source>Pair</source>
         <translation>配对</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="159"/>
+        <location filename="../qml/ConnectPage.qml" line="168"/>
         <source>Scan QR Code</source>
         <translation>扫描二维码</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="167"/>
+        <location filename="../qml/ConnectPage.qml" line="176"/>
         <source>That is not a qDonkey pair link.</source>
         <translation>这不是 qDonkey 配对链接。</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="177"/>
+        <location filename="../qml/ConnectPage.qml" line="186"/>
         <source>Address</source>
         <translation>地址</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="180"/>
+        <location filename="../qml/ConnectPage.qml" line="189"/>
         <source>IP address or name</source>
         <translation>IP 地址或名称</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="184"/>
+        <location filename="../qml/ConnectPage.qml" line="193"/>
         <source>Port</source>
         <translation>端口</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="192"/>
+        <location filename="../qml/ConnectPage.qml" line="201"/>
         <source>Token</source>
         <translation>令牌</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="196"/>
+        <location filename="../qml/ConnectPage.qml" line="205"/>
         <source>core token</source>
         <translation>核心令牌</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="201"/>
+        <location filename="../qml/ConnectPage.qml" line="210"/>
         <source>Connect</source>
         <translation>连接</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="209"/>
-        <source>Not at home? The core must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
-        <translation>不在家？核心必须可访问：同一 Wi-Fi、两台设备上都使用 Tailscale 或 WireGuard 等 VPN，或已转发的端口。</translation>
+        <location filename="../qml/ConnectPage.qml" line="218"/>
+        <source>Not at home? A paired core is found through the ed3k network. With an address entered by hand it must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
+        <translation>不在家？已配对的核心通过 ed3k 网络找到。手动输入地址时核心必须可访问：同一 Wi-Fi、两台设备上都使用 Tailscale 或 WireGuard 等 VPN，或已转发的端口。</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="220"/>
+        <location filename="../qml/ConnectPage.qml" line="230"/>
         <source>Chat Only (no own core)</source>
         <translation>仅聊天（无自有核心）</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="232"/>
+        <location filename="../qml/ConnectPage.qml" line="242"/>
         <source>Forget %1?</source>
         <translation>忘记 %1？</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="241"/>
+        <location filename="../qml/ConnectPage.qml" line="251"/>
         <source>Point the camera at the Pair Phone code on the computer</source>
         <translation>将相机对准电脑上的 Pair Phone 二维码</translation>
     </message>
@@ -1993,198 +1999,233 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="124"/>
+        <location filename="../src/chat/ChatController.cpp" line="157"/>
         <source>not a valid room link or admit code</source>
         <translation>不是有效的房间链接或准入码</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="158"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>未连接网关，或缺少房间密钥</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="159"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>此手机的节点已关闭房间功能</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="127"/>
+        <location filename="../src/chat/ChatController.cpp" line="160"/>
         <source>too many rooms or posts</source>
         <translation>房间或消息过多</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="128"/>
+        <location filename="../src/chat/ChatController.cpp" line="161"/>
         <source>error %1</source>
         <translation>错误 %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="135"/>
+        <location filename="../src/chat/ChatController.cpp" line="168"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>网关繁忙或已达上限</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="136"/>
+        <location filename="../src/chat/ChatController.cpp" line="169"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>不允许（未准入或已封禁）</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="137"/>
+        <location filename="../src/chat/ChatController.cpp" line="170"/>
         <source>the gateway did not take the request</source>
         <translation>网关未接受请求</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="138"/>
+        <location filename="../src/chat/ChatController.cpp" line="171"/>
         <source>refused (%1)</source>
         <translation>已拒绝（%1）</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="221"/>
+        <location filename="../src/chat/ChatController.cpp" line="254"/>
         <source>Off</source>
         <translation>关</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="222"/>
+        <location filename="../src/chat/ChatController.cpp" line="255"/>
         <source>Connecting to the gateway...</source>
         <translation>正在连接网关...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="223"/>
-        <source>Creating the account (once, %1 %)</source>
-        <translation>正在创建账户（仅一次，%1 %）</translation>
+        <location filename="../src/chat/ChatController.cpp" line="256"/>
+        <source>Solving the account puzzle (once, about %1 %)</source>
+        <translation>正在求解账户谜题（仅一次，约 %1 %）</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="224"/>
+        <location filename="../src/chat/ChatController.cpp" line="257"/>
         <source>Connected</source>
         <translation>已连接</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline, trying again</source>
         <translation>离线，正在重试</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline: %1</source>
         <translation>离线：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="297"/>
+        <location filename="../src/chat/ChatController.cpp" line="268"/>
+        <source>Measuring this phone&apos;s speed...</source>
+        <translation>正在测量此手机的速度...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 min</source>
+        <translation>%1 分钟</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="272"/>
+        <source>%1 tries in %2 s; usually about %3 tries, %4 on this phone</source>
+        <translation>%2 秒内尝试 %1 次；通常约 %3 次，在此手机上需 %4</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="349"/>
         <source>no ed3k node on this phone</source>
         <translation>此手机上没有 ed3k 节点</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="342"/>
-        <location filename="../src/chat/ChatController.cpp" line="410"/>
+        <location filename="../src/chat/ChatController.cpp" line="395"/>
+        <location filename="../src/chat/ChatController.cpp" line="463"/>
         <source>Not a valid admit code</source>
         <translation>不是有效的准入码</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="360"/>
+        <location filename="../src/chat/ChatController.cpp" line="413"/>
         <source>No ed3k node on this phone</source>
         <translation>此手机上没有 ed3k 节点</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="370"/>
-        <location filename="../src/chat/ChatController.cpp" line="596"/>
+        <location filename="../src/chat/ChatController.cpp" line="423"/>
+        <location filename="../src/chat/ChatController.cpp" line="649"/>
         <source>Not joined: %1</source>
         <translation>未加入：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="416"/>
+        <location filename="../src/chat/ChatController.cpp" line="469"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>此准入码属于未在此加入的房间：请用其链接和准入码加入</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="424"/>
+        <location filename="../src/chat/ChatController.cpp" line="477"/>
         <source>Admit code taken</source>
         <translation>已接受准入码</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="497"/>
+        <location filename="../src/chat/ChatController.cpp" line="550"/>
         <source>Not sent: %1</source>
         <translation>未发送：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="559"/>
-        <location filename="../src/chat/ChatController.cpp" line="566"/>
+        <location filename="../src/chat/ChatController.cpp" line="612"/>
+        <location filename="../src/chat/ChatController.cpp" line="619"/>
         <source>Not started: %1</source>
         <translation>未开始:%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="565"/>
+        <location filename="../src/chat/ChatController.cpp" line="618"/>
         <source>This member takes no private messages</source>
         <translation>该成员不接受私信</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
         <source>Private chat</source>
         <translation>私聊</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
-        <location filename="../src/chat/ChatController.cpp" line="605"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
+        <location filename="../src/chat/ChatController.cpp" line="658"/>
         <source>%1 (private)</source>
         <translation>%1(私聊)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>Room</source>
         <translation>房间</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="668"/>
+        <location filename="../src/chat/ChatController.cpp" line="721"/>
         <source>Gateway: %1</source>
         <translation>网关：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="673"/>
+        <location filename="../src/chat/ChatController.cpp" line="726"/>
         <source>the gateway dropped the account</source>
         <translation>网关已删除该账户</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>%1: you were banned</source>
         <translation>%1：你已被封禁</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="960"/>
+        <location filename="../src/chat/ChatController.cpp" line="1013"/>
         <source>A room was not held: %1</source>
         <translation>房间未能保持：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="976"/>
+        <location filename="../src/chat/ChatController.cpp" line="1030"/>
         <source>no gateway</source>
         <translation>没有网关</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1013"/>
+        <location filename="../src/chat/ChatController.cpp" line="1040"/>
+        <source>Looking up the gateway&apos;s address...</source>
+        <translation>正在查找网关地址...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1048"/>
+        <source>the gateway&apos;s name was not found</source>
+        <translation>未找到网关名称</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1101"/>
         <source>no node key</source>
         <translation>没有节点密钥</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1038"/>
+        <location filename="../src/chat/ChatController.cpp" line="1131"/>
         <source>the account puzzle failed</source>
         <translation>账户谜题失败</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1188"/>
+        <location filename="../src/chat/ChatController.cpp" line="1135"/>
+        <source>Puzzle solved, creating the account at the gateway...</source>
+        <translation>谜题已解开，正在网关上创建账户...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1284"/>
         <source>Too late to change this message</source>
         <translation>已超过可更改此消息的时间</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1189"/>
+        <location filename="../src/chat/ChatController.cpp" line="1285"/>
         <source>Not changed: %1</source>
         <translation>未更改：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="255"/>
-        <location filename="../src/chat/ChatController.cpp" line="1333"/>
+        <location filename="../src/chat/ChatController.cpp" line="302"/>
+        <location filename="../src/chat/ChatController.cpp" line="1429"/>
         <source>Unnamed room</source>
         <translation>未命名房间</translation>
     </message>
@@ -2202,69 +2243,87 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>握手无响应</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="102"/>
+        <location filename="../src/core/CoreClient.cpp" line="107"/>
         <source>Not connected</source>
         <translation>未连接</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="105"/>
+        <location filename="../src/core/CoreClient.cpp" line="110"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>正在连接 %1（直连和经由 ed3k）...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1...</source>
         <translation>正在连接 %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>正在通过 ed3k 连接到 %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="107"/>
+        <location filename="../src/core/CoreClient.cpp" line="112"/>
         <source>Logging in...</source>
         <translation>正在登录...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1</source>
         <translation>已连接到 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1 via ed3k</source>
         <translation>已通过 ed3k 连接到 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="110"/>
+        <location filename="../src/core/CoreClient.cpp" line="115"/>
         <source>The core&apos;s certificate changed</source>
         <translation>核心证书已更改</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="111"/>
+        <location filename="../src/core/CoreClient.cpp" line="116"/>
         <source>The core refused the token</source>
         <translation>核心拒绝了令牌</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="259"/>
+        <location filename="../src/core/CoreClient.cpp" line="275"/>
         <source>Not connected to the core</source>
         <translation>未连接到核心</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="357"/>
+        <location filename="../src/core/CoreClient.cpp" line="390"/>
+        <source>This core is only reachable through ed3k, which this build does not support</source>
+        <translation>此核心只能通过 ed3k 访问，而此版本不支持</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreClient.cpp" line="396"/>
         <source>tunnel only</source>
         <translation>仅隧道</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="391"/>
+        <location filename="../src/core/CoreClient.cpp" line="430"/>
         <source>Connection refused</source>
         <translation>连接被拒绝</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="500"/>
+        <location filename="../src/core/CoreClient.cpp" line="539"/>
         <source>Connection to the core lost</source>
         <translation>与核心的连接已断开</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::CoreProfiles</name>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="27"/>
+        <source>Core %1</source>
+        <translation>核心 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="36"/>
+        <source>via ed3k</source>
+        <translation>经由 ed3k</translation>
     </message>
 </context>
 <context>
@@ -2621,62 +2680,102 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::TunnelLink</name>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="48"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="57"/>
         <source>The core&apos;s ed3k node could not be reached</source>
         <translation>无法连接到核心的 ed3k 节点</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="49"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="58"/>
         <source>The core could not be found by its key</source>
         <translation>无法通过密钥找到核心</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="50"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="59"/>
         <source>The core refused the tunnel (not paired?)</source>
         <translation>核心拒绝了隧道（未配对？）</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="51"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="60"/>
         <source>The tunnel was reset</source>
         <translation>隧道已被重置</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="52"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="61"/>
         <source>The tunnel was lost</source>
         <translation>隧道已断开</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="53"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="62"/>
         <source>The tunnel closed</source>
         <translation>隧道已关闭</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="104"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="128"/>
         <source>No ed3k node on this phone</source>
         <translation>此手机上没有 ed3k 节点</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="112"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="143"/>
         <source>This build has no ed3k tunnel</source>
         <translation>此版本没有 ed3k 隧道</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="125"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="156"/>
         <source>Bad node ID of the core</source>
         <translation>核心的节点 ID 无效</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="164"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="165"/>
+        <source>Trying the core&apos;s address in this network...</source>
+        <translation>正在尝试核心在此网络中的地址...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="177"/>
+        <source>Trying the core&apos;s last known addresses...</source>
+        <translation>正在尝试核心最近的已知地址...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="194"/>
+        <source>Core found, connecting to it...</source>
+        <translation>已找到核心，正在连接...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="204"/>
         <source>The core&apos;s ed3k address is unknown</source>
         <translation>核心的 ed3k 地址未知</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="181"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="221"/>
         <source>Tunnel not opened (error %1)</source>
         <translation>隧道未打开（错误 %1）</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="335"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="283"/>
+        <source>Joining the ed3k network (Kad bootstrap)...</source>
+        <translation>正在加入 ed3k 网络（Kad 引导）...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad...</source>
+        <translation>正在 Kad 中查找核心...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad (try %1)...</source>
+        <translation>正在 Kad 中查找核心（第 %1 次）...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="314"/>
+        <source>Core not found yet, looking again...</source>
+        <translation>尚未找到核心，正在重新查找...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="406"/>
+        <source>Core reached, logging in...</source>
+        <translation>已连上核心，正在登录...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="424"/>
         <source>No loopback port for the tunnel</source>
         <translation>没有可用于隧道的本地端口</translation>
     </message>

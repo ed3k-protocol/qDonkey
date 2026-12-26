@@ -95,6 +95,11 @@ CoreClient::~CoreClient()
     dropSocket();
 }
 
+QString CoreClient::displayHost() const
+{
+    return CoreProfile::displayHost(m_host);
+}
+
 QString CoreClient::stateText() const
 {
     switch (m_state) {
@@ -102,15 +107,20 @@ QString CoreClient::stateText() const
         return m_lastError.isEmpty() ? tr("Not connected") : m_lastError;
     case State::Connecting:
         if (m_tunnel && m_socket)
-            return tr("Connecting to %1 (direct and via ed3k)...").arg(m_host);
-        return m_tunnel ? tr("Connecting to %1 via ed3k...").arg(m_host) : tr("Connecting to %1...").arg(m_host);
+            return tr("Connecting to %1 (direct and via ed3k)...").arg(displayHost());
+        return m_tunnel ? tr("Connecting to %1 via ed3k...").arg(displayHost()) : tr("Connecting to %1...").arg(displayHost());
     case State::Handshaking:  return tr("Logging in...");
     case State::Connected:
-        return m_viaTunnel ? tr("Connected to %1 via ed3k").arg(m_host) : tr("Connected to %1").arg(m_host);
+        return m_viaTunnel ? tr("Connected to %1 via ed3k").arg(displayHost()) : tr("Connected to %1").arg(displayHost());
     case State::CertMismatch: return tr("The core's certificate changed");
     case State::AuthFailed:   return tr("The core refused the token");
     }
     return {};
+}
+
+QString CoreClient::stepText() const
+{
+    return m_tunnel && m_state == State::Connecting ? m_tunnel->step() : QString();
 }
 
 void CoreClient::connectTo(const QString& host, int port, const QString& token, const QString& fingerprint)
@@ -157,9 +167,15 @@ void CoreClient::connectProfile(int index)
 
 bool CoreClient::connectPairLink(const QString& link)
 {
-    const auto pair = PairLink::parse(link);
+    auto pair = PairLink::parse(link);
     if (!pair)
         return false;
+    if (pair->host.isEmpty()) {
+        // no address: the saved core of that node, else a new one found in Kad
+        const auto saved = m_profiles->savedNode(pair->nodeId);
+        pair->host = saved ? saved->host : CoreProfile::nodeHost(pair->nodeId);
+        pair->port = saved ? saved->port : uint16_t(eMule::Ipc::DefaultIpcPort);
+    }
     setPairQuestion({}, std::nullopt);   // a newer link replaces the one asked about
     // not a trial's identity: the core as saved
     const auto known = m_profiles->savedCore(pair->host, pair->port);
@@ -175,7 +191,7 @@ bool CoreClient::connectPairLink(const QString& link)
         return true;
     }
     if (known && namesOtherIdentity(*pair, *known)) {
-        setPairQuestion(known->name.isEmpty() ? known->key() : known->name, *pair);
+        setPairQuestion(known->name.isEmpty() ? CoreProfile::displayHost(known->host) : known->name, *pair);
         return true;
     }
     applyPairLink(*pair);
@@ -329,13 +345,27 @@ void CoreClient::applyPairLink(const PairLink& pair)
         t.udpPort = pair.udpPort;
         t.endpoints = pair.endpoints;
         t.relays = pair.relays;
+        t.friendLink = pair.friendLink;
+        t.seeds = pair.seeds;
+        t.lan = pair.lan;
         // the same core again with no new secret: still paired
         const bool same = known && known->nodeId == pair.nodeId;
         t.tunnelPaired = pair.pairSecret.isEmpty() && same && known->tunnelPaired;
         // was: wiped; they find the core when its addresses are stale
         if (same) {
-            t.friendLink = known->friendLink;
-            t.seeds = known->seeds;
+            if (t.friendLink.isEmpty())
+                t.friendLink = known->friendLink;
+            t.seeds += known->seeds;
+            t.seeds.removeDuplicates();
+            // a link without addresses says nothing against the known ones
+            if (t.endpoints.isEmpty() && t.relays.isEmpty()) {
+                t.endpoints = known->endpoints;
+                t.relays = known->relays;
+            }
+            if (t.udpPort == 0)
+                t.udpPort = known->udpPort;
+            if (t.lan.isEmpty())
+                t.lan = known->lan;
             if (t.pairSecret.isEmpty())
                 t.pairSecret = known->pairSecret;
         }
@@ -353,6 +383,15 @@ void CoreClient::openSocket()
     m_viaTunnel = false;
     const auto profile = m_profiles->find(m_host, static_cast<uint16_t>(m_port));
     const bool tunnel = profile && TunnelLink::possible(*profile);
+    if (CoreProfile::isNodeHost(m_host)) {
+        // no address to dial: Kad and the tunnel only
+        if (!tunnel || !startTunnel(QStringLiteral("no address, found in Kad"))) {
+            m_wanted = false;
+            m_lastError = tr("This core is only reachable through ed3k, which this build does not support");
+            setState(State::Disconnected);
+        }
+        return;
+    }
     if (m_tunnelOnly && tunnel) {
         startTunnel(tr("tunnel only"));
         return;
@@ -693,6 +732,7 @@ bool CoreClient::startTunnel(const QString& why)
             m_profiles->setTunnel(*p);
         }
     });
+    connect(m_tunnel.get(), &TunnelLink::stepChanged, this, &CoreClient::stateChanged);
     connect(m_tunnel.get(), &TunnelLink::ready, this, [this](quint16 port) {
         if (m_conn)
             return;
@@ -717,6 +757,8 @@ void CoreClient::refreshTunnel()
         if (!p)
             return;
         if (!m.value(QStringLiteral("tunnel")).toBool()) {
+            if (CoreProfile::isNodeHost(host))
+                return;   // its node ID is all we have
             p->nodeId.clear();
             m_profiles->setTunnel(*p);
             return;
@@ -732,6 +774,9 @@ void CoreClient::refreshTunnel()
         p->relays.clear();
         for (const QCborValue& v : m.value(QStringLiteral("relays")).toArray())
             p->relays.append(v.toString());
+        p->lan.clear();
+        for (const QCborValue& v : m.value(QStringLiteral("lan")).toArray())
+            p->lan.append(v.toString());
         // kept when the core sends none (ed3k friends off, empty table): older ones may still help
         if (const QString link = m.value(QStringLiteral("friendLink")).toString(); !link.isEmpty())
             p->friendLink = link;

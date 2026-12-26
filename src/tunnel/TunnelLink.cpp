@@ -5,8 +5,12 @@
 #include <QCryptographicHash>
 #include <QHostAddress>
 #include <QMessageAuthenticationCode>
+#include <QNetworkInterface>
 #include <QTcpServer>
 #include <QTcpSocket>
+
+#include <algorithm>
+#include <utility>
 
 #ifdef QDONKEY_HAVE_PACKMULE
 #include "tunnel/LeafNode.h"
@@ -17,6 +21,11 @@ namespace qdonkey {
 namespace {
 
 constexpr int kKadWaitMs = 8000;   ///< Kad bootstrap of the leaf before the look starts anyway
+/// The first look runs over a table only just filled, one address family maybe not up yet, and a
+/// new pair code's record may still be on its way: one miss says little
+constexpr int kLookAgainMs = 3000;
+constexpr int kLookTotalMs = 120000;
+constexpr int kLanWaitMs = 2000;   ///< a private address answers in ms or is another network's
 constexpr int kLookSoonMs = 4000;  ///< not open by then: the look by key runs next to the dials
 
 #ifdef QDONKEY_HAVE_PACKMULE
@@ -63,11 +72,26 @@ TunnelLink::TunnelLink(const CoreProfile& core, QObject* parent)
     m_kadWait.setSingleShot(true);
     m_kadWait.setInterval(kKadWaitMs);
     connect(&m_kadWait, &QTimer::timeout, this, [this] { lookUp(); });
+    m_lookAgain.setSingleShot(true);
+    m_lookAgain.setInterval(kLookAgainMs);
+    connect(&m_lookAgain, &QTimer::timeout, this, [this] { lookUp(); });
     m_lookSoon.setSingleShot(true);
     m_lookSoon.setInterval(kLookSoonMs);
     connect(&m_lookSoon, &QTimer::timeout, this, [this] {
         if (!m_open && m_look == Look::None)
             findCore();
+    });
+    m_lanWait.setSingleShot(true);
+    m_lanWait.setInterval(kLanWaitMs);
+    connect(&m_lanWait, &QTimer::timeout, this, [this] {
+        if (m_open || m_done || m_attempt != -1)
+            return;
+#ifdef QDONKEY_HAVE_PACKMULE
+        if (m_tunnel != 0)
+            LeafNode::instance().post([id = std::exchange(m_tunnel, 0)](ffi::Engine& e, ffi::Now now) { (void)e.tunnelClose(now, id); });
+#endif
+        nextAttempt();
+        dial();
     });
 }
 
@@ -105,8 +129,15 @@ void TunnelLink::start()
         return;
     }
     connect(&LeafNode::instance(), &LeafNode::event, this, [this](const ffi::Event& ev) { onEvent(&ev); });
-    if (!m_core.friendLink.isEmpty())
+    m_lan = onThisNetwork(m_core.lan);
+    if (!m_lan.isEmpty())
+        m_attempt = -1;
+    if (!m_core.friendLink.isEmpty()) {
+        // nothing but Kad knows where it is: no reason to wait
+        if (m_core.endpoints.isEmpty() && m_core.relays.isEmpty())
+            m_lookSoon.setInterval(0);
         m_lookSoon.start();
+    }
     dial();
 #else
     fail(tr("This build has no ed3k tunnel"));
@@ -127,6 +158,12 @@ void TunnelLink::dial()
     }
     std::vector<ffi::Address> eps;
     std::vector<ffi::Node> relays;
+    if (m_attempt == -1) {
+        if (auto a = LeafNode::parseEndpoint(m_lan.first()))
+            eps.push_back(*a);
+        m_lanWait.start();
+        setStep(tr("Trying the core's address in this network..."));
+    }
     if (m_attempt == 0) {
         for (const QString& e : m_core.endpoints)
             if (auto a = LeafNode::parseEndpoint(e))
@@ -136,9 +173,11 @@ void TunnelLink::dial()
                 relays.push_back(*n);
         if (eps.empty() && relays.empty()) {
             m_attempt = 1;   // nothing public: the LAN address only
+        } else if (m_look == Look::None) {
+            setStep(tr("Trying the core's last known addresses..."));
         }
     }
-    if (m_attempt == 1 && m_core.udpPort == 0)
+    if (m_attempt == 1 && (m_core.udpPort == 0 || CoreProfile::isNodeHost(m_core.host)))
         m_attempt = 2;   // no LAN port known: the look
     if (m_attempt == 2) {
         // the dials failed: the look decides (it may run already)
@@ -152,6 +191,7 @@ void TunnelLink::dial()
             return;
     }
     if (m_attempt == 3) {
+        setStep(tr("Core found, connecting to it..."));
         if (m_found)
             eps.push_back(*m_found);
     } else if (m_attempt == 1) {
@@ -175,7 +215,7 @@ void TunnelLink::dial()
         if (!id) {
             QMetaObject::invokeMethod(this, [this, err = int(id.error())] {
                 if (m_attempt < 3) {
-                    ++m_attempt;   // the LAN address, then the look by key
+                    nextAttempt();
                     dial();
                 } else {
                     fail(tr("Tunnel not opened (error %1)").arg(err));
@@ -186,6 +226,37 @@ void TunnelLink::dial()
         m_tunnel = *id;
     });
 #endif
+}
+
+void TunnelLink::nextAttempt()
+{
+    m_lanWait.stop();
+    if (m_attempt == -1) {
+        m_lan.removeFirst();
+        if (!m_lan.isEmpty())
+            return;
+    }
+    ++m_attempt;
+}
+
+QStringList TunnelLink::onThisNetwork(const QStringList& endpoints)
+{
+    QList<std::pair<QHostAddress, int>> nets;
+    for (const QNetworkInterface& nic : QNetworkInterface::allInterfaces()) {
+        if (!nic.flags().testFlag(QNetworkInterface::IsUp) || nic.flags().testFlag(QNetworkInterface::IsLoopBack))
+            continue;
+        for (const QNetworkAddressEntry& e : nic.addressEntries())
+            if (e.ip().protocol() == QAbstractSocket::IPv4Protocol)
+                nets.append({e.ip(), e.prefixLength() > 0 ? e.prefixLength() : 24});   // Android may not tell it
+    }
+    QStringList out;
+    for (const QString& ep : endpoints) {
+        const QHostAddress ip(ep.left(ep.lastIndexOf(u':')));
+        if (ip.protocol() == QAbstractSocket::IPv4Protocol
+            && std::ranges::any_of(nets, [&](const auto& n) { return ip.isInSubnet(n.first, n.second); }))
+            out.append(ep);
+    }
+    return out;
 }
 
 void TunnelLink::findCore()
@@ -207,8 +278,11 @@ void TunnelLink::findCore()
     });
     QStringList nodes = m_core.seeds;
     nodes += m_core.relays;
+    m_lookAge.start();
+    if (!LeafNode::instance().isKadUp())
+        setStep(tr("Joining the ed3k network (Kad bootstrap)..."));
     LeafNode::instance().bootstrapKad(nodes);
-    m_kadWait.start();
+    m_kadWait.start(LeafNode::instance().isKadUp() ? 0 : kKadWaitMs);
 #endif
 }
 
@@ -217,6 +291,8 @@ void TunnelLink::lookUp()
 #ifdef QDONKEY_HAVE_PACKMULE
     if (m_look != Look::Running || m_coreKey.size() != 32)
         return;
+    ++m_looks;
+    setStep(m_looks == 1 ? tr("Looking the core up in Kad...") : tr("Looking the core up in Kad (try %1)...").arg(m_looks));
     ffi::Key32 key{};
     std::copy_n(reinterpret_cast<const std::uint8_t*>(m_coreKey.constData()), 32, key.begin());
     LeafNode::instance().post([this, self = QPointer(this), key](ffi::Engine& e, ffi::Now now) {
@@ -230,8 +306,17 @@ void TunnelLink::lookUp()
 
 void TunnelLink::onLookFailed()
 {
+    // was: one look, then failed
+    if (m_look != Look::Running || m_open || m_done)
+        return;
+    if (m_lookAge.elapsed() < kLookTotalMs) {
+        logInfo(QStringLiteral("ed3k tunnel: look %1 by key did not reach the core, again in %2 s").arg(m_looks).arg(kLookAgainMs / 1000));
+        setStep(tr("Core not found yet, looking again..."));
+        m_lookAgain.start();
+        return;
+    }
     m_look = Look::Failed;
-    logInfo(QStringLiteral("ed3k tunnel: the look by key found no record of the core"));
+    logInfo(QStringLiteral("ed3k tunnel: %1 looks by key did not reach the core").arg(m_looks));
     // the dials still going decide; past them nothing is left
     if (!m_open && m_attempt >= 2 && m_tunnel == 0)
         fail(closeText(100));
@@ -283,6 +368,7 @@ void TunnelLink::onEvent(const void* raw)
         if (m_tunnel != 0) {
             LeafNode::instance().post([id = std::exchange(m_tunnel, 0)](ffi::Engine& en, ffi::Now now) { (void)en.tunnelClose(now, id); });
         }
+        m_lanWait.stop();
         m_attempt = 3;
         dial();
     } else if (const auto* nf = std::get_if<e::FriendNotFound>(&ev)) {
@@ -296,7 +382,7 @@ void TunnelLink::onEvent(const void* raw)
         logInfo(QStringLiteral("ed3k tunnel: closed (%1, open %2)").arg(c->code).arg(c->opened));
         // never opened: the LAN address next, then the look by key
         if (!c->opened && m_attempt < 2) {
-            ++m_attempt;
+            nextAttempt();
             dial();
             return;
         }
@@ -315,6 +401,9 @@ void TunnelLink::onOpen()
 {
 #ifdef QDONKEY_HAVE_PACKMULE
     m_open = true;
+    m_lanWait.stop();
+    m_lookAgain.stop();
+    setStep(tr("Core reached, logging in..."));
     logInfo(QStringLiteral("ed3k tunnel: open to core %1").arg(m_core.nodeId.left(12)));
     // preamble: magic and the pair proof (zeros once paired)
     QByteArray pre(kMagic, 16);
@@ -379,6 +468,14 @@ void TunnelLink::flush()
             self->m_toTunnel.prepend(data);   // again on TunnelDrained
     });
 #endif
+}
+
+void TunnelLink::setStep(const QString& step)
+{
+    if (step == m_step)
+        return;
+    m_step = step;
+    emit stepChanged();
 }
 
 void TunnelLink::fail(const QString& why)

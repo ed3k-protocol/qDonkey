@@ -6,11 +6,14 @@
 
 #include "chat/ChatController.h"
 #include "core/Base32.h"
+#include "core/Log.h"
 #include "tunnel/LeafNode.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QGuiApplication>
+#include <QHostInfo>
+#include <QScopeGuard>
 #include <QNetworkDatagram>
 #include <QRandomGenerator>
 #include <QSettings>
@@ -39,7 +42,8 @@ ffi::Key32 randomKey()
 /// A gateway node on 127.0.0.1 with its own socket and pump
 class Gateway : public QObject {
 public:
-    bool start()
+    /// @p puzzleBits of a new account; ED3K_GW_NO_PUZZLE: none
+    bool start(std::uint32_t puzzleBits = ED3K_GW_NO_PUZZLE)
     {
         m_clock.start();
         if (!m_socket.bind(QHostAddress::LocalHost, 0))
@@ -54,7 +58,7 @@ public:
             return false;
         m_engine = std::make_unique<ffi::Engine>(std::move(*e));
         ed3k_gw_config gw{};
-        gw.puzzle_bits = ED3K_GW_NO_PUZZLE;
+        gw.puzzle_bits = puzzleBits;
         if (qEnvironmentVariableIsSet("TST_LOG"))
             (void)m_engine->logLevel(ffi::LogLevel::Verbose);
         if (!m_engine->gwServe(now(), &gw))
@@ -226,12 +230,121 @@ private slots:
         ChatController chat;
         QVERIFY(!chat.setGateway(QStringLiteral("not a gateway")));
         QVERIFY(!chat.setGateway(QStringLiteral("abcd@127.0.0.1:1")));   // node ID not 16 bytes
+        const QString id = QString(32, u'a') + u'@';
+        for (const char* bad : {"", ":5662", "gw.example.org", "gw.example.org:0", "gw.example.org:70000", "1.2.3:5662",
+                                "1.2.3.456:5662", "-gw.example.org:5662", "gw..org:5662", "a b.org:5662"})
+            QVERIFY2(!chat.setGateway(id + QLatin1String(bad)), bad);
+        QVERIFY(chat.gateway().isEmpty());
         QSignalSpy notice(&chat, &ChatController::notice);
         chat.join(QStringLiteral("ed3k:room?x"), QStringLiteral("n"), QStringLiteral("ed3k-admit:zz"));
         QCOMPARE(notice.count(), 1);   // bad admit code: nothing held
         chat.importAdmit(QStringLiteral("ed3k-admit:") + QString(26, u'a') + QStringLiteral(":aaaa"));
         QCOMPARE(notice.count(), 2);   // a room not held here
         QCOMPARE(chat.rooms()->count(), 0);
+    }
+
+    // a DNS name works as an IP does ("localhost": ::1 too, where nobody listens)
+    void gatewayByName()
+    {
+        Gateway gw;
+        QVERIFY(gw.start());
+        ChatController chat;
+        QVERIFY(chat.setGateway(gw.address().replace(QStringLiteral("127.0.0.1"), QStringLiteral("localhost"))));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+        chat.stop();
+        // stopped while it looks: stays off
+        chat.start();
+        chat.stop();
+        QTest::qWait(500);
+        QCOMPARE(chat.state(), ChatController::State::Off);
+        QVERIFY(chat.setGateway(QString(32, u'a') + QStringLiteral("@no-such-host.invalid:5662")));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Down, 20000);
+        chat.stop();
+        LeafNode::instance().stop();   // before its key goes with the settings
+        QSettings().clear();
+    }
+
+    // a new account: the puzzle is solved for real, with its estimate, then the account is ready
+    void puzzleShowsItsProgress()
+    {
+        const auto restore = qScopeGuard([] {
+            LeafNode::instance().stop();
+            QSettings().clear();
+        });
+        LeafNode::instance().stop();
+        QSettings().clear();
+        Gateway gw;
+        QVERIFY(gw.start(5));   // 32 tries on average
+        ChatController chat;
+        QStringList texts;
+        double last = 0;
+        connect(&chat, &ChatController::stateChanged, this, [&] {
+            if (chat.state() != ChatController::State::Puzzle)
+                return;
+            QVERIFY(chat.puzzleProgress() >= last && chat.puzzleProgress() < 1);
+            last = chat.puzzleProgress();
+            texts << chat.puzzleText();
+        });
+        QVERIFY(chat.setGateway(gw.address()));
+        QTRY_VERIFY_WITH_TIMEOUT(chat.state() == ChatController::State::Ready, 60000);
+        QVERIFY(!texts.isEmpty());
+        QVERIFY(!texts.contains(QString()));
+        QVERIFY(chat.puzzleText().isEmpty());
+        logInfo(QStringLiteral("puzzle: %1").arg(texts.last()));
+        chat.stop();
+    }
+
+    // QDONKEY_TEST_GATEWAY=1: the shipped default serves rooms, by name and by IP
+    void defaultGatewayServes()
+    {
+        if (qEnvironmentVariableIntValue("QDONKEY_TEST_GATEWAY") != 1)
+            QSKIP("QDONKEY_TEST_GATEWAY=1 not set");
+        const auto restore = qScopeGuard([] {
+            LeafNode::instance().stop();
+            LeafNode::instance().setNetwork(kNetwork);
+            QSettings().clear();
+        });
+        const QString byName = ChatController::defaultGateway();
+        const QHostInfo info = QHostInfo::fromName(byName.section(u'@', 1).section(u':', 0, 0));
+        QVERIFY(!info.addresses().isEmpty());
+        for (const QString& at : {byName, byName.section(u'@', 0, 0) + u'@' + info.addresses().first().toString() + QStringLiteral(":5662")}) {
+            LeafNode::instance().stop();
+            LeafNode::instance().setNetwork({});
+            QSettings().clear();
+            ChatController chat;
+            QVERIFY(chat.setGateway(at));
+            QTRY_VERIFY2_WITH_TIMEOUT(chat.state() == ChatController::State::Ready || chat.state() == ChatController::State::Puzzle,
+                                      qPrintable(at), 30000);
+            chat.stop();
+        }
+    }
+
+    // QDONKEY_TEST_GATEWAY_AT=<node ID>@<ip>:<port>: a running emulecored with ed3k.roomGateway
+    // on (EMULE_ED3K_NETWORK = kNetwork) takes the phone, puzzle and all, and holds its room
+    void runningCoreServes()
+    {
+        const QString at = qEnvironmentVariable("QDONKEY_TEST_GATEWAY_AT");
+        if (at.isEmpty())
+            QSKIP("QDONKEY_TEST_GATEWAY_AT not set");
+        const auto restore = qScopeGuard([] {
+            LeafNode::instance().stop();
+            QSettings().clear();
+        });
+        LeafNode::instance().stop();
+        QSettings().clear();
+        ChatController chat;
+        QElapsedTimer t;
+        t.start();
+        QVERIFY(chat.setGateway(at));
+        QTRY_VERIFY_WITH_TIMEOUT(chat.state() == ChatController::State::Ready || chat.state() == ChatController::State::Puzzle, 30000);
+        qInfo("answered after %lld ms", static_cast<long long>(t.elapsed()));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 30 * 60 * 1000);
+        qInfo("ready after %lld ms", static_cast<long long>(t.elapsed()));
+        QSignalSpy joined(&chat, &ChatController::joined);
+        chat.join(publicRoomLink(), QStringLiteral("phone"));
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 20000);
+        QTest::qWait(3000);   // the hold reaches the core
+        chat.stop();
     }
 
     void holdsARoomAndPostsThroughTheGateway()

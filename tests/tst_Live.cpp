@@ -78,6 +78,7 @@ private slots:
     void ipcUPnPRoundTrip();
     void finishCheckRuns();
     void tunnelConnects();
+    void pairsWithoutAddress();
     void deviceLink();
     void cleanupTestCase();
 
@@ -726,6 +727,83 @@ void tst_Live::tunnelConnects()
     QTRY_VERIFY_WITH_TIMEOUT(!phone->isConnected(), 30000);
     phone->disconnectFromCore();
     delete phone;
+#endif
+}
+
+// The pair code of the desktop names no address: the phone finds the core in Kad by the open friend
+// link. The core needs the public ed3k network. QDONKEY_TEST_LAN=1: its private addresses too.
+void tst_Live::pairsWithoutAddress()
+{
+#ifndef QDONKEY_HAVE_PACKMULE
+    QSKIP("built without packmule");
+#else
+    if (qEnvironmentVariableIntValue("QDONKEY_TEST_TUNNEL") != 1)
+        QSKIP("QDONKEY_TEST_TUNNEL=1 not set");
+    QVERIFY(m_client->isConnected());
+    IpcMessage on(IpcMsgType::SetEd3kConnected);
+    on.append(true);
+    m_client->request(std::move(on));
+    const auto call = [this](IpcMessage msg) {
+        QCborMap out;
+        bool done = false;
+        m_client->request(std::move(msg), [&](const IpcMessage& r) {
+            out = CoreClient::data(r).toMap();
+            done = true;
+        });
+        (void)QTest::qWaitFor([&] { return done; }, 10000);
+        return out;
+    };
+    const QString mine = QString::fromLatin1(LeafNode::instance().nodeId().toHex());
+    IpcMessage rm(IpcMsgType::RemoveTunnelPeer);
+    rm.append(mine);
+    call(std::move(rm));
+    QCborMap id;
+    QElapsedTimer t;
+    t.start();
+    // seeds and an address or relay to tell: only then the core can be found
+    while (t.elapsed() < 180000) {
+        id = call(IpcMessage(IpcMsgType::GetIpcIdentity));
+        if (!id.value(QStringLiteral("seeds")).toArray().isEmpty()
+            && (!id.value(QStringLiteral("endpoints")).toArray().isEmpty() || !id.value(QStringLiteral("relays")).toArray().isEmpty()))
+            break;
+        QTest::qWait(1000);
+    }
+    logInfo(QStringLiteral("no address: core on ed3k after %1 ms").arg(t.elapsed()));
+    IpcMessage ask(IpcMsgType::GetIpcIdentity);
+    ask.append(true);
+    id = call(std::move(ask));
+    const QString node = id.value(QStringLiteral("nodeId")).toString();
+    const QString open = id.value(QStringLiteral("pairLink")).toString();
+    QVERIFY(!open.isEmpty());
+    const auto list = [&id](const QString& key) {
+        QStringList out;
+        for (const QCborValue& v : id.value(key).toArray())
+            out << v.toString();
+        return QString::fromLatin1(QUrl::toPercentEncoding(out.join(u',')));
+    };
+    QString link = QStringLiteral("qdonkey://pair?n=") + node + QStringLiteral("&ps=")
+        + id.value(QStringLiteral("pairSecret")).toString() + QStringLiteral("&f=")
+        + QString::fromLatin1(QUrl::toPercentEncoding(open)) + QStringLiteral("&s=") + list(QStringLiteral("seeds"))
+        + QStringLiteral("&t=") + QString::fromLatin1(QUrl::toPercentEncoding(m_token));
+    if (qEnvironmentVariableIntValue("QDONKEY_TEST_LAN") == 1)
+        link += QStringLiteral("&l=") + list(QStringLiteral("lan"));
+
+    LeafNode::instance().stop();   // a phone that knows nothing yet
+    QSettings().clear();
+    CoreProfiles profiles;
+    CoreClient phone(&profiles);
+    t.restart();
+    QVERIFY(phone.connectPairLink(link));
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected(), 240000);
+    QVERIFY(phone.viaTunnel());
+    logInfo(QStringLiteral("no address: paired and connected in %1 ms").arg(t.elapsed()));
+    QTRY_VERIFY_WITH_TIMEOUT(profiles.savedNode(node) && profiles.savedNode(node)->tunnelPaired, 10000);
+    // the open link is taken back with the last pair secret; the phone holds the plain one now
+    QTRY_VERIFY_WITH_TIMEOUT(profiles.savedNode(node)->friendLink != open, 10000);
+    phone.disconnectFromCore();
+    IpcMessage gone(IpcMsgType::RemoveTunnelPeer);
+    gone.append(QString::fromLatin1(LeafNode::instance().nodeId().toHex()));   // new since the clear above
+    call(std::move(gone));
 #endif
 }
 

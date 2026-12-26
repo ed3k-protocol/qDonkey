@@ -56,15 +56,15 @@ QDONKEY_TEST_CORE=127.0.0.1:4799:<token> QDONKEY_TEST_SHARED=<shared dir> build/
 
 ### Pairing link
 
-Created by eMuleQt under Options › General › Core › Create Connect Script › **Pair Phone...**, shown as a QR code plus a link:
+Created by eMuleQt under Options › General › Core › **Pair Phone...**, shown as a QR code plus a link. It holds no address: the core is found in Kad by its key ([ed3k-tunnel.md](ed3k-tunnel.md), *Pairing*):
 
 ```
-qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>
+qdonkey://pair?n=<node id>&ps=<pair secret>&f=<open friend link>&s=<Kad seeds>&l=<LAN shortcut>&t=<token>
+qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>     (with an address: older desktops)
 ```
 
 - Each value is percent-encoded on its own.
-- `fp` comes from the core (`GetIpcIdentity` 1232).
-- `t` is optional: "Include core token" can be unchecked.
+- All of it comes from the core (`GetIpcIdentity` 1232 with `pair`), the token from the GUI.
 - The app opens these links from the camera (QR scanner, [app-management.md](app-management.md)), a picked screenshot of the code, a paste, the command line (desktop), or as an OS URL handler (`qdonkey:` scheme on iOS and Android).
 
 ## IPC used

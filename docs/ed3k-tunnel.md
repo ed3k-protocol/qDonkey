@@ -12,7 +12,7 @@ reach it with hole punching (§9.5). The phone links packmule, runs a small leaf
 and dials the **core's node ID** at those endpoints and relays instead of `host:port`.
 
 ed3k has no lookup by node ID (a node's Kad position follows its address, §6.3). So the pair
-link carries the core's endpoints and relays, and the phone refreshes them from
+link carries a friend link to look the core up with, and the phone learns its endpoints and relays from
 `GetIpcIdentity` on every connect. When both changed while the phone was away (new home IP and
 new relays), the phone **looks the core up by its key** (next section). The QUIC connection carries the same IPC bytes
 (length + CBOR frames) the TCP socket carries today. Everything above the socket stays as it is:
@@ -49,30 +49,45 @@ Uses the ed3k `friend` extension (`extensions/friend.md` §1, §4) unchanged:
 - Live: a cold leaf with only a TEST-NET endpoint found the core over the real ed3k Kad and
   connected in 10.5 s.
 
-## Pairing: the same QR code
+## Pairing: a QR code without an address
 
-The "Pair Phone..." dialog adds these parameters to the existing link. An older app ignores them.
+Options › General › Core › **Pair Phone...** (2026-12-25; was part of the Create Connect Script
+dialog, with the core's address in the link). The link names the core's key, never its address: the
+phone finds the core in Kad.
 
 ```
-qdonkey://pair?h=<host>&p=<port>&fp=<cert sha256>&t=<token>
-              &n=<core node id, 32 hex>&ps=<pair secret, 32 hex>&u=<ed3k udp port>
-              [&e=<ip:port>,...][&r=<node hex>@<ip:port>,...]
+qdonkey://pair?n=<core node id, 32 hex>&ps=<pair secret, 32 hex>&f=<open friend link>
+              &s=<node hex>@<ip:port>,...[&l=<ip:port>,...]&t=<token>
 ```
 
 | Param | Meaning |
 |---|---|
-| `n` | core node ID, `H("ed3k v1 node id", key)[0..16)`. Pins the core: the phone accepts only a QUIC peer whose key hashes to it. In the tunnel it replaces `fp`. |
-| `ps` | one-time pair secret, random 128 bit. Lives only in the core's memory, for 10 min *(initial)* or until used. Shown only when "Include core token" is ticked. |
-| `u` | the core's ed3k UDP port: `h:u` is the LAN way, tried when the public way fails |
-| `e` | the core's public ed3k endpoints (none while it doesn't know them) |
-| `r` | the core's current relays, `<node id hex>@ip:port` (none while it's open) |
+| `n` | core node ID, `H("ed3k v1 node id", key)[0..16)`. Pins the core: the phone accepts only a QUIC peer whose key hashes to it |
+| `ps` | one-time pair secret, random 128 bit. Lives only in the core's memory, for 10 min *(initial)* or until used |
+| `f` | an **open link** of the core (`ed3k:friend?key=..&s=..`, friend.md §2). The phone is no friend yet, so the core stores one more sealed record under this link's secret. Taken back when no pair secret is out any more, also one left by an earlier run (known by its name) |
+| `s` | up to 4 Kad contacts of the core, where the phone's leaf starts (other nodes, not the core) |
+| `l` | the core's private IPv4 addresses with its ed3k port: only a shortcut on the same network, because many routers do not loop their public address back. None when the core is bound to a VPN |
+| `t` | the IPC token |
+
+- Without seeds, or with no address or relay to publish, the core cannot be found yet: the dialog
+  says so. With ed3k or its friends extension off there is no code.
+- The phone saves the core under the made-up host `ed3k-<node id>` ("Core 93a270cd"); a core
+  saved with an address and the same node ID is used instead.
+- `TunnelLink` without known addresses: `l` addresses in its own subnets (2 s each) and, at the same
+  time, the look by key. Not found (the record may still be on its way, or IPv6 Kad is not up yet):
+  again after 3 s, for up to 2 min; only then the link fails and `CoreClient` starts over. The
+  search asks 8 nodes per family, as many as the store went to: full nodes answer `BUSY`.
+- `TunnelLink::step()` → `Core.stepText`: Kad bootstrap, look (try n), connect, login; shown on the
+  connect page. No puzzle is involved in pairing or in the tunnel.
+- Links with an address still work (`h`, `p`, `fp`, `u`, `e`, `r`: older desktops), and so does
+  entering address and token by hand.
 
 - **Pairing over the tunnel:**
   - Every tunnel starts with a 48-byte preamble: `"qdonkey-tunnel/1"` (16 bytes) and
     `PairProof = HMAC-SHA256(ps, "qdonkey-pair" || phone node ID)` (32 bytes), zeros once
     paired. QUIC already proved the key behind the node ID.
-  - The core checks it, adds the phone's node key to its tunnel allow-list with a name ("Phone 1",
-    editable), and drops `ps`.
+  - The core checks it, adds the phone's node key to its tunnel allow-list with a name ("Phone 1";
+    Rename in the Messages window changes it), and drops `ps`.
   - Then the normal IPC handshake follows, with the token.
 - **Known phones** skip the proof: the allow-list is checked when the QUIC handshake ends (packmule
   `tunnel_listen` / `tunnel_allow`).
@@ -146,7 +161,7 @@ mobile retries at once. packmule: `Reach::moved`.
   `GetTunnelPeers` 1234, `RemoveTunnelPeer` 1235.
 - prefs `ipc.tunnel`, `ipc.tunnelPeers` (`<id hex>[/<key hex>] <name>` per line).
 
-**eMuleQt GUI:** `PhonePairDialog` asks for a pair secret and adds `n`, `ps`, `u`, `e`, `r`.
+**eMuleQt GUI:** `PhonePairDialog` asks for a pair secret and writes the link.
 Options › General › Core › Paired phones: the list with Remove.
 
 **qDonkey:**
@@ -160,7 +175,7 @@ Options › General › Core › Paired phones: the list with Remove.
   there).
 - `CoreClient`: direct and tunnel race (happy eyeballs); `viaTunnel`; after login refreshes the
   tunnel data and registers the phone (ID and key) on the LAN.
-- `PairLink` parses `n`/`ps`/`u`/`e`/`r`; `CoreProfiles` keeps them plus `friendLink`, `seeds`.
+- `PairLink` parses both kinds of link; `CoreProfiles` keeps the tunnel data plus `friendLink`, `seeds`, `lan`.
 - `tst_Live::tunnelConnects` (`QDONKEY_TEST_TUNNEL=1`): pair with the proof, a request through
   the tunnel, again as a paired phone, then a cold leaf with stale addresses that finds the core
   by key, unpaired by the core.

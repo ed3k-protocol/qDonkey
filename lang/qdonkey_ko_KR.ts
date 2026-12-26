@@ -45,7 +45,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="78"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="146"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="185"/>
         <source>Connect</source>
         <translation>연결</translation>
     </message>
@@ -55,125 +55,131 @@
         <translation>연결 끊기</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="114"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="145"/>
         <source>This build has no ed3k node.</source>
         <translation>이 빌드에는 ed3k 노드가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="120"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="151"/>
         <source>Room gateway (node ID@address:port):</source>
         <translation>방 게이트웨이 (노드 ID@주소:포트):</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="133"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="165"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="340"/>
+        <source>Restore Default Gateway</source>
+        <translation>기본 게이트웨이 복원</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatOnlyPage.qml" line="172"/>
         <source>Your nick</source>
         <translation>내 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="153"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>게이트웨이 주소가 아닙니다: 노드 ID (16진수 32자)@주소:포트</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="158"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="197"/>
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>새 계정은 한 번 퍼즐을 풉니다. 몇 분 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="191"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="230"/>
         <source>banned</source>
         <translation>차단됨</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="231"/>
         <source>not admitted yet</source>
         <translation>아직 승인되지 않음</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="193"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="232"/>
         <source>waiting for the room key</source>
         <translation>방 키를 기다리는 중</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="194"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="233"/>
         <source>not reached yet</source>
         <translation>아직 연결되지 않음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="202"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="241"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="222"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="261"/>
         <source>No rooms yet</source>
         <translation>아직 방이 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="223"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
         <source>Join a room with its ed3k:room link. A closed room also needs an admit code from a moderator: join first, then send your member key.</source>
         <translation>ed3k:room 링크로 방에 참여하세요. 비공개 방은 운영자의 입장 코드도 필요합니다: 먼저 참여한 다음 멤버 키를 보내세요.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="235"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="274"/>
         <source>Join Room</source>
         <translation>방 참여</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="247"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="279"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="286"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="318"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="248"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
         <source>Your nick in this room</source>
         <translation>이 방에서 사용할 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="251"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="290"/>
         <source>Admit code (closed room, optional)</source>
         <translation>입장 코드 (비공개 방, 선택)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="301"/>
         <source>Admit Code</source>
         <translation>입장 코드</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="269"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="308"/>
         <source>Paste the admit code a moderator gave you:</source>
         <translation>운영자에게 받은 입장 코드를 붙여넣으세요:</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="326"/>
         <source>Room Gateway</source>
         <translation>방 게이트웨이</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="295"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="334"/>
         <source>node ID@address:port</source>
         <translation>노드 ID@주소:포트</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="300"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="345"/>
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>다른 게이트웨이가 방을 넘겨받습니다. 그곳의 새 계정은 퍼즐을 다시 풉니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="355"/>
         <source>Not a gateway address</source>
         <translation>게이트웨이 주소가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="319"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="364"/>
         <source>Nick for New Rooms</source>
         <translation>새 방의 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="105"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="136"/>
         <source>Chat in ed3k rooms without a computer at home: the phone keeps its own keys, signs and seals its posts, and a public ed3k gateway node relays them and keeps posts while the phone sleeps.</source>
         <translation>집에 컴퓨터 없이 ed3k 방에서 채팅: 휴대폰이 자체 키를 보관하고 게시물에 서명·봉인하며, 공개 ed3k 게이트웨이 노드가 이를 중계하고 휴대폰이 잠자는 동안 게시물을 보관합니다.</translation>
     </message>
@@ -340,107 +346,107 @@
         <translation>연결 안 됨</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="61"/>
+        <location filename="../qml/ConnectPage.qml" line="70"/>
         <source>The certificate of %1 is not the one this phone knows. If you reinstalled or moved the core, trust the new one. Otherwise someone may be in between.</source>
         <translation>%1의 인증서가 이 휴대폰이 알고 있는 것과 다릅니다. 코어를 재설치하거나 옮겼다면 새 인증서를 신뢰하세요. 그렇지 않다면 누군가 중간에 끼어 있을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="76"/>
+        <location filename="../qml/ConnectPage.qml" line="85"/>
         <source>Trust New Certificate</source>
         <translation>새 인증서 신뢰</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="83"/>
+        <location filename="../qml/ConnectPage.qml" line="92"/>
         <source>Check the token: eMule Qt › Options › General › Core.</source>
         <translation>토큰을 확인하세요: eMule Qt › 옵션 › 일반 › 코어.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="87"/>
+        <location filename="../qml/ConnectPage.qml" line="96"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="94"/>
+        <location filename="../qml/ConnectPage.qml" line="103"/>
         <source>Saved cores</source>
         <translation>저장된 코어</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="121"/>
+        <location filename="../qml/ConnectPage.qml" line="130"/>
         <source>Add a core</source>
         <translation>코어 추가</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="127"/>
-        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
-        <translation>컴퓨터에서: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. QR 코드를 스캔하거나 링크를 붙여넣거나 주소를 직접 입력하세요.</translation>
+        <location filename="../qml/ConnectPage.qml" line="136"/>
+        <source>On the computer: eMule Qt › Options › General › Core › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
+        <translation>컴퓨터에서: eMule Qt › Options › General › Core › Pair Phone. QR 코드를 스캔하거나 링크를 붙여넣거나 주소를 직접 입력하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="146"/>
+        <location filename="../qml/ConnectPage.qml" line="155"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="150"/>
+        <location filename="../qml/ConnectPage.qml" line="159"/>
         <source>Pair</source>
         <translation>페어링</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="159"/>
+        <location filename="../qml/ConnectPage.qml" line="168"/>
         <source>Scan QR Code</source>
         <translation>QR 코드 스캔</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="167"/>
+        <location filename="../qml/ConnectPage.qml" line="176"/>
         <source>That is not a qDonkey pair link.</source>
         <translation>qDonkey 페어링 링크가 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="177"/>
+        <location filename="../qml/ConnectPage.qml" line="186"/>
         <source>Address</source>
         <translation>주소</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="180"/>
+        <location filename="../qml/ConnectPage.qml" line="189"/>
         <source>IP address or name</source>
         <translation>IP 주소 또는 이름</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="184"/>
+        <location filename="../qml/ConnectPage.qml" line="193"/>
         <source>Port</source>
         <translation>포트</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="192"/>
+        <location filename="../qml/ConnectPage.qml" line="201"/>
         <source>Token</source>
         <translation>토큰</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="196"/>
+        <location filename="../qml/ConnectPage.qml" line="205"/>
         <source>core token</source>
         <translation>코어 토큰</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="201"/>
+        <location filename="../qml/ConnectPage.qml" line="210"/>
         <source>Connect</source>
         <translation>연결</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="209"/>
-        <source>Not at home? The core must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
-        <translation>집 밖인가요? 코어에 접근할 수 있어야 합니다: 같은 Wi-Fi, 두 기기 모두에서 Tailscale이나 WireGuard 같은 VPN, 또는 포워딩된 포트.</translation>
+        <location filename="../qml/ConnectPage.qml" line="218"/>
+        <source>Not at home? A paired core is found through the ed3k network. With an address entered by hand it must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
+        <translation>집 밖인가요? 페어링된 코어는 ed3k 네트워크를 통해 찾습니다. 주소를 직접 입력한 경우에는 접근할 수 있어야 합니다: 같은 Wi-Fi, 두 기기 모두에서 Tailscale이나 WireGuard 같은 VPN, 또는 포워딩된 포트.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="220"/>
+        <location filename="../qml/ConnectPage.qml" line="230"/>
         <source>Chat Only (no own core)</source>
         <translation>채팅 전용 (자체 코어 없음)</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="232"/>
+        <location filename="../qml/ConnectPage.qml" line="242"/>
         <source>Forget %1?</source>
         <translation>%1을(를) 삭제할까요?</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="241"/>
+        <location filename="../qml/ConnectPage.qml" line="251"/>
         <source>Point the camera at the Pair Phone code on the computer</source>
         <translation>카메라를 컴퓨터의 Pair Phone 코드에 향하세요</translation>
     </message>
@@ -1993,198 +1999,233 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="124"/>
+        <location filename="../src/chat/ChatController.cpp" line="157"/>
         <source>not a valid room link or admit code</source>
         <translation>올바른 방 링크나 입장 코드가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="158"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>게이트웨이에 연결되지 않았거나 방 키가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="159"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>이 휴대폰의 노드에서 방이 꺼져 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="127"/>
+        <location filename="../src/chat/ChatController.cpp" line="160"/>
         <source>too many rooms or posts</source>
         <translation>방이나 게시물이 너무 많습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="128"/>
+        <location filename="../src/chat/ChatController.cpp" line="161"/>
         <source>error %1</source>
         <translation>오류 %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="135"/>
+        <location filename="../src/chat/ChatController.cpp" line="168"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>게이트웨이가 바쁘거나 한도에 도달했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="136"/>
+        <location filename="../src/chat/ChatController.cpp" line="169"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>허용되지 않음 (미승인 또는 차단)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="137"/>
+        <location filename="../src/chat/ChatController.cpp" line="170"/>
         <source>the gateway did not take the request</source>
         <translation>게이트웨이가 요청을 받지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="138"/>
+        <location filename="../src/chat/ChatController.cpp" line="171"/>
         <source>refused (%1)</source>
         <translation>거부됨 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="221"/>
+        <location filename="../src/chat/ChatController.cpp" line="254"/>
         <source>Off</source>
         <translation>끔</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="222"/>
+        <location filename="../src/chat/ChatController.cpp" line="255"/>
         <source>Connecting to the gateway...</source>
         <translation>게이트웨이에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="223"/>
-        <source>Creating the account (once, %1 %)</source>
-        <translation>계정 만드는 중 (한 번, %1 %)</translation>
+        <location filename="../src/chat/ChatController.cpp" line="256"/>
+        <source>Solving the account puzzle (once, about %1 %)</source>
+        <translation>계정 퍼즐을 푸는 중(한 번만, 약 %1 %)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="224"/>
+        <location filename="../src/chat/ChatController.cpp" line="257"/>
         <source>Connected</source>
         <translation>연결됨</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline, trying again</source>
         <translation>오프라인, 다시 시도 중</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline: %1</source>
         <translation>오프라인: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="297"/>
+        <location filename="../src/chat/ChatController.cpp" line="268"/>
+        <source>Measuring this phone&apos;s speed...</source>
+        <translation>이 휴대전화의 속도를 측정하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 s</source>
+        <translation>%1초</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 min</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="272"/>
+        <source>%1 tries in %2 s; usually about %3 tries, %4 on this phone</source>
+        <translation>%2초 동안 %1회 시도, 보통 약 %3회, 이 휴대전화에서 %4</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="349"/>
         <source>no ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="342"/>
-        <location filename="../src/chat/ChatController.cpp" line="410"/>
+        <location filename="../src/chat/ChatController.cpp" line="395"/>
+        <location filename="../src/chat/ChatController.cpp" line="463"/>
         <source>Not a valid admit code</source>
         <translation>올바른 입장 코드가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="360"/>
+        <location filename="../src/chat/ChatController.cpp" line="413"/>
         <source>No ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="370"/>
-        <location filename="../src/chat/ChatController.cpp" line="596"/>
+        <location filename="../src/chat/ChatController.cpp" line="423"/>
+        <location filename="../src/chat/ChatController.cpp" line="649"/>
         <source>Not joined: %1</source>
         <translation>참여하지 못함: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="416"/>
+        <location filename="../src/chat/ChatController.cpp" line="469"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>이 입장 코드는 여기서 참여하지 않은 방의 것입니다: 링크와 코드로 참여하세요</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="424"/>
+        <location filename="../src/chat/ChatController.cpp" line="477"/>
         <source>Admit code taken</source>
         <translation>입장 코드를 받았습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="497"/>
+        <location filename="../src/chat/ChatController.cpp" line="550"/>
         <source>Not sent: %1</source>
         <translation>보내지 못함: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="559"/>
-        <location filename="../src/chat/ChatController.cpp" line="566"/>
+        <location filename="../src/chat/ChatController.cpp" line="612"/>
+        <location filename="../src/chat/ChatController.cpp" line="619"/>
         <source>Not started: %1</source>
         <translation>시작 안 됨: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="565"/>
+        <location filename="../src/chat/ChatController.cpp" line="618"/>
         <source>This member takes no private messages</source>
         <translation>이 멤버는 비공개 메시지를 받지 않습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
         <source>Private chat</source>
         <translation>비공개 채팅</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
-        <location filename="../src/chat/ChatController.cpp" line="605"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
+        <location filename="../src/chat/ChatController.cpp" line="658"/>
         <source>%1 (private)</source>
         <translation>%1(비공개)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>Room</source>
         <translation>방</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="668"/>
+        <location filename="../src/chat/ChatController.cpp" line="721"/>
         <source>Gateway: %1</source>
         <translation>게이트웨이: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="673"/>
+        <location filename="../src/chat/ChatController.cpp" line="726"/>
         <source>the gateway dropped the account</source>
         <translation>게이트웨이가 계정을 삭제했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>%1: you were banned</source>
         <translation>%1: 차단되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="960"/>
+        <location filename="../src/chat/ChatController.cpp" line="1013"/>
         <source>A room was not held: %1</source>
         <translation>방이 유지되지 않았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="976"/>
+        <location filename="../src/chat/ChatController.cpp" line="1030"/>
         <source>no gateway</source>
         <translation>게이트웨이 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1013"/>
+        <location filename="../src/chat/ChatController.cpp" line="1040"/>
+        <source>Looking up the gateway&apos;s address...</source>
+        <translation>게이트웨이 주소를 찾는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1048"/>
+        <source>the gateway&apos;s name was not found</source>
+        <translation>게이트웨이 이름을 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1101"/>
         <source>no node key</source>
         <translation>노드 키 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1038"/>
+        <location filename="../src/chat/ChatController.cpp" line="1131"/>
         <source>the account puzzle failed</source>
         <translation>계정 퍼즐에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1188"/>
+        <location filename="../src/chat/ChatController.cpp" line="1135"/>
+        <source>Puzzle solved, creating the account at the gateway...</source>
+        <translation>퍼즐을 풀었습니다. 게이트웨이에 계정을 만드는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1284"/>
         <source>Too late to change this message</source>
         <translation>이 메시지를 변경하기에는 너무 늦었습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1189"/>
+        <location filename="../src/chat/ChatController.cpp" line="1285"/>
         <source>Not changed: %1</source>
         <translation>변경되지 않음: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="255"/>
-        <location filename="../src/chat/ChatController.cpp" line="1333"/>
+        <location filename="../src/chat/ChatController.cpp" line="302"/>
+        <location filename="../src/chat/ChatController.cpp" line="1429"/>
         <source>Unnamed room</source>
         <translation>이름 없는 방</translation>
     </message>
@@ -2202,69 +2243,87 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>핸드셰이크 응답 없음</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="102"/>
+        <location filename="../src/core/CoreClient.cpp" line="107"/>
         <source>Not connected</source>
         <translation>연결 안 됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="105"/>
+        <location filename="../src/core/CoreClient.cpp" line="110"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>%1에 연결 중 (직접 및 ed3k 경유)...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1...</source>
         <translation>%1에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>ed3k를 통해 %1에 연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="107"/>
+        <location filename="../src/core/CoreClient.cpp" line="112"/>
         <source>Logging in...</source>
         <translation>로그인 중...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1</source>
         <translation>%1에 연결됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1 via ed3k</source>
         <translation>ed3k를 통해 %1에 연결됨</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="110"/>
+        <location filename="../src/core/CoreClient.cpp" line="115"/>
         <source>The core&apos;s certificate changed</source>
         <translation>코어 인증서가 변경되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="111"/>
+        <location filename="../src/core/CoreClient.cpp" line="116"/>
         <source>The core refused the token</source>
         <translation>코어가 토큰을 거부했습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="259"/>
+        <location filename="../src/core/CoreClient.cpp" line="275"/>
         <source>Not connected to the core</source>
         <translation>코어에 연결되지 않음</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="357"/>
+        <location filename="../src/core/CoreClient.cpp" line="390"/>
+        <source>This core is only reachable through ed3k, which this build does not support</source>
+        <translation>이 코어는 ed3k로만 접근할 수 있는데, 이 빌드는 지원하지 않습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreClient.cpp" line="396"/>
         <source>tunnel only</source>
         <translation>터널만</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="391"/>
+        <location filename="../src/core/CoreClient.cpp" line="430"/>
         <source>Connection refused</source>
         <translation>연결이 거부되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="500"/>
+        <location filename="../src/core/CoreClient.cpp" line="539"/>
         <source>Connection to the core lost</source>
         <translation>코어와의 연결이 끊어졌습니다</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::CoreProfiles</name>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="27"/>
+        <source>Core %1</source>
+        <translation>코어 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="36"/>
+        <source>via ed3k</source>
+        <translation>ed3k 경유</translation>
     </message>
 </context>
 <context>
@@ -2621,62 +2680,102 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::TunnelLink</name>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="48"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="57"/>
         <source>The core&apos;s ed3k node could not be reached</source>
         <translation>코어의 ed3k 노드에 연결할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="49"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="58"/>
         <source>The core could not be found by its key</source>
         <translation>키로 코어를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="50"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="59"/>
         <source>The core refused the tunnel (not paired?)</source>
         <translation>코어가 터널을 거부했습니다(페어링되지 않음?)</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="51"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="60"/>
         <source>The tunnel was reset</source>
         <translation>터널이 재설정되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="52"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="61"/>
         <source>The tunnel was lost</source>
         <translation>터널이 끊어졌습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="53"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="62"/>
         <source>The tunnel closed</source>
         <translation>터널이 닫혔습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="104"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="128"/>
         <source>No ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="112"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="143"/>
         <source>This build has no ed3k tunnel</source>
         <translation>이 빌드에는 ed3k 터널이 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="125"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="156"/>
         <source>Bad node ID of the core</source>
         <translation>코어의 노드 ID가 잘못되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="164"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="165"/>
+        <source>Trying the core&apos;s address in this network...</source>
+        <translation>이 네트워크의 코어 주소를 시도하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="177"/>
+        <source>Trying the core&apos;s last known addresses...</source>
+        <translation>마지막으로 알려진 코어 주소를 시도하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="194"/>
+        <source>Core found, connecting to it...</source>
+        <translation>코어를 찾았습니다. 연결하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="204"/>
         <source>The core&apos;s ed3k address is unknown</source>
         <translation>코어의 ed3k 주소를 알 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="181"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="221"/>
         <source>Tunnel not opened (error %1)</source>
         <translation>터널을 열지 못했습니다(오류 %1)</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="335"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="283"/>
+        <source>Joining the ed3k network (Kad bootstrap)...</source>
+        <translation>ed3k 네트워크에 참여하는 중(Kad 부트스트랩)...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad...</source>
+        <translation>Kad에서 코어를 찾는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad (try %1)...</source>
+        <translation>Kad에서 코어를 찾는 중(%1번째 시도)...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="314"/>
+        <source>Core not found yet, looking again...</source>
+        <translation>아직 코어를 찾지 못했습니다. 다시 찾는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="406"/>
+        <source>Core reached, logging in...</source>
+        <translation>코어에 연결되었습니다. 로그인하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="424"/>
         <source>No loopback port for the tunnel</source>
         <translation>터널용 루프백 포트가 없습니다</translation>
     </message>

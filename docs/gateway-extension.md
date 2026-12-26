@@ -9,10 +9,17 @@ Test vectors: `docs/ed3k-spec/tests/vectors-v1.md`, *Room gateway*.
 `ChatController` (QML `Chat`, `src/chat/`) on the phone's leaf node (`LeafNode`, rooms on), page
 `ChatOnlyPage.qml` / `ChatRoomPage.qml`.
 
-- **Gateway:** typed as `<node ID hex>@ip:port`. The leaf dials it (`gwConnect`). Down: redial
+- **Gateway:** `<node ID hex>@host:port`, host an IP or a DNS name (looked up at every dial, the
+  first address of each family is used; the node ID pins the node). The setup page is filled with
+  `ChatController::defaultGateway()` (seed node `ed3k.emule-qt.org`), "Restore Default Gateway"
+  brings it back. A gateway is an `emulecored` with `ed3k.roomGateway` on (default off; Options › ed3k ›
+  Extended › Rooms) or `packmule-node --gateway`; check the default one with
+  `QDONKEY_TEST_GATEWAY=1 tst_ChatOnly defaultGatewayServes`. The leaf dials it (`gwConnect`). Down: redial
   5 s doubling to 5 min while in front; the next foreground connects again (`gwReconnect`).
-- **Account puzzle:** solved off-thread in chunks of 4 tries (`gwPuzzleSolve`), progress in the
-  header, then `gwSetPuzzle`.
+- **Account puzzle:** the gateway sets the bits (`ed3k.roomGatewayPuzzleBits`, default 10, 0 = none), solved off-thread in chunks of 4 tries (`gwPuzzleSolve`), progress in the
+  header, then `gwSetPuzzle`. The page shows the step (address lookup, connect, puzzle, account) and
+  an estimate: bar = chance to be done by now, text = tries, usual tries (2^bits) and usual time at
+  the measured speed. Each try is a new draw, so there is no exact countdown.
 - **Member key:** a fresh seed per room. Seed, link (`s` is a credential), nick and admit sit in
   the secret store (`chat/rooms`). Holds go out again at every start.
 - **Closed room:** "Copy My Member Key" (base32, as the desktop admits it), then paste the

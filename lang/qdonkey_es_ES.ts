@@ -46,7 +46,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="78"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="146"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="185"/>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
@@ -56,52 +56,58 @@
         <translation>Desconectar</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="114"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="145"/>
         <source>This build has no ed3k node.</source>
         <translation>Esta compilación no tiene nodo ed3k.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="120"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="151"/>
         <source>Room gateway (node ID@address:port):</source>
         <translation>Pasarela de salas (ID de nodo@dirección:puerto):</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="133"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="165"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="340"/>
+        <source>Restore Default Gateway</source>
+        <translation>Restaurar la pasarela predeterminada</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatOnlyPage.qml" line="172"/>
         <source>Your nick</source>
         <translation>Tu apodo</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="153"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>No es una dirección de pasarela: ID de nodo (32 hex)@dirección:puerto</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="158"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="197"/>
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>Una cuenta nueva resuelve un acertijo una vez; tarda unos minutos.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="191"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="230"/>
         <source>banned</source>
         <translation>expulsado</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="192"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="231"/>
         <source>not admitted yet</source>
         <translation>aún no admitido</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="193"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="232"/>
         <source>waiting for the room key</source>
         <translation>esperando la clave de la sala</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="194"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="233"/>
         <source>not reached yet</source>
         <translation>aún no alcanzada</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="202"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="241"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n miembro</numerusform>
@@ -109,73 +115,73 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="222"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="261"/>
         <source>No rooms yet</source>
         <translation>Aún no hay salas</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="223"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
         <source>Join a room with its ed3k:room link. A closed room also needs an admit code from a moderator: join first, then send your member key.</source>
         <translation>Únete a una sala con su enlace ed3k:room. Una sala cerrada también necesita un código de admisión de un moderador: únete primero y luego envía tu clave de miembro.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="235"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="274"/>
         <source>Join Room</source>
         <translation>Unirse a una sala</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="247"/>
-        <location filename="../qml/ChatOnlyPage.qml" line="279"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="286"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="318"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="248"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
         <source>Your nick in this room</source>
         <translation>Tu apodo en esta sala</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="251"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="290"/>
         <source>Admit code (closed room, optional)</source>
         <translation>Código de admisión (sala cerrada, opcional)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="262"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="301"/>
         <source>Admit Code</source>
         <translation>Código de admisión</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="269"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="308"/>
         <source>Paste the admit code a moderator gave you:</source>
         <translation>Pega el código de admisión que te dio un moderador:</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="287"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="326"/>
         <source>Room Gateway</source>
         <translation>Pasarela de salas</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="295"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="334"/>
         <source>node ID@address:port</source>
         <translation>ID de nodo@dirección:puerto</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="300"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="345"/>
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>Otra pasarela se hace cargo de las salas; una cuenta nueva allí vuelve a resolver el acertijo.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="355"/>
         <source>Not a gateway address</source>
         <translation>No es una dirección de pasarela</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="319"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="364"/>
         <source>Nick for New Rooms</source>
         <translation>Apodo para salas nuevas</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="105"/>
+        <location filename="../qml/ChatOnlyPage.qml" line="136"/>
         <source>Chat in ed3k rooms without a computer at home: the phone keeps its own keys, signs and seals its posts, and a public ed3k gateway node relays them and keeps posts while the phone sleeps.</source>
         <translation>Chatea en salas ed3k sin un ordenador en casa: el teléfono guarda sus propias claves, firma y sella sus mensajes, y un nodo pasarela ed3k público los retransmite y guarda los mensajes mientras el teléfono duerme.</translation>
     </message>
@@ -343,107 +349,107 @@
         <translation>No conectado</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="61"/>
+        <location filename="../qml/ConnectPage.qml" line="70"/>
         <source>The certificate of %1 is not the one this phone knows. If you reinstalled or moved the core, trust the new one. Otherwise someone may be in between.</source>
         <translation>El certificado de %1 no es el que conoce este teléfono. Si reinstalaste o moviste el núcleo, confía en el nuevo. Si no, puede que alguien esté interceptando la conexión.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="76"/>
+        <location filename="../qml/ConnectPage.qml" line="85"/>
         <source>Trust New Certificate</source>
         <translation>Confiar en el nuevo certificado</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="83"/>
+        <location filename="../qml/ConnectPage.qml" line="92"/>
         <source>Check the token: eMule Qt › Options › General › Core.</source>
         <translation>Comprueba el token: eMule Qt › Opciones › General › Núcleo.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="87"/>
+        <location filename="../qml/ConnectPage.qml" line="96"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="94"/>
+        <location filename="../qml/ConnectPage.qml" line="103"/>
         <source>Saved cores</source>
         <translation>Núcleos guardados</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="121"/>
+        <location filename="../qml/ConnectPage.qml" line="130"/>
         <source>Add a core</source>
         <translation>Añadir un núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="127"/>
-        <source>On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
-        <translation>En el ordenador: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. Escanea el código QR, pega el enlace o introduce la dirección a mano.</translation>
+        <location filename="../qml/ConnectPage.qml" line="136"/>
+        <source>On the computer: eMule Qt › Options › General › Core › Pair Phone. Scan the QR code, paste the link, or enter the address by hand.</source>
+        <translation>En el ordenador: eMule Qt › Options › General › Core › Pair Phone. Escanea el código QR, pega el enlace o introduce la dirección a mano.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="146"/>
+        <location filename="../qml/ConnectPage.qml" line="155"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="150"/>
+        <location filename="../qml/ConnectPage.qml" line="159"/>
         <source>Pair</source>
         <translation>Emparejar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="159"/>
+        <location filename="../qml/ConnectPage.qml" line="168"/>
         <source>Scan QR Code</source>
         <translation>Escanear código QR</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="167"/>
+        <location filename="../qml/ConnectPage.qml" line="176"/>
         <source>That is not a qDonkey pair link.</source>
         <translation>Eso no es un enlace de emparejamiento de qDonkey.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="177"/>
+        <location filename="../qml/ConnectPage.qml" line="186"/>
         <source>Address</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="180"/>
+        <location filename="../qml/ConnectPage.qml" line="189"/>
         <source>IP address or name</source>
         <translation>Dirección IP o nombre</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="184"/>
+        <location filename="../qml/ConnectPage.qml" line="193"/>
         <source>Port</source>
         <translation>Puerto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="192"/>
+        <location filename="../qml/ConnectPage.qml" line="201"/>
         <source>Token</source>
         <translation>Token</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="196"/>
+        <location filename="../qml/ConnectPage.qml" line="205"/>
         <source>core token</source>
         <translation>token del núcleo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="201"/>
+        <location filename="../qml/ConnectPage.qml" line="210"/>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="209"/>
-        <source>Not at home? The core must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
-        <translation>¿No estás en casa? El núcleo debe ser accesible: la misma Wi-Fi, una VPN como Tailscale o WireGuard en ambos dispositivos, o un puerto redirigido.</translation>
+        <location filename="../qml/ConnectPage.qml" line="218"/>
+        <source>Not at home? A paired core is found through the ed3k network. With an address entered by hand it must be reachable: same Wi-Fi, a VPN such as Tailscale or WireGuard on both devices, or a forwarded port.</source>
+        <translation>¿No estás en casa? Un núcleo vinculado se encuentra a través de la red ed3k. Con una dirección introducida a mano debe ser accesible: la misma Wi-Fi, una VPN como Tailscale o WireGuard en ambos dispositivos, o un puerto redirigido.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="220"/>
+        <location filename="../qml/ConnectPage.qml" line="230"/>
         <source>Chat Only (no own core)</source>
         <translation>Solo chat (sin núcleo propio)</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="232"/>
+        <location filename="../qml/ConnectPage.qml" line="242"/>
         <source>Forget %1?</source>
         <translation>¿Olvidar %1?</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectPage.qml" line="241"/>
+        <location filename="../qml/ConnectPage.qml" line="251"/>
         <source>Point the camera at the Pair Phone code on the computer</source>
         <translation>Apunta la cámara al código de Pair Phone en el ordenador</translation>
     </message>
@@ -1999,198 +2005,233 @@ Otros clientes lo ocultan, pero quien ya lo haya recibido puede conservarlo. Los
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="124"/>
+        <location filename="../src/chat/ChatController.cpp" line="157"/>
         <source>not a valid room link or admit code</source>
         <translation>no es un enlace de sala ni un código de admisión válido</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="125"/>
+        <location filename="../src/chat/ChatController.cpp" line="158"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>sin conexión a la pasarela, o falta la clave de la sala</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="126"/>
+        <location filename="../src/chat/ChatController.cpp" line="159"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>las salas están desactivadas en el nodo de este teléfono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="127"/>
+        <location filename="../src/chat/ChatController.cpp" line="160"/>
         <source>too many rooms or posts</source>
         <translation>demasiadas salas o mensajes</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="128"/>
+        <location filename="../src/chat/ChatController.cpp" line="161"/>
         <source>error %1</source>
         <translation>error %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="135"/>
+        <location filename="../src/chat/ChatController.cpp" line="168"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>la pasarela está ocupada o se alcanzó el límite</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="136"/>
+        <location filename="../src/chat/ChatController.cpp" line="169"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>no permitido (no admitido o expulsado)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="137"/>
+        <location filename="../src/chat/ChatController.cpp" line="170"/>
         <source>the gateway did not take the request</source>
         <translation>la pasarela no aceptó la solicitud</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="138"/>
+        <location filename="../src/chat/ChatController.cpp" line="171"/>
         <source>refused (%1)</source>
         <translation>rechazado (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="221"/>
+        <location filename="../src/chat/ChatController.cpp" line="254"/>
         <source>Off</source>
         <translation>Desactivado</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="222"/>
+        <location filename="../src/chat/ChatController.cpp" line="255"/>
         <source>Connecting to the gateway...</source>
         <translation>Conectando a la pasarela...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="223"/>
-        <source>Creating the account (once, %1 %)</source>
-        <translation>Creando la cuenta (una vez, %1 %)</translation>
+        <location filename="../src/chat/ChatController.cpp" line="256"/>
+        <source>Solving the account puzzle (once, about %1 %)</source>
+        <translation>Resolviendo el acertijo de la cuenta (una vez, aprox. %1 %)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="224"/>
+        <location filename="../src/chat/ChatController.cpp" line="257"/>
         <source>Connected</source>
         <translation>Conectado</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline, trying again</source>
         <translation>Sin conexión, reintentando</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="225"/>
+        <location filename="../src/chat/ChatController.cpp" line="258"/>
         <source>Offline: %1</source>
         <translation>Sin conexión: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="297"/>
+        <location filename="../src/chat/ChatController.cpp" line="268"/>
+        <source>Measuring this phone&apos;s speed...</source>
+        <translation>Midiendo la velocidad de este teléfono...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="271"/>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="272"/>
+        <source>%1 tries in %2 s; usually about %3 tries, %4 on this phone</source>
+        <translation>%1 intentos en %2 s; normalmente unos %3 intentos, %4 en este teléfono</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="349"/>
         <source>no ed3k node on this phone</source>
         <translation>no hay nodo ed3k en este teléfono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="342"/>
-        <location filename="../src/chat/ChatController.cpp" line="410"/>
+        <location filename="../src/chat/ChatController.cpp" line="395"/>
+        <location filename="../src/chat/ChatController.cpp" line="463"/>
         <source>Not a valid admit code</source>
         <translation>No es un código de admisión válido</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="360"/>
+        <location filename="../src/chat/ChatController.cpp" line="413"/>
         <source>No ed3k node on this phone</source>
         <translation>No hay nodo ed3k en este teléfono</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="370"/>
-        <location filename="../src/chat/ChatController.cpp" line="596"/>
+        <location filename="../src/chat/ChatController.cpp" line="423"/>
+        <location filename="../src/chat/ChatController.cpp" line="649"/>
         <source>Not joined: %1</source>
         <translation>No unido: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="416"/>
+        <location filename="../src/chat/ChatController.cpp" line="469"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>Este código de admisión es de una sala a la que no te uniste aquí: únete con su enlace y el código</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="424"/>
+        <location filename="../src/chat/ChatController.cpp" line="477"/>
         <source>Admit code taken</source>
         <translation>Código de admisión aceptado</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="497"/>
+        <location filename="../src/chat/ChatController.cpp" line="550"/>
         <source>Not sent: %1</source>
         <translation>No enviado: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="559"/>
-        <location filename="../src/chat/ChatController.cpp" line="566"/>
+        <location filename="../src/chat/ChatController.cpp" line="612"/>
+        <location filename="../src/chat/ChatController.cpp" line="619"/>
         <source>Not started: %1</source>
         <translation>No iniciado: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="565"/>
+        <location filename="../src/chat/ChatController.cpp" line="618"/>
         <source>This member takes no private messages</source>
         <translation>Este miembro no acepta mensajes privados</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
         <source>Private chat</source>
         <translation>Chat privado</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="572"/>
-        <location filename="../src/chat/ChatController.cpp" line="605"/>
+        <location filename="../src/chat/ChatController.cpp" line="625"/>
+        <location filename="../src/chat/ChatController.cpp" line="658"/>
         <source>%1 (private)</source>
         <translation>%1 (privado)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="664"/>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="717"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>Room</source>
         <translation>Sala</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="668"/>
+        <location filename="../src/chat/ChatController.cpp" line="721"/>
         <source>Gateway: %1</source>
         <translation>Pasarela: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="673"/>
+        <location filename="../src/chat/ChatController.cpp" line="726"/>
         <source>the gateway dropped the account</source>
         <translation>la pasarela eliminó la cuenta</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="864"/>
+        <location filename="../src/chat/ChatController.cpp" line="917"/>
         <source>%1: you were banned</source>
         <translation>%1: has sido expulsado</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="960"/>
+        <location filename="../src/chat/ChatController.cpp" line="1013"/>
         <source>A room was not held: %1</source>
         <translation>Una sala no se mantuvo: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="976"/>
+        <location filename="../src/chat/ChatController.cpp" line="1030"/>
         <source>no gateway</source>
         <translation>no hay pasarela</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1013"/>
+        <location filename="../src/chat/ChatController.cpp" line="1040"/>
+        <source>Looking up the gateway&apos;s address...</source>
+        <translation>Buscando la dirección de la pasarela...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1048"/>
+        <source>the gateway&apos;s name was not found</source>
+        <translation>no se encontró el nombre de la pasarela</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1101"/>
         <source>no node key</source>
         <translation>no hay clave de nodo</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1038"/>
+        <location filename="../src/chat/ChatController.cpp" line="1131"/>
         <source>the account puzzle failed</source>
         <translation>falló el acertijo de la cuenta</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1188"/>
+        <location filename="../src/chat/ChatController.cpp" line="1135"/>
+        <source>Puzzle solved, creating the account at the gateway...</source>
+        <translation>Acertijo resuelto, creando la cuenta en la pasarela...</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="1284"/>
         <source>Too late to change this message</source>
         <translation>Es demasiado tarde para cambiar este mensaje</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1189"/>
+        <location filename="../src/chat/ChatController.cpp" line="1285"/>
         <source>Not changed: %1</source>
         <translation>No cambiado: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="255"/>
-        <location filename="../src/chat/ChatController.cpp" line="1333"/>
+        <location filename="../src/chat/ChatController.cpp" line="302"/>
+        <location filename="../src/chat/ChatController.cpp" line="1429"/>
         <source>Unnamed room</source>
         <translation>Sala sin nombre</translation>
     </message>
@@ -2208,69 +2249,87 @@ Otros clientes lo ocultan, pero quien ya lo haya recibido puede conservarlo. Los
         <translation>Sin respuesta al handshake</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="102"/>
+        <location filename="../src/core/CoreClient.cpp" line="107"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="105"/>
+        <location filename="../src/core/CoreClient.cpp" line="110"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>Conectando con %1 (directo y por ed3k)...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1...</source>
         <translation>Conectando a %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="106"/>
+        <location filename="../src/core/CoreClient.cpp" line="111"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>Conectando a %1 por ed3k...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="107"/>
+        <location filename="../src/core/CoreClient.cpp" line="112"/>
         <source>Logging in...</source>
         <translation>Iniciando sesión...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1</source>
         <translation>Conectado a %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="109"/>
+        <location filename="../src/core/CoreClient.cpp" line="114"/>
         <source>Connected to %1 via ed3k</source>
         <translation>Conectado a %1 por ed3k</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="110"/>
+        <location filename="../src/core/CoreClient.cpp" line="115"/>
         <source>The core&apos;s certificate changed</source>
         <translation>El certificado del núcleo ha cambiado</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="111"/>
+        <location filename="../src/core/CoreClient.cpp" line="116"/>
         <source>The core refused the token</source>
         <translation>El núcleo rechazó el token</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="259"/>
+        <location filename="../src/core/CoreClient.cpp" line="275"/>
         <source>Not connected to the core</source>
         <translation>No conectado al núcleo</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="357"/>
+        <location filename="../src/core/CoreClient.cpp" line="390"/>
+        <source>This core is only reachable through ed3k, which this build does not support</source>
+        <translation>Este núcleo solo es accesible a través de ed3k, que esta compilación no admite</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreClient.cpp" line="396"/>
         <source>tunnel only</source>
         <translation>solo túnel</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="391"/>
+        <location filename="../src/core/CoreClient.cpp" line="430"/>
         <source>Connection refused</source>
         <translation>Conexión rechazada</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="500"/>
+        <location filename="../src/core/CoreClient.cpp" line="539"/>
         <source>Connection to the core lost</source>
         <translation>Se perdió la conexión con el núcleo</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::CoreProfiles</name>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="27"/>
+        <source>Core %1</source>
+        <translation>Núcleo %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreProfiles.cpp" line="36"/>
+        <source>via ed3k</source>
+        <translation>por ed3k</translation>
     </message>
 </context>
 <context>
@@ -2627,62 +2686,102 @@ Otros clientes lo ocultan, pero quien ya lo haya recibido puede conservarlo. Los
 <context>
     <name>qdonkey::TunnelLink</name>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="48"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="57"/>
         <source>The core&apos;s ed3k node could not be reached</source>
         <translation>No se pudo alcanzar el nodo ed3k del núcleo</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="49"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="58"/>
         <source>The core could not be found by its key</source>
         <translation>No se encontró el núcleo por su clave</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="50"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="59"/>
         <source>The core refused the tunnel (not paired?)</source>
         <translation>El núcleo rechazó el túnel (¿no emparejado?)</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="51"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="60"/>
         <source>The tunnel was reset</source>
         <translation>El túnel se restableció</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="52"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="61"/>
         <source>The tunnel was lost</source>
         <translation>Se perdió el túnel</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="53"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="62"/>
         <source>The tunnel closed</source>
         <translation>El túnel se cerró</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="104"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="128"/>
         <source>No ed3k node on this phone</source>
         <translation>No hay nodo ed3k en este teléfono</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="112"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="143"/>
         <source>This build has no ed3k tunnel</source>
         <translation>Esta compilación no tiene túnel ed3k</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="125"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="156"/>
         <source>Bad node ID of the core</source>
         <translation>ID de nodo del núcleo no válido</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="164"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="165"/>
+        <source>Trying the core&apos;s address in this network...</source>
+        <translation>Probando la dirección del núcleo en esta red...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="177"/>
+        <source>Trying the core&apos;s last known addresses...</source>
+        <translation>Probando las últimas direcciones conocidas del núcleo...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="194"/>
+        <source>Core found, connecting to it...</source>
+        <translation>Núcleo encontrado, conectando...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="204"/>
         <source>The core&apos;s ed3k address is unknown</source>
         <translation>Se desconoce la dirección ed3k del núcleo</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="181"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="221"/>
         <source>Tunnel not opened (error %1)</source>
         <translation>Túnel no abierto (error %1)</translation>
     </message>
     <message>
-        <location filename="../src/tunnel/TunnelLink.cpp" line="335"/>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="283"/>
+        <source>Joining the ed3k network (Kad bootstrap)...</source>
+        <translation>Entrando en la red ed3k (arranque de Kad)...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad...</source>
+        <translation>Buscando el núcleo en Kad...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="295"/>
+        <source>Looking the core up in Kad (try %1)...</source>
+        <translation>Buscando el núcleo en Kad (intento %1)...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="314"/>
+        <source>Core not found yet, looking again...</source>
+        <translation>Núcleo aún no encontrado, buscando de nuevo...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="406"/>
+        <source>Core reached, logging in...</source>
+        <translation>Núcleo alcanzado, iniciando sesión...</translation>
+    </message>
+    <message>
+        <location filename="../src/tunnel/TunnelLink.cpp" line="424"/>
         <source>No loopback port for the tunnel</source>
         <translation>No hay puerto local para el túnel</translation>
     </message>

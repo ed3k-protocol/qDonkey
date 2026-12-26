@@ -17,13 +17,25 @@ Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`).
 | Rust targets | `aarch64-linux-android`, `x86_64-linux-android`, `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `x86_64-apple-ios` | `rustup target add ...` |
 | Ninja | Qt's | `~/Qt/Tools/Ninja/ninja` |
 
+## Deploy scripts
+
+`scripts/deploy-ios.sh` and `scripts/deploy-android.sh` build, sign, install and start the app on
+the phone attached by USB. Same options in both: `--device <id>`, `--no-build`, `--log`,
+`--fresh` (wipes the app's data), `--sim` (simulator / emulator, paired with the local core).
+Shared code: `scripts/lib/deploy-common.sh`.
+
+- iPhone: Developer Mode on, unlocked, Apple account in Xcode. Team from the Apple Development
+  certificate, or `QDONKEY_TEAM_ID`. A free team's profile ends after 7 days: deploy again.
+- Android: USB debugging on. Debug key, or `QDONKEY_KEYSTORE` + `QDONKEY_KEYSTORE_PASS`.
+- A phone is not paired by the script: scan the code of Pair Phone in the desktop GUI.
+
 Emulators:
 - Android: AVD `qDonkey_API_37` (Pixel 9, `system-images;android-37.0;google_apis;arm64-v8a`).
-- iOS: the Xcode simulators (iPhone 18 Pro, iOS 27.2): `scripts/qdonkey-run.sh ios`.
+- iOS: the Xcode simulators (iPhone 18 Pro, iOS 27.2): `scripts/deploy-ios.sh --sim`.
 
 ## Android
 
-One step from the eMuleQt root: `scripts/qdonkey-run.sh [android] [--no-build] [--log] [--fresh]`.
+One step for the emulator: `scripts/deploy-android.sh --sim [--no-build] [--log] [--fresh]`.
 It builds, signs, boots the AVD, starts the local core if none listens, and pairs the app with
 `qdonkey://pair?h=10.0.2.2&p=<ipc.port>&t=<first ipc token>`. By hand:
 
@@ -73,7 +85,7 @@ xcodebuild -project build-ios/qDonkey.xcodeproj -scheme qdonkey -sdk iphoneos -c
   (`aarch64-apple-ios-sim` + `x86_64-apple-ios`). With the Xcode generator the link path follows
   `$(EFFECTIVE_PLATFORM_NAME)`.
 
-Simulator (`scripts/qdonkey-run.sh ios` does all of this, pairs with
+Simulator (`scripts/deploy-ios.sh --sim` does all of this, pairs with
 `qdonkey://pair?h=127.0.0.1&...`: the simulator shares the Mac's loopback):
 
 ```sh
@@ -105,3 +117,9 @@ built for iOS 18: a lower deployment target gives "built for newer iOS version" 
 `tst_PairLink` and `tst_Live` are desktop only. On a device, connect to a core and check
 Transfers, a room and the tunnel by hand: turn Wi-Fi off and on, so the race and the tunnel are
 both exercised.
+
+## App icon
+
+The eMule Qt donkey on white, drawn by eMuleQt's `scripts/generate_donkey_icons.py --qdonkey`:
+iOS `platform/ios/Assets.xcassets` (one 1024 px image, no alpha), Android an adaptive icon in
+`platform/android/res/mipmap-*`.

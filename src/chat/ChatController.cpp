@@ -17,6 +17,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QElapsedTimer>
+#include <QHostInfo>
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -28,6 +30,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <variant>
 
 namespace qdonkey {
@@ -51,6 +54,36 @@ constexpr std::uint64_t kPuzzleChunk = 4;
 QString statePath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/chat-rooms.dat");
+}
+
+struct GatewayAddress {
+    QByteArray id;   ///< node ID, 16 bytes
+    QString host;    ///< IP without brackets, or a DNS name
+    quint16 port = 0;
+};
+
+/// "<node ID hex>@host:port"
+std::optional<GatewayAddress> parseGateway(const QString& text)
+{
+    static const QRegularExpression idRe(QStringLiteral("^[0-9a-fA-F]{32}$"));
+    // a last label of digits only is a mistyped IP
+    static const QRegularExpression nameRe(QStringLiteral(
+        "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)*(?![0-9]+$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"),
+        QRegularExpression::CaseInsensitiveOption);
+    const qsizetype at = text.indexOf(u'@');
+    const qsizetype colon = text.lastIndexOf(u':');
+    if (at < 0 || colon <= at || !idRe.match(text.left(at)).hasMatch())
+        return std::nullopt;
+    bool ok = false;
+    const quint16 port = text.mid(colon + 1).toUShort(&ok);
+    QString host = text.mid(at + 1, colon - at - 1);
+    if (host.startsWith(u'[') && host.endsWith(u']'))
+        host = host.mid(1, host.size() - 2);
+    // Qt reads "1.2.3" as 1.2.0.3
+    const bool ip = QHostAddress().setAddress(host) && (host.contains(u':') || host.count(u'.') == 3);
+    if (!ok || port == 0 || !(ip || nameRe.match(host).hasMatch()))
+        return std::nullopt;
+    return GatewayAddress{QByteArray::fromHex(text.left(at).toLatin1()), host, port};
 }
 
 /// "ed3k-admit:<room b32>:<item b32>" as eMuleQt's Ed3kRooms::admitText writes it
@@ -219,12 +252,26 @@ QString ChatController::stateText() const
 {
     switch (m_state) {
     case State::Off: return tr("Off");
-    case State::Connecting: return tr("Connecting to the gateway...");
-    case State::Puzzle: return tr("Creating the account (once, %1 %)").arg(int(m_puzzleProgress * 100));
+    case State::Connecting: return m_step.isEmpty() ? tr("Connecting to the gateway...") : m_step;
+    case State::Puzzle: return tr("Solving the account puzzle (once, about %1 %)").arg(int(m_puzzleProgress * 100));
     case State::Ready: return tr("Connected");
     case State::Down: return m_why.isEmpty() ? tr("Offline, trying again") : tr("Offline: %1").arg(m_why);
     }
     return {};
+}
+
+QString ChatController::puzzleText() const
+{
+    if (m_state != State::Puzzle || m_puzzleExpected <= 0)
+        return {};
+    if (m_puzzleTried <= 0 || m_puzzleMs <= 0)
+        return tr("Measuring this phone's speed...");
+    // each try is a new draw: the usual total, not a countdown
+    const int usual = int(std::ceil(m_puzzleExpected * double(m_puzzleMs) / m_puzzleTried / 1000));
+    const QString time = usual < 90 ? tr("%1 s").arg(std::max(usual, 1)) : tr("%1 min").arg((usual + 30) / 60);
+    return tr("%1 tries in %2 s; usually about %3 tries, %4 on this phone")
+        .arg(QString::number(qint64(m_puzzleTried)), QString::number(m_puzzleMs / 1000),
+             QString::number(qint64(m_puzzleExpected)), time);
 }
 
 void ChatController::setPrivateMessages(bool on)
@@ -263,11 +310,16 @@ QVariantMap ChatController::current() const
     return m_roomRows->byKey(m_current);
 }
 
+QString ChatController::defaultGateway()
+{
+    return QStringLiteral("a8db0dbe8e001957f904256b27d7dadf@ed3k.emule-qt.org:5662");
+}
+
 bool ChatController::setGateway(const QString& text)
 {
 #ifdef QDONKEY_HAVE_PACKMULE
     const QString t = text.trimmed();
-    if (!LeafNode::parseNode(t))
+    if (!parseGateway(t))
         return false;
     if (t != m_gateway) {
         m_gateway = t;
@@ -320,6 +372,7 @@ void ChatController::stop()
     if (!m_started || m_state == State::Off)
         return;
     m_reconnect.stop();
+    QHostInfo::abortHostLookup(std::exchange(m_lookup, -1));
     if (m_puzzleCancel)
         m_puzzleCancel->store(true);
     saveState();
@@ -971,18 +1024,49 @@ bool ChatController::hold(const QString& room, Held& h)
 void ChatController::connectGateway()
 {
 #ifdef QDONKEY_HAVE_PACKMULE
-    const auto node = LeafNode::parseNode(m_gateway);
-    if (!node || !LeafNode::instance().start()) {
+    QHostInfo::abortHostLookup(std::exchange(m_lookup, -1));
+    const auto gw = parseGateway(m_gateway);
+    if (!gw || !LeafNode::instance().start()) {
         setState(State::Down, tr("no gateway"));
         return;
     }
+    m_step.clear();
     setState(State::Connecting);
+    if (QHostAddress ip; ip.setAddress(gw->host)) {
+        dialGateway(gw->id, gw->port, {ip});
+        return;
+    }
+    // a name: again at every dial, the address may have changed
+    m_step = tr("Looking up the gateway's address...");
+    emit stateChanged();
+    m_lookup = QHostInfo::lookupHost(gw->host, this, [this, gw = *gw](const QHostInfo& info) {
+        if (info.lookupId() != m_lookup)
+            return;   // stopped or another gateway since
+        m_lookup = -1;
+        if (info.addresses().isEmpty()) {
+            logWarning(QStringLiteral("chat: gateway %1 not found: %2").arg(gw.host, info.errorString()));
+            setState(State::Down, tr("the gateway's name was not found"));
+            scheduleReconnect();
+            return;
+        }
+        m_step.clear();
+        emit stateChanged();
+        dialGateway(gw.id, gw.port, info.addresses());
+    });
+#endif
+}
+
+void ChatController::dialGateway(const QByteArray& id, quint16 port, const QList<QHostAddress>& ips)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
     ffi::Source s;
-    s.id = node->id;
-    if (node->addr.isV4())
-        s.ep4 = node->addr;
-    else
-        s.ep6 = node->addr;
+    std::copy_n(reinterpret_cast<const std::uint8_t*>(id.constData()), 16, s.id.bytes.begin());
+    for (const QHostAddress& ip : ips) {   // the first of each family
+        const bool v4 = ip.protocol() == QAbstractSocket::IPv4Protocol;
+        auto& ep = v4 ? s.ep4 : s.ep6;
+        if (!ep)
+            ep = LeafNode::parseEndpoint((v4 ? ip.toString() : u'[' + ip.toString() + u']') + u':' + QString::number(port));
+    }
     // ToDo: UnifiedPush endpoint (gwSetPush, gateway.md §5) once the app has a push distributor
     LeafNode::instance().post([this, s](ffi::Engine& e, ffi::Now now) {
         if (auto ok = e.gwConnect(now, s); !ok) {
@@ -991,6 +1075,10 @@ void ChatController::connectGateway()
             scheduleReconnect();
         }
     });
+#else
+    Q_UNUSED(id)
+    Q_UNUSED(port)
+    Q_UNUSED(ips)
 #endif
 }
 
@@ -1015,6 +1103,9 @@ void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint
     }
     logInfo(QStringLiteral("chat: new account, puzzle of %1 bits").arg(bits));
     m_puzzleProgress = 0;
+    m_puzzleTried = 0;
+    m_puzzleMs = 0;
+    m_puzzleExpected = std::ldexp(1.0, int(std::min<quint32>(bits, 60)));
     setState(State::Puzzle);
     auto cancel = std::make_shared<std::atomic<bool>>(false);
     m_puzzleCancel = cancel;
@@ -1024,6 +1115,8 @@ void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint
     QPointer<ChatController> self(this);
     QThread* t = QThread::create([self, cancel, acc, gw, epoch, bits] {
         const double expected = std::ldexp(1.0, int(std::min<quint32>(bits, 60)));
+        QElapsedTimer age;
+        age.start();
         for (std::uint64_t start = 1; !cancel->load(); start += kPuzzleChunk) {
             const auto r = ffi::gwPuzzleSolve(acc, gw, epoch, bits, start, kPuzzleChunk);
             if (cancel->load())
@@ -1039,6 +1132,7 @@ void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint
                         return;
                     }
                     logInfo(QStringLiteral("chat: puzzle solved"));
+                    self->m_step = tr("Puzzle solved, creating the account at the gateway...");
                     self->setState(State::Connecting);
                     LeafNode::instance().post([nonce, epoch](ffi::Engine& e, ffi::Now now) { (void)e.gwSetPuzzle(now, nonce, epoch); });
                 });
@@ -1046,9 +1140,11 @@ void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint
             }
             const double tried = double(start - 1 + kPuzzleChunk);
             const double progress = std::min(0.99, 1.0 - std::exp(-tried / expected));
-            QMetaObject::invokeMethod(self, [self, progress] {
-                if (self && self->m_state == State::Puzzle) {
+            QMetaObject::invokeMethod(self, [self, cancel, progress, tried, ms = age.elapsed()] {
+                if (self && !cancel->load() && self->m_state == State::Puzzle) {
                     self->m_puzzleProgress = progress;
+                    self->m_puzzleTried = tried;
+                    self->m_puzzleMs = ms;
                     emit self->stateChanged();
                 }
             });

@@ -1,10 +1,11 @@
 #pragma once
 
 /// @file PairLink.h
-/// @brief qdonkey://pair?h=HOST&p=PORT&fp=SHA256HEX&t=TOKEN — what eMuleQt's
-///        Options › General › Core › Create Connect Script › Pair Phone shows as QR code.
-///        The ed3k tunnel adds n=NODE&ps=SECRET&u=UDPPORT&e=EP,..&r=NODE@EP,..
-///        (docs/ed3k-tunnel.md).
+/// @brief qdonkey://pair?n=NODE&ps=SECRET&f=FRIENDLINK&s=NODE@EP,..&l=LAN_EP,..&t=TOKEN — what
+///        eMuleQt's Options › General › Core › Pair Phone shows as QR code. No address: the core is
+///        looked up in Kad by f, from the seeds s (docs/ed3k-tunnel.md).
+///        With an address (older desktops, by hand): h=HOST&p=PORT&fp=SHA256HEX&t=TOKEN, the tunnel
+///        adds n=&ps=&u=UDPPORT&e=EP,..&r=NODE@EP,..
 
 #include <QString>
 #include <QStringList>
@@ -15,7 +16,7 @@
 namespace qdonkey {
 
 struct PairLink {
-    QString host;
+    QString host;          ///< empty = none, the core is found in Kad (nodeId and friendLink set)
     uint16_t port = 4712;
     QString fingerprint;   ///< 64 hex lower case, no colons; empty = pin on first connect
     QString token;         ///< empty = ask
@@ -25,6 +26,9 @@ struct PairLink {
     uint16_t udpPort = 0;  ///< core's ed3k port at host (LAN)
     QStringList endpoints; ///< "ip:port", "[v6]:port" public
     QStringList relays;    ///< "<node hex>@ip:port"
+    QString friendLink;    ///< open ed3k:friend link of the core, a credential: never logged
+    QStringList seeds;     ///< Kad contacts to start from, "<node hex>@ip:port"
+    QStringList lan;       ///< the core's private "ip:port"s: a shortcut on the same network
 
     [[nodiscard]] static std::optional<PairLink> parse(const QString& text);
     /// "AB:CD:.." or "abcd.." to 64 hex lower case; empty when not a SHA-256

@@ -20,7 +20,7 @@ namespace qdonkey {
 
 struct CoreProfile {
     QString name;
-    QString host;
+    QString host;          ///< nodeHost() = no address, the core is found in Kad
     uint16_t port = 4712;
     QString token;
     QString fingerprint;   ///< pinned, 64 hex lower case; empty = not yet
@@ -32,7 +32,14 @@ struct CoreProfile {
     QStringList relays;    ///< "<node hex>@ip:port", refreshed on every connect
     QString friendLink;    ///< ed3k:friend of the core: its key, to look it up when all above is stale
     QStringList seeds;     ///< Kad contacts of the core, "<node hex>@ip:port": the leaf's start
+    QStringList lan;       ///< the core's private "ip:port"s (ed3k), refreshed on every connect
     bool tunnelPaired = false;   ///< the core knows this phone's node ID
+
+    /// Stands in for the host of a core without an address: "ed3k-<node ID>"
+    [[nodiscard]] static QString nodeHost(const QString& nodeId) { return QStringLiteral("ed3k-") + nodeId; }
+    [[nodiscard]] static bool isNodeHost(const QString& host);
+    /// @p host for the user: "Core 93a270cd" for a nodeHost()
+    [[nodiscard]] static QString displayHost(const QString& host);
 
     [[nodiscard]] QString key() const;   ///< "host:port"
     [[nodiscard]] QVariantMap toVariant() const;
@@ -56,6 +63,9 @@ public:
 
     /// find(), but the core as saved while a pair link tries another identity
     [[nodiscard]] std::optional<CoreProfile> savedCore(const QString& host, uint16_t port) const;
+
+    /// The saved core of this node ID (never a pair link's trial)
+    [[nodiscard]] std::optional<CoreProfile> savedNode(const QString& nodeId) const;
 
     /// Adds or updates by host:port and makes it the last one used
     void upsert(const CoreProfile& profile);

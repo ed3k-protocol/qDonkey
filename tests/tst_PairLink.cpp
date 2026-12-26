@@ -27,6 +27,8 @@ private slots:
     void asksOnlyForAnotherIdentity_data();
     void asksOnlyForAnotherIdentity();
     void declinedOrReplacedLinkChangesNothing();
+    void withoutAddress();
+    void withoutAddressFindsSavedNode();
 };
 
 void tst_PairLink::fullLink()
@@ -258,6 +260,79 @@ void tst_PairLink::declinedOrReplacedLinkChangesNothing()
     p = profiles.find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->token == QStringLiteral("saved") && p->fingerprint == QString(64, u'a'));
     client.disconnectFromCore();
+    QSettings().clear();
+}
+
+namespace {
+// as eMuleQt's PhonePairDialog::pairLink writes it
+QString addressless(const QString& node, const QString& token)
+{
+    return QStringLiteral("qdonkey://pair?n=") + node + QStringLiteral("&ps=") + QString(32, u'c')
+        + QStringLiteral("&f=ed3k:friend%3Fkey%3Daaaa%26s%3Dbbbb%26dn%3DqDonkey%2520pairing&s=") + node
+        + QStringLiteral("@203.0.113.5:5662,") + node + QStringLiteral("@%5B2001:db8::1%5D:5662&l=192.0.2.9:5662&t=") + token;
+}
+} // namespace
+
+void tst_PairLink::withoutAddress()
+{
+    const QString node(32, u'1');
+    const auto l = PairLink::parse(addressless(node, QStringLiteral("a%26b")));
+    QVERIFY(l);
+    QVERIFY(l->host.isEmpty());
+    QCOMPARE(l->nodeId, node);
+    QCOMPARE(l->token, QStringLiteral("a&b"));
+    QCOMPARE(l->friendLink, QStringLiteral("ed3k:friend?key=aaaa&s=bbbb&dn=qDonkey%20pairing"));
+    QCOMPARE(l->seeds, (QStringList{node + QStringLiteral("@203.0.113.5:5662"), node + QStringLiteral("@[2001:db8::1]:5662")}));
+    QCOMPARE(l->lan, QStringList{QStringLiteral("192.0.2.9:5662")});
+    // nothing that finds the core
+    QVERIFY(!PairLink::parse(QStringLiteral("qdonkey://pair?t=x&n=") + node));
+    QVERIFY(!PairLink::parse(QStringLiteral("qdonkey://pair?t=x&f=ed3k:friend%3Fkey%3Da")));
+
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles;
+    CoreClient client(&profiles);
+    QVERIFY(client.connectPairLink(addressless(node, QStringLiteral("new"))));
+    QVERIFY(client.pairQuestion().isEmpty());
+    client.disconnectFromCore();
+    QCOMPARE(client.host(), CoreProfile::nodeHost(node));
+    QCOMPARE(client.displayHost(), QStringLiteral("Core 11111111"));
+    const auto p = CoreProfiles().find(CoreProfile::nodeHost(node), 4712);   // as after a restart
+    QVERIFY(p);
+    QCOMPARE(p->token, QStringLiteral("new"));
+    QCOMPARE(p->nodeId, node);
+    QCOMPARE(p->friendLink, l->friendLink);
+    QCOMPARE(p->seeds, l->seeds);
+    QCOMPARE(p->lan, l->lan);
+    QSettings().clear();
+}
+
+// the core is saved with an address already: no second entry, and what is known of it stays
+void tst_PairLink::withoutAddressFindsSavedNode()
+{
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    const QString node(32, u'1');
+    CoreProfiles profiles;
+    CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
+                     .fingerprint = QString(64, u'a')};
+    profiles.upsert(core);
+    core.nodeId = node;
+    core.endpoints = {QStringLiteral("203.0.113.7:5662")};
+    profiles.setTunnel(core);
+    CoreClient client(&profiles);
+    QVERIFY(client.connectPairLink(addressless(node, QStringLiteral("new"))));
+    QVERIFY(client.pairQuestion().isEmpty());
+    QCOMPARE(profiles.profiles().size(), 1);
+    auto p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->token == QStringLiteral("new") && p->endpoints == core.endpoints);
+    QCOMPARE(p->fingerprint, core.fingerprint);
+    // never logged in: as saved
+    client.disconnectFromCore();
+    p = profiles.find(QStringLiteral("127.0.0.1"), 1);
+    QVERIFY(p && p->token == core.token && p->friendLink.isEmpty());
     QSettings().clear();
 }
 

@@ -151,7 +151,9 @@ bool LeafNode::isRunning() const
 
 void LeafNode::stop()
 {
-    m_kadStarted = false;
+    m_kadUp = false;
+    m_nodeId.clear();   // read again with the seed: a pair proof names it
+    m_nodeKey.clear();
     m_timer.stop();
     m_engine.reset();
     m_posted.clear();
@@ -196,7 +198,8 @@ QByteArray LeafNode::keyOfFriendLink(const QString& link)
 
 void LeafNode::bootstrapKad(const QStringList& nodes)
 {
-    if (!start() || m_kadStarted)
+    // was: once per run, so dead seeds were never replaced by newer ones
+    if (!start() || m_kadUp)
         return;
     std::vector<ffi::Node> list;
     for (const QString& n : nodes)
@@ -204,7 +207,6 @@ void LeafNode::bootstrapKad(const QStringList& nodes)
             list.push_back(*node);
     if (list.empty())
         return;
-    m_kadStarted = true;
     logInfo(QStringLiteral("ed3k leaf: Kad from %1 nodes of the core").arg(list.size()));
     post([list](ffi::Engine& e, ffi::Now t) {
         (void)e.contactsLoaded(t);
@@ -344,6 +346,8 @@ void LeafNode::pump()
                 if (!ev || !*ev)
                     break;
                 busy = true;
+                if (const auto* up = std::get_if<ffi::event::KadBootstrapped>(&(*ev)->event); up && up->contacts > 0)
+                    m_kadUp = true;
                 if ((*ev)->key == ffi::KeyKind::Gateway)
                     emit gatewayEvent((*ev)->event);
                 else

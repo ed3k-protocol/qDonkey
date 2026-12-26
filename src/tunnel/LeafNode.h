@@ -51,8 +51,10 @@ public:
     [[nodiscard]] QByteArray nodeKey();
     /// The key of an `ed3k:friend?key=<base32>` link; empty when malformed
     [[nodiscard]] static QByteArray keyOfFriendLink(const QString& link);
-    /// Kad from these nodes, once per run ("<node hex>@ip:port"); then lookups work
+    /// Kad from these nodes ("<node hex>@ip:port") unless it is up; then lookups work
     void bootstrapKad(const QStringList& nodes);
+    /// The routing table has contacts
+    [[nodiscard]] bool isKadUp() const { return m_kadUp; }
     /// "<node hex>@ip:port" → node; nullopt when malformed
     [[nodiscard]] static std::optional<::ed3k::Node> parseNode(const QString& text);
     /// "ip:port" or "[v6]:port"
@@ -94,7 +96,7 @@ private:
     bool m_pumpAgain = false;
     QByteArray m_nodeId;
     QByteArray m_nodeKey;
-    bool m_kadStarted = false;   ///< this run
+    bool m_kadUp = false;   ///< this run
     bool m_chatWanted = false;
     QByteArray m_network;   ///< a secret of a named network: never logged
 };

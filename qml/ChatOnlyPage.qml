@@ -88,10 +88,41 @@ Page {
                 anchors.fill: parent
                 spacing: 0
 
-                ProgressBar {
-                    visible: Chat.state === Chat.Puzzle
-                    value: Chat.puzzleProgress
+                // what happens until the gateway is ready; the puzzle's bar is an estimate
+                ColumnLayout {
+                    visible: Chat.gateway.length > 0 && Chat.state !== Chat.Off && Chat.state !== Chat.Ready
+                    spacing: 6
                     Layout.fillWidth: true
+                    Layout.margins: 16
+                    RowLayout {
+                        spacing: 10
+                        BusyIndicator {
+                            visible: Chat.state === Chat.Connecting || Chat.state === Chat.Puzzle
+                            running: visible
+                            Layout.preferredHeight: 28
+                            Layout.preferredWidth: 28
+                        }
+                        Label {
+                            text: Chat.stateText
+                            textFormat: Text.PlainText
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                    ProgressBar {
+                        visible: Chat.state === Chat.Puzzle
+                        value: Chat.puzzleProgress
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        visible: text.length > 0
+                        text: Chat.puzzleText
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        opacity: 0.7
+                        Layout.fillWidth: true
+                    }
                 }
 
                 // no packmule in this build, or no gateway yet: what this is and how to start
@@ -123,9 +154,17 @@ Page {
                     TextField {
                         id: setupGateway
                         visible: Chat.available
+                        text: Chat.defaultGateway
                         placeholderText: "0123…cdef@203.0.113.5:5662"
                         inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                         Layout.fillWidth: true
+                    }
+                    Button {
+                        visible: Chat.available
+                        flat: true
+                        text: qsTr("Restore Default Gateway")
+                        enabled: setupGateway.text.trim() !== Chat.defaultGateway
+                        onClicked: setupGateway.text = Chat.defaultGateway
                     }
                     TextField {
                         id: setupNick
@@ -295,6 +334,12 @@ Page {
                 placeholderText: qsTr("node ID@address:port")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 Layout.fillWidth: true
+            }
+            Button {
+                flat: true
+                text: qsTr("Restore Default Gateway")
+                enabled: gatewayField.text.trim() !== Chat.defaultGateway
+                onClicked: gatewayField.text = Chat.defaultGateway
             }
             Label {
                 text: qsTr("Another gateway takes the rooms over; a new account there solves the puzzle again.")

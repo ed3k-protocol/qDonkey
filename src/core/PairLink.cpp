@@ -20,8 +20,6 @@ std::optional<PairLink> PairLink::parse(const QString& text)
     link.host = value(QStringLiteral("h")).trimmed();
     if (link.host.startsWith(u'[') && link.host.endsWith(u']'))
         link.host = link.host.mid(1, link.host.size() - 2);
-    if (link.host.isEmpty())
-        return std::nullopt;
     bool ok = false;
     const int port = value(QStringLiteral("p")).toInt(&ok);
     if (ok && port > 0 && port < 65536)
@@ -46,7 +44,14 @@ std::optional<PairLink> PairLink::parse(const QString& text)
         };
         link.endpoints = list(QStringLiteral("e"));
         link.relays = list(QStringLiteral("r"));
+        link.seeds = list(QStringLiteral("s"));
+        link.lan = list(QStringLiteral("l"));
+        if (const QString f = value(QStringLiteral("f")).trimmed(); f.startsWith(u"ed3k:friend?", Qt::CaseInsensitive))
+            link.friendLink = f;
     }
+    // no address: only what finds it in Kad will do
+    if (link.host.isEmpty() && (link.nodeId.isEmpty() || link.friendLink.isEmpty()))
+        return std::nullopt;
     return link;
 }
 

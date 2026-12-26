@@ -54,6 +54,15 @@ Page {
                         }
                     }
                     Label {
+                        visible: text.length > 0
+                        text: Core.stepText
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        opacity: 0.7
+                        Layout.fillWidth: true
+                    }
+                    Label {
                         visible: Core.state === Core.CertMismatch
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -103,7 +112,7 @@ Page {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    text: modelData.name + "  —  " + modelData.host + ":" + modelData.port
+                    text: modelData.name + "  —  " + modelData.address
                     // the host may come from a pair link: never markup
                     contentItem: Label {
                         text: coreItem.text
@@ -124,7 +133,7 @@ Page {
                 Layout.topMargin: 8
             }
             Label {
-                text: qsTr("On the computer: eMule Qt › Options › General › Core › Create Connect Script › Pair Phone. "
+                text: qsTr("On the computer: eMule Qt › Options › General › Core › Pair Phone. "
                            + "Scan the QR code, paste the link, or enter the address by hand.")
                 wrapMode: Text.WordWrap
                 opacity: 0.75
@@ -206,8 +215,9 @@ Page {
             }
 
             Label {
-                text: qsTr("Not at home? The core must be reachable: same Wi-Fi, a VPN such as "
-                           + "Tailscale or WireGuard on both devices, or a forwarded port.")
+                text: qsTr("Not at home? A paired core is found through the ed3k network. With an address entered "
+                           + "by hand it must be reachable: same Wi-Fi, a VPN such as Tailscale or "
+                           + "WireGuard on both devices, or a forwarded port.")
                 wrapMode: Text.WordWrap
                 opacity: 0.6
                 font.pixelSize: 12

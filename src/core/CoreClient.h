@@ -39,7 +39,10 @@ class CoreClient : public QObject, public QmlInstance<CoreClient> {
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(bool connected READ isConnected NOTIFY stateChanged)
     Q_PROPERTY(QString stateText READ stateText NOTIFY stateChanged)
-    Q_PROPERTY(QString host READ host NOTIFY stateChanged)
+    /// What the ed3k way does right now while connecting (Kad bootstrap, look, dial); empty else
+    Q_PROPERTY(QString stepText READ stepText NOTIFY stateChanged)
+    /// for the user: a core without an address has a made-up host
+    Q_PROPERTY(QString host READ displayHost NOTIFY stateChanged)
     Q_PROPERTY(int port READ port NOTIFY stateChanged)
     Q_PROPERTY(QString coreVersion READ coreVersion NOTIFY stateChanged)
     Q_PROPERTY(bool coreLoading READ coreLoading NOTIFY coreLoadingChanged)
@@ -61,7 +64,9 @@ public:
     [[nodiscard]] State state() const { return m_state; }
     [[nodiscard]] bool isConnected() const { return m_state == State::Connected; }
     [[nodiscard]] QString stateText() const;
+    [[nodiscard]] QString stepText() const;
     [[nodiscard]] QString host() const { return m_host; }
+    [[nodiscard]] QString displayHost() const;
     [[nodiscard]] int port() const { return m_port; }
     [[nodiscard]] QString coreVersion() const { return m_coreVersion; }
     [[nodiscard]] bool coreLoading() const { return m_coreLoading; }

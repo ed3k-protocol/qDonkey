@@ -103,6 +103,8 @@ if(IOS)
     # power saver, notifications, Keychain, share sheet, app refresh: Objective-C++
     enable_language(OBJCXX)
     list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform_ios.mm)
+    # was: no ARC, every Keychain read and most Objective-C objects there leaked
+    set_source_files_properties(src/platform/Platform_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 else()
     list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform.cpp)
 endif()
@@ -188,7 +190,12 @@ if(APPLE AND NOT IOS)
 endif()
 if(IOS)
     set_target_properties(qdonkey PROPERTIES
-        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist.in")
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist.in"
+        XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon")
+    # app icon: eMuleQt scripts/generate_donkey_icons.py --qdonkey (Android: platform/android/res)
+    set(_assets "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Assets.xcassets")
+    target_sources(qdonkey PRIVATE "${_assets}")
+    set_source_files_properties("${_assets}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     # the player: Qt Multimedia's FFmpeg plugin needs the FFmpeg frameworks of the kit embedded
     qt_add_ios_ffmpeg_libraries(qdonkey)
 endif()
