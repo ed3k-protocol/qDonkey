@@ -227,7 +227,7 @@ Qt Quick fits this app.
 - APK/IPA around 30–40 MB.
 - Native glue is needed for share sheets, push and document hand-off (QR scanning: ZXing-C++ on
   QtMultimedia frames; notifications and the power saver: `src/platform`).
-- **Licence:** a GPL app on Apple's App Store has a known conflict (the VLC case). Qt under LGPL on iOS links statically, which requires offering relinking. This needs a decision (commercial Qt, or dual-licensed app code) before an App Store release; Android and F-Droid are fine.
+- **Licence:** qDonkey is AGPL-3.0-or-later, like packmule. A (A)GPL app on Apple's App Store has a known conflict (the VLC case). Qt under LGPL on iOS links statically, which requires offering relinking. This needs a decision (commercial Qt, or dual-licensed app code) before an App Store release; Android and F-Droid are fine.
 
 **Alternatives:**
 - **Flutter + flutter_rust_bridge:** best if chat-only becomes the main product, since it binds packmule directly. The CBOR IPC client would be rewritten in Dart.

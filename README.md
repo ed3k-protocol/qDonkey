@@ -1,6 +1,6 @@
 # qDonkey
 
-[![Mobile builds](https://github.com/ed3k-protocol/qDonkey/actions/workflows/mobile.yml/badge.svg)](https://github.com/ed3k-protocol/qDonkey/actions/workflows/mobile.yml) ![Platforms](https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue)
+[![Mobile builds](https://github.com/ed3k-protocol/qDonkey/actions/workflows/mobile.yml/badge.svg)](https://github.com/ed3k-protocol/qDonkey/actions/workflows/mobile.yml) [![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE) ![Platforms](https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue)
 
 **qDonkey** is the phone app for [eMule Qt](https://github.com/ModderMule/emule-qt): control your own core from anywhere, stream its files, and chat in **ed3k** rooms, with or without a core. Built with **Qt 6** and **C++23** for iOS and Android.
 
@@ -70,6 +70,10 @@ cmake --build build
 `<kit>` is `macos`, `gcc_64` or `msvc2022_64` (on Windows in a Visual Studio developer prompt). Only macOS is tested regularly.
 
 Tool versions, signing and traps: [docs/mobile-builds.md](docs/mobile-builds.md). How it works: [docs/architecture.md](docs/architecture.md).
+
+## License
+
+AGPL-3.0-or-later, see [LICENSE](LICENSE).
 
 ---
 
