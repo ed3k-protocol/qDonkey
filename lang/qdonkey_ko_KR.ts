@@ -60,7 +60,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="90" />
-        <location filename="../qml/ChatOnlyPage.qml" line="195" />
+        <location filename="../qml/ChatOnlyPage.qml" line="200" />
         <source>Connect</source>
         <translation>연결</translation>
     </message>
@@ -81,7 +81,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="175" />
-        <location filename="../qml/ChatOnlyPage.qml" line="363" />
+        <location filename="../qml/ChatOnlyPage.qml" line="368" />
         <source>Restore Default Gateway</source>
         <translation>기본 게이트웨이 복원</translation>
     </message>
@@ -91,110 +91,110 @@
         <translation>내 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="202" />
+        <location filename="../qml/ChatOnlyPage.qml" line="207" />
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>게이트웨이 주소가 아닙니다: 노드 ID (16진수 32자)@주소:포트</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="207" />
+        <location filename="../qml/ChatOnlyPage.qml" line="212" />
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>새 계정은 한 번 퍼즐을 풉니다. 몇 분 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="241" />
+        <location filename="../qml/ChatOnlyPage.qml" line="246" />
         <source>banned</source>
         <translation>차단됨</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="242" />
+        <location filename="../qml/ChatOnlyPage.qml" line="247" />
         <source>not admitted yet</source>
         <translation>아직 승인되지 않음</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="243" />
+        <location filename="../qml/ChatOnlyPage.qml" line="248" />
         <source>waiting for the room key</source>
         <translation>방 키를 기다리는 중</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="244" />
+        <location filename="../qml/ChatOnlyPage.qml" line="249" />
         <source>Loading room data...</source>
         <translation>방 데이터를 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="245" />
+        <location filename="../qml/ChatOnlyPage.qml" line="250" />
         <source>not reached yet</source>
         <translation>아직 연결되지 않음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="255" />
+        <location filename="../qml/ChatOnlyPage.qml" line="260" />
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="271" />
+        <location filename="../qml/ChatOnlyPage.qml" line="276" />
         <source>Export Identity...</source>
         <translation>신원 내보내기...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="289" />
+        <location filename="../qml/ChatOnlyPage.qml" line="294" />
         <source>Join Room</source>
         <translation>방 참여</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="301" />
-        <location filename="../qml/ChatOnlyPage.qml" line="341" />
+        <location filename="../qml/ChatOnlyPage.qml" line="306" />
+        <location filename="../qml/ChatOnlyPage.qml" line="346" />
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="303" />
+        <location filename="../qml/ChatOnlyPage.qml" line="308" />
         <source>A closed room also needs an admit code from a moderator: join first, then send your member key (room menu).</source>
         <translation>비공개 방은 운영자의 입장 코드도 필요합니다. 먼저 참여한 뒤 멤버 키를 보내세요(방 메뉴).</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310" />
+        <location filename="../qml/ChatOnlyPage.qml" line="315" />
         <source>Your nick in this room</source>
         <translation>이 방에서 사용할 닉네임</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="313" />
+        <location filename="../qml/ChatOnlyPage.qml" line="318" />
         <source>Admit code (closed room, optional)</source>
         <translation>입장 코드 (비공개 방, 선택)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="324" />
+        <location filename="../qml/ChatOnlyPage.qml" line="329" />
         <source>Admit Code</source>
         <translation>입장 코드</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="331" />
+        <location filename="../qml/ChatOnlyPage.qml" line="336" />
         <source>Paste the admit code a moderator gave you:</source>
         <translation>운영자에게 받은 입장 코드를 붙여넣으세요:</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="349" />
+        <location filename="../qml/ChatOnlyPage.qml" line="354" />
         <source>Room Gateway</source>
         <translation>방 게이트웨이</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="357" />
+        <location filename="../qml/ChatOnlyPage.qml" line="362" />
         <source>node ID@address:port</source>
         <translation>노드 ID@주소:포트</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="368" />
+        <location filename="../qml/ChatOnlyPage.qml" line="373" />
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>다른 게이트웨이가 방을 넘겨받습니다. 그곳의 새 계정은 퍼즐을 다시 풉니다.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="378" />
+        <location filename="../qml/ChatOnlyPage.qml" line="383" />
         <source>Not a gateway address</source>
         <translation>게이트웨이 주소가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="387" />
+        <location filename="../qml/ChatOnlyPage.qml" line="392" />
         <source>Nick for New Rooms</source>
         <translation>새 방의 닉네임</translation>
     </message>
@@ -1220,6 +1220,11 @@
         <location filename="../qml/components/IdentityImportDialog.qml" line="120" />
         <source>replaces the identity this phone has there</source>
         <translation>이 휴대폰이 그곳에서 쓰는 신원을 대체함</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/IdentityImportDialog.qml" line="121" />
+        <source>already on this phone, sets your nick to %1</source>
+        <translation>이 휴대폰에 이미 있음, 닉네임을 %1(으)로 바꿉니다</translation>
     </message>
 </context>
 <context>
@@ -2711,7 +2716,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="440" />
-        <location filename="../src/chat/ChatController.cpp" line="766" />
+        <location filename="../src/chat/ChatController.cpp" line="770" />
         <source>No ed3k node on this phone</source>
         <translation>이 휴대폰에 ed3k 노드가 없습니다</translation>
     </message>
@@ -2759,87 +2764,87 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>%1(비공개)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="795" />
+        <location filename="../src/chat/ChatController.cpp" line="809" />
         <source>%1 was not imported: %2</source>
         <translation>%1을(를) 가져오지 못했습니다: %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="820" />
+        <location filename="../src/chat/ChatController.cpp" line="838" />
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>방 신원 %n개를 가져왔습니다: 채팅 전용 참조</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="853" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="752" />
-        <location filename="../src/chat/ChatController.cpp" line="853" />
-        <location filename="../src/chat/ChatController.cpp" line="956" />
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="755" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
+        <location filename="../src/chat/ChatController.cpp" line="974" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>Room</source>
         <translation>방</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="857" />
+        <location filename="../src/chat/ChatController.cpp" line="875" />
         <source>Gateway: %1</source>
         <translation>게이트웨이: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="862" />
+        <location filename="../src/chat/ChatController.cpp" line="880" />
         <source>the gateway dropped the account</source>
         <translation>게이트웨이가 계정을 삭제했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>%1: you were banned</source>
         <translation>%1: 차단되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1166" />
+        <location filename="../src/chat/ChatController.cpp" line="1184" />
         <source>A room was not held: %1</source>
         <translation>방이 유지되지 않았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1183" />
+        <location filename="../src/chat/ChatController.cpp" line="1201" />
         <source>no gateway</source>
         <translation>게이트웨이 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1193" />
+        <location filename="../src/chat/ChatController.cpp" line="1211" />
         <source>Looking up the gateway's address...</source>
         <translation>게이트웨이 주소를 찾는 중...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1201" />
+        <location filename="../src/chat/ChatController.cpp" line="1219" />
         <source>the gateway's name was not found</source>
         <translation>게이트웨이 이름을 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1257" />
+        <location filename="../src/chat/ChatController.cpp" line="1275" />
         <source>no node key</source>
         <translation>노드 키 없음</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1287" />
+        <location filename="../src/chat/ChatController.cpp" line="1305" />
         <source>the account puzzle failed</source>
         <translation>계정 퍼즐에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1291" />
+        <location filename="../src/chat/ChatController.cpp" line="1309" />
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>퍼즐을 풀었습니다. 게이트웨이에 계정을 만드는 중...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1440" />
+        <location filename="../src/chat/ChatController.cpp" line="1458" />
         <source>Too late to change this message</source>
         <translation>이 메시지를 변경하기에는 너무 늦었습니다</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1441" />
+        <location filename="../src/chat/ChatController.cpp" line="1459" />
         <source>Not changed: %1</source>
         <translation>변경되지 않음: %1</translation>
     </message>

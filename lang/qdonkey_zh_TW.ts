@@ -60,7 +60,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="90" />
-        <location filename="../qml/ChatOnlyPage.qml" line="195" />
+        <location filename="../qml/ChatOnlyPage.qml" line="200" />
         <source>Connect</source>
         <translation>連線</translation>
     </message>
@@ -81,7 +81,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="175" />
-        <location filename="../qml/ChatOnlyPage.qml" line="363" />
+        <location filename="../qml/ChatOnlyPage.qml" line="368" />
         <source>Restore Default Gateway</source>
         <translation>還原預設閘道</translation>
     </message>
@@ -91,110 +91,110 @@
         <translation>你的暱稱</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="202" />
+        <location filename="../qml/ChatOnlyPage.qml" line="207" />
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>不是閘道位址：節點 ID（32 位十六進位）@位址:連接埠</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="207" />
+        <location filename="../qml/ChatOnlyPage.qml" line="212" />
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>新帳戶只需解一次謎題，需要幾分鐘。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="241" />
+        <location filename="../qml/ChatOnlyPage.qml" line="246" />
         <source>banned</source>
         <translation>已封鎖</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="242" />
+        <location filename="../qml/ChatOnlyPage.qml" line="247" />
         <source>not admitted yet</source>
         <translation>尚未准入</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="243" />
+        <location filename="../qml/ChatOnlyPage.qml" line="248" />
         <source>waiting for the room key</source>
         <translation>等待聊天室金鑰</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="244" />
+        <location filename="../qml/ChatOnlyPage.qml" line="249" />
         <source>Loading room data...</source>
         <translation>正在載入房間資料...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="245" />
+        <location filename="../qml/ChatOnlyPage.qml" line="250" />
         <source>not reached yet</source>
         <translation>尚未連通</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="255" />
+        <location filename="../qml/ChatOnlyPage.qml" line="260" />
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n 位成員</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="271" />
+        <location filename="../qml/ChatOnlyPage.qml" line="276" />
         <source>Export Identity...</source>
         <translation>匯出身分...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="289" />
+        <location filename="../qml/ChatOnlyPage.qml" line="294" />
         <source>Join Room</source>
         <translation>加入聊天室</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="301" />
-        <location filename="../qml/ChatOnlyPage.qml" line="341" />
+        <location filename="../qml/ChatOnlyPage.qml" line="306" />
+        <location filename="../qml/ChatOnlyPage.qml" line="346" />
         <source>Paste</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="303" />
+        <location filename="../qml/ChatOnlyPage.qml" line="308" />
         <source>A closed room also needs an admit code from a moderator: join first, then send your member key (room menu).</source>
         <translation>封閉房間還需要管理員提供的准入碼：請先加入，再傳送您的成員金鑰（房間選單）。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310" />
+        <location filename="../qml/ChatOnlyPage.qml" line="315" />
         <source>Your nick in this room</source>
         <translation>你在此聊天室的暱稱</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="313" />
+        <location filename="../qml/ChatOnlyPage.qml" line="318" />
         <source>Admit code (closed room, optional)</source>
         <translation>准入碼（封閉聊天室，選填）</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="324" />
+        <location filename="../qml/ChatOnlyPage.qml" line="329" />
         <source>Admit Code</source>
         <translation>准入碼</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="331" />
+        <location filename="../qml/ChatOnlyPage.qml" line="336" />
         <source>Paste the admit code a moderator gave you:</source>
         <translation>貼上版主給你的准入碼：</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="349" />
+        <location filename="../qml/ChatOnlyPage.qml" line="354" />
         <source>Room Gateway</source>
         <translation>聊天室閘道</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="357" />
+        <location filename="../qml/ChatOnlyPage.qml" line="362" />
         <source>node ID@address:port</source>
         <translation>節點 ID@位址:連接埠</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="368" />
+        <location filename="../qml/ChatOnlyPage.qml" line="373" />
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>另一個閘道將接管聊天室；在那裡的新帳戶需要重新解謎題。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="378" />
+        <location filename="../qml/ChatOnlyPage.qml" line="383" />
         <source>Not a gateway address</source>
         <translation>不是閘道位址</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="387" />
+        <location filename="../qml/ChatOnlyPage.qml" line="392" />
         <source>Nick for New Rooms</source>
         <translation>新聊天室的暱稱</translation>
     </message>
@@ -1220,6 +1220,11 @@
         <location filename="../qml/components/IdentityImportDialog.qml" line="120" />
         <source>replaces the identity this phone has there</source>
         <translation>將取代此手機在那裡的身分</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/IdentityImportDialog.qml" line="121" />
+        <source>already on this phone, sets your nick to %1</source>
+        <translation>已在此手機上，會將你的暱稱設為 %1</translation>
     </message>
 </context>
 <context>
@@ -2711,7 +2716,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="440" />
-        <location filename="../src/chat/ChatController.cpp" line="766" />
+        <location filename="../src/chat/ChatController.cpp" line="770" />
         <source>No ed3k node on this phone</source>
         <translation>此手機上沒有 ed3k 節點</translation>
     </message>
@@ -2759,87 +2764,87 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>%1(私聊)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="795" />
+        <location filename="../src/chat/ChatController.cpp" line="809" />
         <source>%1 was not imported: %2</source>
         <translation>%1 未匯入：%2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="820" />
+        <location filename="../src/chat/ChatController.cpp" line="838" />
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>已匯入 %n 個聊天室身分：見「僅聊天」</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="853" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="752" />
-        <location filename="../src/chat/ChatController.cpp" line="853" />
-        <location filename="../src/chat/ChatController.cpp" line="956" />
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="755" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
+        <location filename="../src/chat/ChatController.cpp" line="974" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>Room</source>
         <translation>聊天室</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="857" />
+        <location filename="../src/chat/ChatController.cpp" line="875" />
         <source>Gateway: %1</source>
         <translation>閘道：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="862" />
+        <location filename="../src/chat/ChatController.cpp" line="880" />
         <source>the gateway dropped the account</source>
         <translation>閘道已刪除該帳戶</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>%1: you were banned</source>
         <translation>%1：你已被封鎖</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1166" />
+        <location filename="../src/chat/ChatController.cpp" line="1184" />
         <source>A room was not held: %1</source>
         <translation>聊天室未能保持：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1183" />
+        <location filename="../src/chat/ChatController.cpp" line="1201" />
         <source>no gateway</source>
         <translation>沒有閘道</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1193" />
+        <location filename="../src/chat/ChatController.cpp" line="1211" />
         <source>Looking up the gateway's address...</source>
         <translation>正在查詢閘道位址...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1201" />
+        <location filename="../src/chat/ChatController.cpp" line="1219" />
         <source>the gateway's name was not found</source>
         <translation>找不到閘道名稱</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1257" />
+        <location filename="../src/chat/ChatController.cpp" line="1275" />
         <source>no node key</source>
         <translation>沒有節點金鑰</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1287" />
+        <location filename="../src/chat/ChatController.cpp" line="1305" />
         <source>the account puzzle failed</source>
         <translation>帳戶謎題失敗</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1291" />
+        <location filename="../src/chat/ChatController.cpp" line="1309" />
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>謎題已解開，正在閘道上建立帳戶...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1440" />
+        <location filename="../src/chat/ChatController.cpp" line="1458" />
         <source>Too late to change this message</source>
         <translation>已超過可變更此訊息的時間</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1441" />
+        <location filename="../src/chat/ChatController.cpp" line="1459" />
         <source>Not changed: %1</source>
         <translation>未變更：%1</translation>
     </message>

@@ -747,13 +747,17 @@ QVariantList ChatController::readIdentities(const QString& text) const
         if (!id)
             continue;
         const auto it = m_rooms.constFind(heldRoom(id->link));
+        // held already, but by another name here; one scanned alone also sets the chosen nick
+        const bool renames = !id->nick.isEmpty() && it != m_rooms.cend()
+            && (it->nick != id->nick || (codes.size() == 1 && m_nick != id->nick));
         out.append(QVariantMap{
             {QStringLiteral("code"), code},
             {QStringLiteral("title"), id->title.isEmpty() ? tr("Room") : id->title},
             {QStringLiteral("nick"), id->nick},
             {QStringLiteral("private"), id->isPrivate()},
             {QStringLiteral("state"), it == m_rooms.cend() ? QStringLiteral("new")
-                                      : it->seed == id->seed ? QStringLiteral("same") : QStringLiteral("other")},
+                                      : it->seed != id->seed ? QStringLiteral("other")
+                                      : renames ? QStringLiteral("nick") : QStringLiteral("same")},
         });
     }
     return out;
@@ -768,6 +772,7 @@ void ChatController::importIdentities(const QStringList& codes)
     }
     LeafNode::instance().post([this, codes](ffi::Engine& e, ffi::Now now) {
         int taken = 0;
+        QString chosen;   // the first identity's nick becomes the chosen one
         for (const QString& code : codes) {
             const auto id = eMule::RoomIdentity::fromCode(code);
             if (!id)
@@ -776,8 +781,17 @@ void ChatController::importIdentities(const QStringList& codes)
             const QString nick = !id->nick.isEmpty() ? id->nick : m_nick;
             // a room is held under one member key: the old one's hold ends first
             if (!old.isEmpty()) {
-                if (m_rooms.value(old).seed == id->seed)
+                if (Held& held = m_rooms[old]; held.seed == id->seed) {
+                    if (chosen.isEmpty())
+                        chosen = id->nick;
+                    if (held.nick != nick) {
+                        held.nick = nick;
+                        hold(old, held);   // holding again changes the nick
+                        updateRoomRow(old);
+                    }
+                    ++taken;
                     continue;
+                }
                 std::array<std::uint8_t, 16> r{};
                 const QByteArray raw = QByteArray::fromHex(old.toLatin1());
                 std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::min<qsizetype>(raw.size(), 16), r.begin());
@@ -811,10 +825,14 @@ void ChatController::importIdentities(const QStringList& codes)
                 open(hex);
             updateRoomRow(hex);
             logInfo(QStringLiteral("chat: room %1: identity imported").arg(hex.left(8)));
+            if (chosen.isEmpty())
+                chosen = id->nick;
             ++taken;
         }
         if (taken == 0)
             return;
+        if (!chosen.isEmpty())
+            setNick(chosen);
         saveRooms();
         m_stateDirty = true;
         emit notice(tr("%n room identity(s) imported: see Chat Only", nullptr, taken));

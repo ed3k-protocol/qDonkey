@@ -62,7 +62,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="90" />
-        <location filename="../qml/ChatOnlyPage.qml" line="195" />
+        <location filename="../qml/ChatOnlyPage.qml" line="200" />
         <source>Connect</source>
         <translation>Połącz</translation>
     </message>
@@ -83,7 +83,7 @@
     </message>
     <message>
         <location filename="../qml/ChatOnlyPage.qml" line="175" />
-        <location filename="../qml/ChatOnlyPage.qml" line="363" />
+        <location filename="../qml/ChatOnlyPage.qml" line="368" />
         <source>Restore Default Gateway</source>
         <translation>Przywróć domyślną bramę</translation>
     </message>
@@ -93,42 +93,42 @@
         <translation>Twój nick</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="202" />
+        <location filename="../qml/ChatOnlyPage.qml" line="207" />
         <source>Not a gateway address: node ID (32 hex)@address:port</source>
         <translation>To nie jest adres bramki: ID węzła (32 hex)@adres:port</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="207" />
+        <location filename="../qml/ChatOnlyPage.qml" line="212" />
         <source>A new account solves a puzzle once; that takes a few minutes.</source>
         <translation>Nowe konto raz rozwiązuje zagadkę; trwa to kilka minut.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="241" />
+        <location filename="../qml/ChatOnlyPage.qml" line="246" />
         <source>banned</source>
         <translation>zbanowany</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="242" />
+        <location filename="../qml/ChatOnlyPage.qml" line="247" />
         <source>not admitted yet</source>
         <translation>jeszcze niedopuszczony</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="243" />
+        <location filename="../qml/ChatOnlyPage.qml" line="248" />
         <source>waiting for the room key</source>
         <translation>czeka na klucz pokoju</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="244" />
+        <location filename="../qml/ChatOnlyPage.qml" line="249" />
         <source>Loading room data...</source>
         <translation>Wczytywanie danych pokoju...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="245" />
+        <location filename="../qml/ChatOnlyPage.qml" line="250" />
         <source>not reached yet</source>
         <translation>jeszcze nieosiągnięty</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ChatOnlyPage.qml" line="255" />
+        <location filename="../qml/ChatOnlyPage.qml" line="260" />
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n członek</numerusform>
@@ -137,68 +137,68 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="271" />
+        <location filename="../qml/ChatOnlyPage.qml" line="276" />
         <source>Export Identity...</source>
         <translation>Eksportuj tożsamość...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="289" />
+        <location filename="../qml/ChatOnlyPage.qml" line="294" />
         <source>Join Room</source>
         <translation>Dołącz do pokoju</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="301" />
-        <location filename="../qml/ChatOnlyPage.qml" line="341" />
+        <location filename="../qml/ChatOnlyPage.qml" line="306" />
+        <location filename="../qml/ChatOnlyPage.qml" line="346" />
         <source>Paste</source>
         <translation>Wklej</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="303" />
+        <location filename="../qml/ChatOnlyPage.qml" line="308" />
         <source>A closed room also needs an admit code from a moderator: join first, then send your member key (room menu).</source>
         <translation>Zamknięty pokój wymaga też kodu dostępu od moderatora: najpierw dołącz, potem wyślij swój klucz członka (menu pokoju).</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="310" />
+        <location filename="../qml/ChatOnlyPage.qml" line="315" />
         <source>Your nick in this room</source>
         <translation>Twój nick w tym pokoju</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="313" />
+        <location filename="../qml/ChatOnlyPage.qml" line="318" />
         <source>Admit code (closed room, optional)</source>
         <translation>Kod dopuszczenia (zamknięty pokój, opcjonalnie)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="324" />
+        <location filename="../qml/ChatOnlyPage.qml" line="329" />
         <source>Admit Code</source>
         <translation>Kod dopuszczenia</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="331" />
+        <location filename="../qml/ChatOnlyPage.qml" line="336" />
         <source>Paste the admit code a moderator gave you:</source>
         <translation>Wklej kod dopuszczenia otrzymany od moderatora:</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="349" />
+        <location filename="../qml/ChatOnlyPage.qml" line="354" />
         <source>Room Gateway</source>
         <translation>Bramka pokojów</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="357" />
+        <location filename="../qml/ChatOnlyPage.qml" line="362" />
         <source>node ID@address:port</source>
         <translation>ID węzła@adres:port</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="368" />
+        <location filename="../qml/ChatOnlyPage.qml" line="373" />
         <source>Another gateway takes the rooms over; a new account there solves the puzzle again.</source>
         <translation>Inna bramka przejmuje pokoje; nowe konto tam ponownie rozwiązuje zagadkę.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="378" />
+        <location filename="../qml/ChatOnlyPage.qml" line="383" />
         <source>Not a gateway address</source>
         <translation>To nie jest adres bramki</translation>
     </message>
     <message>
-        <location filename="../qml/ChatOnlyPage.qml" line="387" />
+        <location filename="../qml/ChatOnlyPage.qml" line="392" />
         <source>Nick for New Rooms</source>
         <translation>Nick dla nowych pokojów</translation>
     </message>
@@ -1226,6 +1226,11 @@
         <location filename="../qml/components/IdentityImportDialog.qml" line="120" />
         <source>replaces the identity this phone has there</source>
         <translation>zastępuje tożsamość, którą ten telefon tam ma</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/IdentityImportDialog.qml" line="121" />
+        <source>already on this phone, sets your nick to %1</source>
+        <translation>już na tym telefonie, ustawia Twój nick na %1</translation>
     </message>
 </context>
 <context>
@@ -2723,7 +2728,7 @@ Inne klienty ją ukryją, ale kto już ją otrzymał, może ją zachować. Stars
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="440" />
-        <location filename="../src/chat/ChatController.cpp" line="766" />
+        <location filename="../src/chat/ChatController.cpp" line="770" />
         <source>No ed3k node on this phone</source>
         <translation>Brak węzła ed3k na tym telefonie</translation>
     </message>
@@ -2771,12 +2776,12 @@ Inne klienty ją ukryją, ale kto już ją otrzymał, może ją zachować. Stars
         <translation>%1 (prywatny)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="795" />
+        <location filename="../src/chat/ChatController.cpp" line="809" />
         <source>%1 was not imported: %2</source>
         <translation>Nie zaimportowano %1: %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="820" />
+        <location filename="../src/chat/ChatController.cpp" line="838" />
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>Zaimportowano %n tożsamość pokoju: zobacz Tylko czat</numerusform>
@@ -2785,75 +2790,75 @@ Inne klienty ją ukryją, ale kto już ją otrzymał, może ją zachować. Stars
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="853" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="752" />
-        <location filename="../src/chat/ChatController.cpp" line="853" />
-        <location filename="../src/chat/ChatController.cpp" line="956" />
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="755" />
+        <location filename="../src/chat/ChatController.cpp" line="871" />
+        <location filename="../src/chat/ChatController.cpp" line="974" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>Room</source>
         <translation>Pokój</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="857" />
+        <location filename="../src/chat/ChatController.cpp" line="875" />
         <source>Gateway: %1</source>
         <translation>Bramka: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="862" />
+        <location filename="../src/chat/ChatController.cpp" line="880" />
         <source>the gateway dropped the account</source>
         <translation>bramka usunęła konto</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1064" />
+        <location filename="../src/chat/ChatController.cpp" line="1082" />
         <source>%1: you were banned</source>
         <translation>%1: zostałeś zbanowany</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1166" />
+        <location filename="../src/chat/ChatController.cpp" line="1184" />
         <source>A room was not held: %1</source>
         <translation>Pokój nie został utrzymany: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1183" />
+        <location filename="../src/chat/ChatController.cpp" line="1201" />
         <source>no gateway</source>
         <translation>brak bramki</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1193" />
+        <location filename="../src/chat/ChatController.cpp" line="1211" />
         <source>Looking up the gateway's address...</source>
         <translation>Wyszukiwanie adresu bramy...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1201" />
+        <location filename="../src/chat/ChatController.cpp" line="1219" />
         <source>the gateway's name was not found</source>
         <translation>nie znaleziono nazwy bramy</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1257" />
+        <location filename="../src/chat/ChatController.cpp" line="1275" />
         <source>no node key</source>
         <translation>brak klucza węzła</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1287" />
+        <location filename="../src/chat/ChatController.cpp" line="1305" />
         <source>the account puzzle failed</source>
         <translation>zagadka konta nie powiodła się</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1291" />
+        <location filename="../src/chat/ChatController.cpp" line="1309" />
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>Zagadka rozwiązana, tworzenie konta w bramie...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1440" />
+        <location filename="../src/chat/ChatController.cpp" line="1458" />
         <source>Too late to change this message</source>
         <translation>Za późno na zmianę tej wiadomości</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1441" />
+        <location filename="../src/chat/ChatController.cpp" line="1459" />
         <source>Not changed: %1</source>
         <translation>Nie zmieniono: %1</translation>
     </message>

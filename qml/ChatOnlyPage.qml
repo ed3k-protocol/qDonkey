@@ -181,6 +181,11 @@ Page {
                         visible: Chat.available
                         placeholderText: qsTr("Your nick")
                         text: Chat.nick
+                        // typing ended the binding: an import sets the nick here too
+                        Connections {
+                            target: Chat
+                            function onIdentitiesImported() { setupNick.text = Chat.nick }
+                        }
                         Layout.fillWidth: true
                     }
                     Label {

@@ -423,6 +423,7 @@ private slots:
             memberKey = first.rooms()->byKey(room).value(QStringLiteral("memberKey")).toString();
             identity = first.identityLink(room);
             QVERIFY(!memberKey.isEmpty() && !identity.isEmpty());
+            first.setNick(QStringLiteral("wanderer"));
             const QVariantList same = first.readIdentities(identity);
             QCOMPARE(same.size(), 1);
             QCOMPARE(same.at(0).toMap().value(QStringLiteral("state")).toString(), QStringLiteral("same"));
@@ -430,6 +431,7 @@ private slots:
         }
         fresh();   // another phone: its own node and, first, its own member key
         ChatController second{nullptr};
+        second.setNick(QStringLiteral("other"));
         const QVariantList found = second.readIdentities(identity);
         QCOMPARE(found.size(), 1);
         QCOMPARE(found.at(0).toMap().value(QStringLiteral("state")).toString(), QStringLiteral("new"));
@@ -448,6 +450,17 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(imported.count(), 1, 5000);
         QCOMPARE(second.rooms()->count(), 1);
         QCOMPARE(second.rooms()->byKey(room).value(QStringLiteral("memberKey")).toString(), memberKey);
+        QCOMPARE(second.rooms()->byKey(room).value(QStringLiteral("nick")).toString(), QStringLiteral("wanderer"));
+        QCOMPARE(second.nick(), QStringLiteral("wanderer"));   // the chosen nick too
+        // again: the identity is here, only the nick comes back
+        const auto state = [&] { return second.readIdentities(identity).at(0).toMap().value(QStringLiteral("state")).toString(); };
+        QCOMPARE(state(), QStringLiteral("same"));
+        second.setRoomNick(room, QStringLiteral("changed"));
+        second.setNick(QStringLiteral("changed"));
+        QCOMPARE(state(), QStringLiteral("nick"));
+        second.importIdentities({found.at(0).toMap().value(QStringLiteral("code")).toString()});
+        QTRY_COMPARE_WITH_TIMEOUT(imported.count(), 2, 5000);
+        QCOMPARE(second.nick(), QStringLiteral("wanderer"));
         QCOMPARE(second.rooms()->byKey(room).value(QStringLiteral("nick")).toString(), QStringLiteral("wanderer"));
         // the gateway takes a post under it
         second.open(room);

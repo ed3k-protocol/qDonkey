@@ -198,6 +198,8 @@ picks the style, `main.cpp` imports its plugin). A phone build holds only its ow
   `NavigationBar.qml` (Android). Labels shrink before they are cut off; unread messages are a badge. Both bars and the
   status strip hide on a page opened on top of a tab. Lists under the floating bar keep `Theme.barSpace` free.
 - Saved cores (`CoreRow.qml` on the connect page): tap connects; hold, or swipe left or right, for Rename / Forget.
+- Importing a room identity (`ed3k:member`) also takes its nick, for the room and as the chosen nick (first one of several);
+  one already held is offered again when a nick differs. Chat Only alone needs it: a core posts under its own member keys.
 - Unread posts of rooms (`core/RoomReads`): what was read is kept on the phone by room and post id, the same at every core
   and at a chat-only gateway. On login each room's posts since the mark are asked for (`GetEd3kRoomPosts` `since`) and
   counted; a room new to the phone starts read. Only a room on screen is read (`reading`).

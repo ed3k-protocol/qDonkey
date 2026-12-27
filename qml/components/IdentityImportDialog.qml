@@ -25,7 +25,7 @@ Item {
             return false
         found = list
         // one that replaces the identity here only when chosen
-        picked = list.map(i => i.state === "new")
+        picked = list.map(i => i.state === "new" || i.state === "nick")
         choice.open()
         return true
     }
@@ -118,6 +118,7 @@ Item {
                             color: item.modelData.state === "other" ? Theme.error : palette.text
                             text: item.modelData.state === "same" ? qsTr("already on this phone")
                                 : item.modelData.state === "other" ? qsTr("replaces the identity this phone has there")
+                                : item.modelData.state === "nick" ? qsTr("already on this phone, sets your nick to %1").arg(item.modelData.nick)
                                 : item.modelData.nick
                         }
                     }

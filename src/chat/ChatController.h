@@ -132,7 +132,7 @@ public:
     [[nodiscard]] Q_INVOKABLE QString identityLink(const QString& room) const;
     Q_INVOKABLE void copyIdentity(const QString& room) const;
     /// The identities of an ed3k:member link or of a pair code (codes with commas): [{code, title,
-    /// nick, private, state: "new", "same" (held), "other" (the room is held as another member)}]
+    /// nick, private, state: "new", "same" (held), "nick" (held, another nick), "other" (the room is held as another member)}]
     [[nodiscard]] Q_INVOKABLE QVariantList readIdentities(const QString& text) const;
     /// Holds the rooms of these codes under their member keys; an "other" is replaced
     Q_INVOKABLE void importIdentities(const QStringList& codes);
