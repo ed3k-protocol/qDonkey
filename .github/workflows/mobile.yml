@@ -6,7 +6,7 @@ name: Mobile builds
 # Optional: ANDROID_KEYSTORE (base64 of a keystore with one key) and ANDROID_KEYSTORE_PASS, so
 # that an APK updates an installed one. Without them each run signs with a throwaway key.
 #
-# By hand or on a v* tag, not on every push: a private repo pays for minutes, macOS tenfold.
+# By hand or on a v* tag, not on every push.
 on:
   push:
     tags: ['v*']

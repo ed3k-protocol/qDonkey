@@ -117,8 +117,11 @@ set(QDONKEY_BACKEND_SOURCES
     src/chat/RoomFinder.cpp src/chat/RoomFinder.h
 )
 if(QDONKEY_WITH_PACKMULE)
+    # ed3k.hpp's event conversion in one file only: memory and time of every other one
+    add_compile_definitions(ED3K_HPP_EXTERN_EVENTS)
     list(APPEND QDONKEY_BACKEND_SOURCES src/tunnel/LeafNode.cpp src/tunnel/LeafNode.h
-        src/chat/LeafRoomFinder.cpp src/chat/LeafRoomFinder.h)
+        src/chat/LeafRoomFinder.cpp src/chat/LeafRoomFinder.h
+        "${QDONKEY_EMULEQT_DIR}/src/ed3k/Ed3kFfiImpl.cpp")
 endif()
 if(IOS)
     # power saver, notifications, Keychain, share sheet, app refresh: Objective-C++

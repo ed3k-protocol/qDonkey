@@ -110,7 +110,7 @@ built for iOS 18: a lower deployment target gives "built for newer iOS version" 
 ## CI
 
 `.github/workflows/mobile.yml` in this repository: started by hand (Actions > Mobile builds) or by a `v*`
-tag, not by every push (a private repository pays for the minutes, macOS tenfold). It checks out
+tag, not by every push. It checks out
 eMuleQt, qDonkey and packmule (`scripts/packmule.ref` of eMuleQt) in the folders of a local checkout.
 
 | Job | Runner | Artifact |
@@ -126,6 +126,9 @@ eMuleQt, qDonkey and packmule (`scripts/packmule.ref` of eMuleQt) in the folders
 - Secrets `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASS` (optional): without them each run has
   its own key, and Android refuses such an APK as an update of an installed one.
 - aqtinstall 3.3.0 does not know the split iOS kits of Qt 6.12: a pinned commit of its master is used.
+- Exit code 143 without a compiler error = the runner ran out of memory (v0.1.0, Android): `ed3k::Event` in a Qt
+  signal took 6 GiB per file. Signals carry `PolledEvent` (`LeafNode.h`), and `ED3K_HPP_EXTERN_EVENTS` keeps the
+  event code of `ed3k.hpp` in one file.
 - eMuleQt has to be pushed first: the job builds against its `main` (or the ref given).
 
 ## Scanner, notifications

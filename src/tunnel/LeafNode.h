@@ -27,6 +27,15 @@ class QUdpSocket;
 
 namespace qdonkey {
 
+/// An engine event as signal argument: the ~200-way ::ed3k::Event itself in a signal takes
+/// 6 GiB and 40 s per file that connects to it (NDK clang). Converts both ways, so slots and
+/// lambdas take const Event&. As eMuleQt's Ed3kSession.h.
+struct PolledEvent {
+    PolledEvent(const ::ed3k::Event& e) : ev(&e) {}   // NOLINT(google-explicit-constructor)
+    operator const ::ed3k::Event&() const { return *ev; }   // NOLINT(google-explicit-constructor)
+    const ::ed3k::Event* ev;
+};
+
 class LeafNode : public QObject {
     Q_OBJECT
 
@@ -80,9 +89,9 @@ public:
 
 signals:
     /// Every engine event of this node, in order
-    void event(const ::ed3k::Event& ev);
+    void event(qdonkey::PolledEvent ev);
     /// Room events of rooms held at a room gateway (KeyKind::Gateway)
-    void gatewayEvent(const ::ed3k::Event& ev);
+    void gatewayEvent(qdonkey::PolledEvent ev);
 
 private:
     explicit LeafNode(QObject* parent = nullptr);
