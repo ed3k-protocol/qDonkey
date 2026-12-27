@@ -64,7 +64,13 @@ jobs:
           TOKEN_SET: ${{ secrets.PACKMULE_TOKEN != '' }}
         run: |
           [ "$TOKEN_SET" = true ] || { echo "::error::secret PACKMULE_TOKEN is not set in this repository"; exit 1; }
-          echo "PACKMULE_REF=$(tr -d '[:space:]' < scripts/packmule.ref)" >> "$GITHUB_ENV"
+          ref=scripts/packmule.ref
+          if [ "$GITHUB_REF_TYPE" = tag ]; then   # a release pins its own (scripts/publish-release.sh)
+            ref=libs/qDonkey/scripts/packmule.ref
+            grep -q "^project(qDonkey VERSION ${GITHUB_REF_NAME#v} " libs/qDonkey/CMakeLists.txt \
+              || { echo "::error::tag $GITHUB_REF_NAME is not the version in CMakeLists.txt"; exit 1; }
+          fi
+          echo "PACKMULE_REF=$(tr -d '[:space:]' < "$ref")" >> "$GITHUB_ENV"
 
       - name: Checkout packmule
         uses: actions/checkout@v5
@@ -179,7 +185,13 @@ jobs:
           TOKEN_SET: ${{ secrets.PACKMULE_TOKEN != '' }}
         run: |
           [ "$TOKEN_SET" = true ] || { echo "::error::secret PACKMULE_TOKEN is not set in this repository"; exit 1; }
-          echo "PACKMULE_REF=$(tr -d '[:space:]' < scripts/packmule.ref)" >> "$GITHUB_ENV"
+          ref=scripts/packmule.ref
+          if [ "$GITHUB_REF_TYPE" = tag ]; then   # a release pins its own (scripts/publish-release.sh)
+            ref=libs/qDonkey/scripts/packmule.ref
+            grep -q "^project(qDonkey VERSION ${GITHUB_REF_NAME#v} " libs/qDonkey/CMakeLists.txt \
+              || { echo "::error::tag $GITHUB_REF_NAME is not the version in CMakeLists.txt"; exit 1; }
+          fi
+          echo "PACKMULE_REF=$(tr -d '[:space:]' < "$ref")" >> "$GITHUB_ENV"
 
       - name: Checkout packmule
         uses: actions/checkout@v5
@@ -245,3 +257,35 @@ jobs:
           name: ${{ env.IPA }}
           path: ${{ env.IPA }}
           if-no-files-found: error
+
+  # v* tag only: both files on the release page (kept, unlike the artifacts)
+  release:
+    needs: [android, ios]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum qDonkey-*.apk qDonkey-*.ipa | tee SHA256SUMS.txt
+
+      - name: Create or update the GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: qDonkey ${{ github.ref_name }}
+          body: |
+            - Android: `qDonkey-${{ github.ref_name }}-android-arm64.apk`
+            - iOS: `qDonkey-${{ github.ref_name }}-ios-unsigned.ipa`, sign it with your own Apple account to install
+          generate_release_notes: true
+          files: dist/*
+          fail_on_unmatched_files: true
+          make_latest: true

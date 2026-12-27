@@ -118,7 +118,11 @@ eMuleQt, qDonkey and packmule (`scripts/packmule.ref` of eMuleQt) in the folders
 | android | ubuntu-24.04 | `qDonkey-v<version>-android-arm64.apk`, signed |
 | ios | macos-26 | `qDonkey-v<version>-ios-unsigned.ipa`: sign it with your own Apple account to install |
 
-- Secret `PACKMULE_TOKEN` (needed): read access to the private packmule repository.
+- Release: `scripts/publish-release.sh [version] [--dry-run]` sets the version, pins packmule in
+  `scripts/packmule.ref`, commits, tags `v<version>` and pushes; the tag starts both builds, then the
+  `release` job puts both files + `SHA256SUMS.txt` on a GitHub Release. A tag build uses that pin, a build
+  by hand the one of eMuleQt (and makes no release).
+- Secret `PACKMULE_TOKEN` (needed): fine-grained token, only the private packmule repository, `Contents: read`.
 - Secrets `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASS` (optional): without them each run has
   its own key, and Android refuses such an APK as an update of an installed one.
 - aqtinstall 3.3.0 does not know the split iOS kits of Qt 6.12: a pinned commit of its master is used.
