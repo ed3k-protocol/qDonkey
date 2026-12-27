@@ -3,11 +3,12 @@
 /// @file RoomsController.h
 /// @brief ed3k rooms (room.md) through the core: list (1120), posts (1121), join / create /
 ///        leave / nick / post, live pushes 1160-1164; post media state (push 1166) and the
-///        owner's limits (1250). Unread counts kept here. Media bytes: RoomMediaController.
+///        owner's limits (1250). Unread: what RoomReads does not know as read. Media bytes: RoomMediaController.
 
 #include "core/QmlInstance.h"
 #include "controllers/PollingController.h"
 #include "chat/RoomFinder.h"
+#include "core/RoomReads.h"
 #include "models/RowModel.h"
 
 #include <QCborArray>
@@ -32,6 +33,8 @@ class RoomsController : public PollingController, public QmlInstance<RoomsContro
     /// the core's node waits for the core to load
     Q_PROPERTY(bool starting READ isStarting NOTIFY roomsChanged)
     Q_PROPERTY(int totalUnread READ totalUnread NOTIFY roomsChanged)
+    /// the open room is on screen: its posts are read (another tab shown: not)
+    Q_PROPERTY(bool reading READ isReading WRITE setReading NOTIFY readingChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages NOTIFY roomsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
     /// Rooms to join: the built-in ones, a Kad search, friends' rooms
@@ -54,6 +57,8 @@ public:
     [[nodiscard]] bool isRunning() const { return m_running; }
     [[nodiscard]] bool isStarting() const { return m_starting; }
     [[nodiscard]] int totalUnread() const;
+    [[nodiscard]] bool isReading() const { return m_reading; }
+    void setReading(bool on);
     /// The core's option: room members may invite it to a private chat (room.md §2.7)
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
     /// The invite to ask about: {id, room, title, nick, anon}, {} none
@@ -90,6 +95,7 @@ public:
 signals:
     void roomsChanged();
     void inviteChanged();
+    void readingChanged();
     void currentChanged();
     /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
     void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
@@ -108,6 +114,13 @@ protected:
 
 private:
     void loadPosts();
+    /// Asks for the posts of rooms not counted yet in this session: what came while the phone was away
+    void countUnread();
+    /// The open room's posts are read, if the user sees them
+    void readShown();
+    /// Unread column and total
+    void showUnread(const QString& room);
+    [[nodiscard]] bool isSeen(const QString& room) const;
     /// @p text nullopt: taken back
     void changePost(const QString& post, const std::optional<QString>& text);
     void applyRooms(const QCborValue& v);
@@ -127,7 +140,10 @@ private:
     bool m_privateMessages = false;
     QVariantMap m_invite;
     QSet<QString> m_invitesLater;   ///< answered or put off in this run
-    QHash<QString, int> m_unread;
+    UnreadPosts m_unread;
+    QSet<QString> m_counted;   ///< rooms countUnread() has asked for
+    QString m_countedAt;       ///< the core m_unread is of
+    bool m_reading = true;
     QTimer m_reloadDebounce;
     QTimer m_reloadPosts;   ///< a post that sorts in: the open room's posts again
     QString m_removedIn;    ///< room of the last posts removed, until its next post

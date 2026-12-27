@@ -1,0 +1,222 @@
+/// @file tst_RoomReads.cpp
+/// @brief Unread posts of a room: remembered over cores and app starts, by post id (RoomReads).
+
+#include "FakeCore.h"
+
+#include "controllers/RoomsController.h"
+#include "core/AppFront.h"
+#include "core/CoreClient.h"
+#include "core/CoreProfiles.h"
+#include "core/RoomReads.h"
+#include "models/RowModel.h"
+
+#include <QDateTime>
+#include <QScopeGuard>
+#include <QSettings>
+#include <QSignalSpy>
+#include <QStandardPaths>
+#include <QTest>
+
+#include <memory>
+
+using namespace qdonkey;
+using eMule::Ipc::IpcMessage;
+using eMule::Ipc::IpcMsgType;
+
+namespace {
+
+const QString kTalk(32, u'a');
+const QString kClub(32, u'b');
+
+QString idOf(int n)
+{
+    return QStringLiteral("%1").arg(n, 32, 16, QLatin1Char('0'));
+}
+
+/// Post @p n, @p ago seconds old
+QCborMap post(int n, qint64 ago, const QString& author = QStringLiteral("other"), bool retracted = false)
+{
+    QCborMap m{{QStringLiteral("id"), idOf(n)},     {QStringLiteral("author"), author},
+               {QStringLiteral("authorId"), author}, {QStringLiteral("nick"), author},
+               {QStringLiteral("text"), QStringLiteral("text %1").arg(n)},
+               {QStringLiteral("sent"), QDateTime::currentSecsSinceEpoch() - ago}};
+    if (retracted)
+        m.insert(QStringLiteral("retracted"), true);
+    return m;
+}
+
+QCborMap room(const QString& id, const QString& me)
+{
+    return QCborMap{{QStringLiteral("room"), id}, {QStringLiteral("title"), id.left(4)}, {QStringLiteral("memberKey"), me},
+                    {QStringLiteral("hasInfo"), true}, {QStringLiteral("joined"), true},
+                    {QStringLiteral("muted"), QCborArray{QStringLiteral("noise")}}};
+}
+
+IpcMessage pushOf(const QString& room, const QCborMap& p)
+{
+    IpcMessage m(IpcMsgType::PushEd3kRoomPost, 0);
+    m.append(room);
+    m.append(p);
+    return m;
+}
+
+} // namespace
+
+class tst_RoomReads : public QObject {
+    Q_OBJECT
+
+private slots:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_RoomReads"));
+    }
+    void init()
+    {
+        QSettings().clear();
+        RoomReads::instance().reload();
+        AppFront::instance().force(true);
+        m_client = std::make_unique<CoreClient>(&m_profiles);
+        m_rooms = std::make_unique<RoomsController>(m_client.get());
+    }
+    void cleanup()
+    {
+        m_rooms.reset();
+        m_client.reset();
+    }
+    void cleanupTestCase() { QSettings().clear(); }
+
+    // read at one core, there again after the other: what came meanwhile, not what was read
+    void switchingCores_data()
+    {
+        QTest::addColumn<bool>("old");
+        QTest::newRow("core") << false;
+        QTest::newRow("core without since") << true;
+    }
+    void switchingCores()
+    {
+        QFETCH(bool, old);
+        FakeCore home, away;
+        home.setRooms({room(kTalk, QStringLiteral("me")), room(kClub, QStringLiteral("me"))});
+        away.setRooms({room(kTalk, QStringLiteral("me2"))});
+        home.setPosts(kTalk, {post(1, 9000), post(2, 5000)}, old);
+        home.setPosts(kClub, {post(50, 4000)}, old);
+        away.setPosts(kTalk, {post(1, 9000), post(2, 5000)}, old);
+
+        // rooms new to the phone: their history is no news
+        go(home);
+        QTRY_VERIFY(RoomReads::instance().knows(kTalk) && RoomReads::instance().knows(kClub));
+        QCOMPARE(m_rooms->totalUnread(), 0);
+        // live
+        home.push(pushOf(kTalk, post(3, 5)));
+        home.push(pushOf(kTalk, post(4, 4)));
+        home.push(pushOf(kClub, post(51, 4)));
+        QTRY_COMPARE(m_rooms->totalUnread(), 3);
+        QCOMPARE(unread(kTalk), 2);
+
+        // the other core has them too, and one more; the club is not there
+        away.setPosts(kTalk, {post(1, 9000), post(2, 5000), post(3, 5), post(4, 4), post(5, 3)}, old);
+        go(away);
+        QTRY_COMPARE(unread(kTalk), 3);
+        QCOMPARE(m_rooms->totalUnread(), 3);
+        m_rooms->open(kTalk);
+        QTRY_COMPARE(m_rooms->totalUnread(), 0);
+        m_rooms->open({});
+
+        // back: read there is read here; new ones, an own one and a muted member's came meanwhile
+        home.setPosts(kTalk, {post(1, 9000), post(2, 5000), post(3, 5), post(4, 4), post(5, 3), post(6, 2), post(7, 1),
+                              post(8, 1, QStringLiteral("me")), post(9, 1, QStringLiteral("noise")),
+                              post(10, 1, QStringLiteral("other"), true)}, old);
+        home.setPosts(kClub, {post(50, 4000), post(51, 4)}, old);
+        go(home);
+        QTRY_COMPARE(unread(kTalk), 2);
+        QTRY_COMPARE(unread(kClub), 1);
+        QCOMPARE(m_rooms->totalUnread(), 3);
+    }
+
+    // an app start in between
+    void afterRestart()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        core.setPosts(kTalk, {post(1, 100)});
+        go(core);
+        QTRY_VERIFY(RoomReads::instance().knows(kTalk));
+        core.push(pushOf(kTalk, post(2, 5)));
+        QTRY_COMPARE(unread(kTalk), 1);
+        core.setPosts(kTalk, {post(1, 100), post(2, 5), post(3, 4)});
+        cleanup();
+        RoomReads::instance().reload();
+        m_client = std::make_unique<CoreClient>(&m_profiles);
+        m_rooms = std::make_unique<RoomsController>(m_client.get());
+        go(core);
+        QTRY_COMPARE(unread(kTalk), 2);
+    }
+
+    // open but not on screen: counted, read once shown; taken back: no longer
+    void readOnlyWhenSeen()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        core.setPosts(kTalk, {post(1, 100)});
+        go(core);
+        QTRY_VERIFY(RoomReads::instance().knows(kTalk));
+        m_rooms->open(kTalk);
+        QTRY_COMPARE(m_rooms->posts()->count(), 1);
+        core.push(pushOf(kTalk, post(2, 5)));
+        QTRY_COMPARE(m_rooms->posts()->count(), 2);
+        QCOMPARE(m_rooms->totalUnread(), 0);
+        QSignalSpy elsewhere(m_rooms.get(), &RoomsController::postElsewhere);
+        m_rooms->setReading(false);
+        core.push(pushOf(kTalk, post(3, 4)));
+        core.push(pushOf(kTalk, post(4, 4)));
+        QTRY_COMPARE(m_rooms->totalUnread(), 2);
+        QCOMPARE(elsewhere.count(), 2);
+        core.push(pushOf(kTalk, post(4, 4, QStringLiteral("other"), true)));
+        QTRY_COMPARE(m_rooms->totalUnread(), 1);
+        m_rooms->setReading(true);
+        QCOMPARE(m_rooms->totalUnread(), 0);
+        AppFront::instance().force(false);
+        core.push(pushOf(kTalk, post(5, 3)));
+        QTRY_COMPARE(m_rooms->totalUnread(), 1);
+        AppFront::instance().force(true);
+        QCOMPARE(m_rooms->totalUnread(), 0);
+    }
+
+    // many posts, a wrong clock: bounded, and the clock hides nothing
+    void marksStaySmall()
+    {
+        RoomReads& reads = RoomReads::instance();
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        reads.start(kTalk);
+        QList<RoomReads::Post> posts;
+        for (int i = 0; i < 2000; ++i)
+            posts.append({idOf(i), now - 500 + i / 5});
+        posts.append({idOf(9000), now + 30 * 24 * 3600});
+        reads.markRead(kTalk, posts);
+        reads.reload();
+        for (const RoomReads::Post& p : std::as_const(posts))
+            QVERIFY(reads.isRead(kTalk, p));
+        QVERIFY(!reads.isRead(kTalk, {idOf(9001), now}));
+        QVERIFY(QSettings().value(QStringLiteral("rooms/read/") + kTalk).toMap().value(QStringLiteral("ids")).toByteArray().size() <= 500 * 16);
+    }
+
+private:
+    void go(const FakeCore& core)
+    {
+        m_client->connectTo(QStringLiteral("127.0.0.1"), core.port(), QString());
+        QTRY_VERIFY_WITH_TIMEOUT(m_client->isConnected() && m_client->port() == core.port(), 5000);
+    }
+    [[nodiscard]] int unread(const QString& room) const
+    {
+        return m_rooms->rooms()->byKey(room).value(QStringLiteral("unread")).toInt();
+    }
+
+    CoreProfiles m_profiles{nullptr};
+    std::unique_ptr<CoreClient> m_client;
+    std::unique_ptr<RoomsController> m_rooms;
+};
+
+QTEST_MAIN(tst_RoomReads)
+#include "tst_RoomReads.moc"

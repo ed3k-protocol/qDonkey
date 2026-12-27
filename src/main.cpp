@@ -4,6 +4,7 @@
 #include "app/AppSettings.h"
 #include "app/ChatNotices.h"
 #include "app/FinishCheck.h"
+#include "app/IconProvider.h"
 #include "app/PictureProvider.h"
 #include "chat/ChatController.h"
 #include "controllers/FriendsController.h"
@@ -15,9 +16,11 @@
 #include "controllers/StatusController.h"
 #include "controllers/TransfersController.h"
 #include "controllers/UploadDetailsController.h"
+#include "controllers/WebUiController.h"
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/Log.h"
+#include "platform/PhoneStyle.h"
 #include "platform/Platform.h"
 #include "stream/FileOpener.h"
 #include "stream/StreamProxy.h"
@@ -31,6 +34,17 @@
 #include <QQuickStyle>
 #include <QSettings>
 #include <QTranslator>
+#include <QtQml/qqmlextensionplugin.h>
+
+// the styles are named at run time only: nothing else pulls their plugins in
+#if defined(Q_OS_IOS)
+Q_IMPORT_QML_PLUGIN(CupertinoPlugin)
+#elif defined(Q_OS_ANDROID)
+Q_IMPORT_QML_PLUGIN(MaterialYouPlugin)
+#else
+Q_IMPORT_QML_PLUGIN(CupertinoPlugin)
+Q_IMPORT_QML_PLUGIN(MaterialYouPlugin)
+#endif
 
 using namespace qdonkey;
 
@@ -46,15 +60,12 @@ int main(int argc, char* argv[])
     QGuiApplication::setApplicationName(QStringLiteral("qDonkey"));
     QGuiApplication::setApplicationVersion(QStringLiteral(QDONKEY_VERSION));
 
-#if defined(Q_OS_IOS)
-    QQuickStyle::setStyle(QStringLiteral("iOS"));
-#elif defined(Q_OS_ANDROID)
-    QQuickStyle::setStyle(QStringLiteral("Material"));
-#else
-    // desktop = development: look like the phone unless a style is asked for
-    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
-        QQuickStyle::setStyle(QStringLiteral("Material"));
-#endif
+    // desktop = development: look like a phone unless a style is asked for
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
+        const PhoneStyle look = phoneStyle();
+        QQuickStyle::setStyle(look.style);
+        QQuickStyle::setFallbackStyle(look.fallback);
+    }
 
     QTranslator translator;
     if (translator.load(QLocale(), QStringLiteral("qdonkey"), QStringLiteral("_"), QStringLiteral(":/i18n")))
@@ -79,6 +90,7 @@ int main(int argc, char* argv[])
     auto* roomMedia = new RoomMediaController(client, &app);
     auto* shared = new SharedController(client, &app);
     auto* archive = new ArchiveController(client, &app);
+    auto* webUi = new WebUiController(client, &app);
     auto* streams = new StreamProxy(client, &app);
     auto* opener = new FileOpener(client, &app);
     auto* chat = new ChatController(&app);
@@ -137,6 +149,7 @@ int main(int argc, char* argv[])
     RoomMediaController::s_instance = roomMedia;
     SharedController::s_instance = shared;
     ArchiveController::s_instance = archive;
+    WebUiController::s_instance = webUi;
     StreamProxy::s_instance = streams;
     FileOpener::s_instance = opener;
     ChatController::s_instance = chat;
@@ -150,6 +163,7 @@ int main(int argc, char* argv[])
         chat->start();
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("icons"), new IconProvider);
     engine.addImageProvider(QStringLiteral("picture"), new PictureProvider);   // the engine owns it
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

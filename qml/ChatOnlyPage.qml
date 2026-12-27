@@ -53,60 +53,43 @@ Page {
         id: listPage
 
         Page {
-            header: ToolBar {
-                RowLayout {
-                    anchors.fill: parent
-                    ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.closeRequested() }
-                    ColumnLayout {
-                        spacing: 0
-                        Layout.fillWidth: true
-                        Label { text: qsTr("Chat Only"); font.bold: true }
-                        Label {
-                            visible: Chat.gateway.length > 0
-                            text: Chat.stateText
-                            textFormat: Text.PlainText
-                            font.pixelSize: 11
-                            opacity: 0.7
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
+            header: PageHeader {
+                back: true
+                title: qsTr("Chat Only")
+                subtitle: Chat.gateway.length > 0 ? Chat.stateText : ""
+                onBackClicked: page.closeRequested()
+                ToolButton {
+                    visible: Chat.gateway.length > 0
+                    icon.source: Theme.icon("search")
+                    Accessible.name: qsTr("Search")
+                    onClicked: finderDialog.open()
+                }
+                ToolButton {
+                    visible: Chat.gateway.length > 0
+                    icon.source: Theme.icon("join")
+                    Accessible.name: qsTr("Join")
+                    onClicked: page.askJoin("")
+                }
+                MoreButton {
+                    visible: Chat.available
+                    MenuItem { text: qsTr("Gateway..."); onTriggered: gatewayDialog.open() }
+                    MenuItem {
+                        text: qsTr("Paste Admit Code...")
+                        enabled: Chat.rooms.count > 0
+                        onTriggered: admitDialog.open()
                     }
-                    ToolButton {
-                        visible: Chat.gateway.length > 0
-                        text: qsTr("Search")
-                        onClicked: finderDialog.open()
+                    MenuItem { text: qsTr("Import Identity..."); onTriggered: page.importRequested() }
+                    MenuItem { text: qsTr("Nick..."); onTriggered: nickDialog.open() }
+                    MenuItem {
+                        text: qsTr("Allow room members to send me private messages")
+                        checkable: true
+                        checked: Chat.privateMessages
+                        onTriggered: Chat.privateMessages = checked
                     }
-                    ToolButton {
-                        visible: Chat.gateway.length > 0
-                        text: qsTr("Join")
-                        onClicked: page.askJoin("")
-                    }
-                    ToolButton {
-                        visible: Chat.available
-                        text: "⋮"
-                        onClicked: chatMenu.open()
-                        Menu {
-                            id: chatMenu
-                            MenuItem { text: qsTr("Gateway..."); onTriggered: gatewayDialog.open() }
-                            MenuItem {
-                                text: qsTr("Paste Admit Code...")
-                                enabled: Chat.rooms.count > 0
-                                onTriggered: admitDialog.open()
-                            }
-                            MenuItem { text: qsTr("Import Identity..."); onTriggered: page.importRequested() }
-                            MenuItem { text: qsTr("Nick..."); onTriggered: nickDialog.open() }
-                            MenuItem {
-                                text: qsTr("Allow room members to send me private messages")
-                                checkable: true
-                                checked: Chat.privateMessages
-                                onTriggered: Chat.privateMessages = checked
-                            }
-                            MenuItem {
-                                text: Chat.state === Chat.Off ? qsTr("Connect") : qsTr("Disconnect")
-                                enabled: Chat.gateway.length > 0
-                                onTriggered: Chat.state === Chat.Off ? Chat.start() : Chat.stop()
-                            }
-                        }
+                    MenuItem {
+                        text: Chat.state === Chat.Off ? qsTr("Connect") : qsTr("Disconnect")
+                        enabled: Chat.gateway.length > 0
+                        onTriggered: Chat.state === Chat.Off ? Chat.start() : Chat.stop()
                     }
                 }
             }
@@ -203,7 +186,7 @@ Page {
                     Label {
                         id: setupError
                         visible: text.length > 0
-                        color: "tomato"
+                        color: Theme.error
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -235,6 +218,7 @@ Page {
                     visible: Chat.available && Chat.gateway.length > 0
                     clip: true
                     model: Chat.rooms
+                    bottomMargin: SafeArea.margins.bottom
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     delegate: ItemDelegate {
@@ -272,14 +256,7 @@ Page {
                                 opacity: 0.6
                                 font.pixelSize: 12
                             }
-                            Rectangle {
-                                visible: roomItem.row.unread > 0
-                                radius: height / 2
-                                color: palette.highlight
-                                implicitHeight: 22
-                                implicitWidth: Math.max(22, badge.implicitWidth + 10)
-                                Label { id: badge; anchors.centerIn: parent; text: roomItem.row.unread; color: palette.highlightedText }
-                            }
+                            UnreadBadge { count: roomItem.row.unread }
                         }
                         onClicked: {
                             Chat.open(roomItem.row.room)
@@ -394,7 +371,7 @@ Page {
                 font.pixelSize: 12
                 Layout.fillWidth: true
             }
-            Label { id: gatewayError; visible: text.length > 0; color: "tomato"; Layout.fillWidth: true }
+            Label { id: gatewayError; visible: text.length > 0; color: Theme.error; Layout.fillWidth: true }
         }
         onAccepted: {
             if (!Chat.setGateway(gatewayField.text)) {
@@ -410,7 +387,7 @@ Page {
         title: qsTr("Nick for New Rooms")
         standardButtons: Dialog.Ok | Dialog.Cancel
         onAboutToShow: nickField.text = Chat.nick
-        TextField { id: nickField; width: 240 }
+        TextField { id: nickField; width: Math.min(290, page.width - 100) }
         onAccepted: Chat.nick = nickField.text
     }
 }

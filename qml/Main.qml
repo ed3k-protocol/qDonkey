@@ -9,6 +9,11 @@ ApplicationWindow {
     height: 820
     visible: true
     title: "qDonkey"
+    // lists run on under the home indicator; what must stay clear of it uses SafeArea
+    bottomPadding: keyboard
+    // Android's keyboard lies over an edge-to-edge window (its rectangle is in real pixels); iOS moves the window itself
+    readonly property real keyboard: Qt.platform.os === "android" && Qt.inputMethod.visible
+        ? Math.max(0, Qt.inputMethod.keyboardRectangle.height / Screen.devicePixelRatio - (footer && footer.visible ? footer.height : 0)) : 0
     // back in front the pages stay up while the core link comes back
     readonly property bool inSession: Core.connected || Core.resuming
     // a video left alone: no bars of the app nor of the phone
@@ -16,8 +21,13 @@ ApplicationWindow {
         const stack = tabs.children[tabs.currentIndex]
         return inSession && !!stack && !!stack.currentItem && stack.currentItem.immersive === true
     }
+    /// a tab shows its first page: a page on top of it hides the app's bars, as both systems do
+    readonly property bool atRoot: {
+        const stack = tabs.children[tabs.currentIndex]
+        return !stack || stack.depth <= 1
+    }
     property int normalVisibility: Window.AutomaticVisibility
-    color: immersive ? "black" : palette.window
+    color: immersive ? "black" : !inSession || (bar.currentIndex === 4 && atRoot) ? Theme.grouped : Theme.page
     onImmersiveChanged: {
         if (immersive) {
             normalVisibility = visibility
@@ -28,11 +38,17 @@ ApplicationWindow {
     }
     // a tapped message notification whose core is not there yet
     property var pendingChat: null
+    property string lastCore: ""
 
     // a page asks the window to open a file: player, viewer or hand-off
-    function openFile(id, name, size) {
+    function openFile(id, name, size, identified) {
         if (!id || id.length === 0) {
             toast.show(qsTr("This file cannot be opened from here"))
+            return
+        }
+        // a torrent, Usenet or hoster job: which file, the core knows
+        if (id.includes("|") && !identified) {
+            Opener.identify(id)
             return
         }
         const kind = Opener.kind(name)
@@ -88,6 +104,13 @@ ApplicationWindow {
         function onExternalLink(link) { window.handleLink(link) }
         function onChatRequested(kind, id) { window.openChat(kind, id) }
         function onSessionStarted() {
+            // another core: a page over a list shows something of the last one
+            const core = Core.host + ":" + Core.port
+            if (window.lastCore !== "" && window.lastCore !== core)
+                for (const stack of tabs.children)
+                    if (stack instanceof StackView && stack.depth > 1)
+                        stack.pop(null, StackView.Immediate)
+            window.lastCore = core
             const chat = window.pendingChat
             window.pendingChat = null
             if (chat)
@@ -97,6 +120,8 @@ ApplicationWindow {
     Connections {
         target: Opener
         function onFailed(text) { toast.show(text) }
+        function onNotice(text) { toast.show(text) }
+        function onIdentified(id, name, size) { window.openFile(id, name, size, true) }
     }
     Connections {
         target: Search
@@ -136,42 +161,46 @@ ApplicationWindow {
         function onNotice(text) { toast.show(text) }
     }
 
+    // the core's line over a tab's first page; elsewhere only while the link is away
     header: ToolBar {
-        visible: window.inSession && !window.immersive
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
+        visible: window.inSession && !window.immersive && (window.atRoot || Core.resuming)
+        background: Rectangle { color: window.color }
+        contentItem: RowLayout {
+            spacing: 8
+            Rectangle {
+                implicitWidth: 8
+                implicitHeight: 8
+                radius: 4
+                color: Core.resuming ? "#ff9500" : "#34c759"
+                Layout.leftMargin: 16
+            }
             Label {
-                text: Core.host
+                text: (Profiles.profiles[Profiles.lastIndex] || {}).name || Core.host
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                font.bold: true
+                font.pixelSize: 13
+                color: Theme.secondary
                 Layout.fillWidth: true
-            }
-            BusyIndicator {
-                visible: Core.resuming
-                running: visible
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: 24
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
             }
             Label {
                 visible: Core.resuming
                 text: qsTr("Reconnecting...")
-                font.pixelSize: 12
-                opacity: 0.7
+                font.pixelSize: 13
+                color: Theme.secondary
             }
             // the link runs over the ed3k tunnel: may be slower than a direct one
             Label {
                 visible: Core.viaTunnel
                 text: qsTr("via ed3k")
-                font.pixelSize: 12
-                opacity: 0.7
+                font.pixelSize: 13
+                color: Theme.secondary
                 ToolTip.visible: tunnelHover.hovered
                 ToolTip.text: qsTr("Connected over the ed3k tunnel (no direct link to the core)")
                 HoverHandler { id: tunnelHover }
             }
-            SpeedBadge { down: Status.downRate; up: Status.upRate }
+            SpeedBadge { down: Status.downRate; up: Status.upRate; Layout.rightMargin: 16 }
         }
     }
 
@@ -277,17 +306,42 @@ ApplicationWindow {
         }
     }
 
-    footer: TabBar {
+    // Android: a bar under the pages; iOS: one floating over them
+    footer: Loader {
+        active: !Theme.ios
+        visible: active && bar.shown
+        Component.onCompleted: if (active) setSource("NavigationBar.qml", { tabs: Qt.binding(() => bar.tabs), currentIndex: Qt.binding(() => bar.currentIndex) })
+        onLoaded: bar.attach(item)
+    }
+    Loader {
+        id: floating
+        active: Theme.ios
+        visible: active && bar.shown
+        z: 1
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 21 + parent.SafeArea.margins.left
+        anchors.rightMargin: 21 + parent.SafeArea.margins.right
+        // sinks a little into the home indicator's strip, as the system's does
+        anchors.bottomMargin: Math.max(14, parent.SafeArea.margins.bottom - 12)
+        Component.onCompleted: if (active) setSource("FloatingBar.qml", { tabs: Qt.binding(() => bar.tabs), currentIndex: Qt.binding(() => bar.currentIndex), searchIndex: 1, behind: tabs })
+        onLoaded: bar.attach(item)
+    }
+    Binding { target: Theme; property: "barSpace"; value: Theme.ios ? floating.height + floating.anchors.bottomMargin + 8 : 0 }
+
+    QtObject {
         id: bar
-        visible: window.inSession && !window.immersive
-        TabButton { text: qsTr("Transfers") }
-        TabButton { text: qsTr("Search") }
-        TabButton {
-            readonly property int unread: Rooms.totalUnread + Friends.totalUnread
-            text: unread > 0 ? qsTr("Chat (%1)").arg(unread) : qsTr("Chat")
-        }
-        TabButton { text: qsTr("Shared") }
-        TabButton { text: qsTr("Core") }
+        property int currentIndex: 0
+        readonly property bool shown: window.inSession && !window.immersive && window.atRoot
+        readonly property var tabs: [
+            { icon: "transfers", text: qsTr("Transfers"), badge: 0 },
+            { icon: "search", text: qsTr("Search"), badge: 0 },
+            { icon: "chat", text: qsTr("Chat"), badge: Rooms.totalUnread + Friends.totalUnread },
+            { icon: "shared", text: qsTr("Shared"), badge: 0 },
+            { icon: "core", text: qsTr("Core"), badge: 0 }
+        ]
+        function attach(item) { item.chosen.connect(index => bar.currentIndex = index) }
     }
 
     // Android back: pop the tab's stack first
@@ -319,6 +373,6 @@ ApplicationWindow {
         // nicks, titles, file names: never markup (every style's contentItem is a Text)
         Component.onCompleted: contentItem.textFormat = Text.PlainText
         x: (window.width - width) / 2
-        y: window.height - height - 96
+        y: window.height - height - Math.max(96, Theme.barSpace + 12)
     }
 }

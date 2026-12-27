@@ -10,6 +10,7 @@
 
 #include "chat/RoomFinder.h"
 #include "core/QmlInstance.h"
+#include "core/RoomReads.h"
 #include "models/RowModel.h"
 
 #include <QByteArray>
@@ -55,6 +56,8 @@ class ChatController : public QObject, public QmlInstance<ChatController> {
     Q_PROPERTY(qdonkey::RowModel* members READ members CONSTANT)
     Q_PROPERTY(QString currentRoom READ currentRoom NOTIFY currentChanged)
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
+    /// the open room is on screen: its posts are read
+    Q_PROPERTY(bool reading READ isReading WRITE setReading NOTIFY readingChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages WRITE setPrivateMessages NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
     /// Rooms to join: the built-in ones and a Kad search by the phone's own node
@@ -66,7 +69,7 @@ public:
     enum class State { Off, Connecting, Puzzle, Ready, Down };
     Q_ENUM(State)
 
-    explicit ChatController(QObject* parent = nullptr);
+    explicit ChatController(QObject* parent);
     ~ChatController() override;
 
     [[nodiscard]] static bool available();
@@ -86,6 +89,8 @@ public:
     [[nodiscard]] RowModel* members() const { return m_memberRows; }
     [[nodiscard]] QString currentRoom() const { return m_current; }
     [[nodiscard]] QVariantMap current() const;
+    [[nodiscard]] bool isReading() const { return m_reading; }
+    void setReading(bool on);
     /// Room members may invite us to a private chat (room.md §2.7); default off
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
     void setPrivateMessages(bool on);
@@ -136,6 +141,7 @@ signals:
     void settingsChanged();
     void stateChanged();
     void currentChanged();
+    void readingChanged();
     /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
     void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
     void inviteChanged();
@@ -178,7 +184,6 @@ private:
         QList<QCborMap> posts;               ///< oldest first, capped; with the changes (§2.8) as they came
         QSet<QString> postIds;
         quint32 editSecs = 900, retractSecs = 3600;   ///< room.md §2.8; the suggested ones
-        int unread = 0;
         QByteArray chatPeer;   ///< a private chat: the other's member key in `chatFrom`
         QString chatFrom;
     };
@@ -221,6 +226,9 @@ private:
     [[nodiscard]] static QCborMap shownPost(const Held& h, const QCborMap& post);
     [[nodiscard]] static QCborArray shownPosts(const Held& h);
     void updateRoomRow(const QString& room);
+    /// The open room is on screen, the user sees it
+    [[nodiscard]] bool isSeen(const QString& room) const;
+    void readShown();
     void applyMembers();
     [[nodiscard]] QCborMap roomRow(const QString& room, const Held& h) const;
 
@@ -230,6 +238,8 @@ private:
     RoomFinder* m_finder = nullptr;
     QStringList m_gatewayNodes;    ///< "<node hex>@ip:port" as dialled last: also the way into Kad
     QMap<QString, Held> m_rooms;   ///< by room hex
+    UnreadPosts m_unread;
+    bool m_reading = true;
     QString m_current;
     QString m_gateway;
     QString m_nick;

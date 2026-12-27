@@ -275,7 +275,7 @@ private slots:
 
     void malformedInputIsRefused()
     {
-        ChatController chat;
+        ChatController chat{nullptr};
         QVERIFY(!chat.setGateway(QStringLiteral("not a gateway")));
         QVERIFY(!chat.setGateway(QStringLiteral("abcd@127.0.0.1:1")));   // node ID not 16 bytes
         const QString id = QString(32, u'a') + u'@';
@@ -296,7 +296,7 @@ private slots:
     {
         Gateway gw;
         QVERIFY(gw.start());
-        ChatController chat;
+        ChatController chat{nullptr};
         QVERIFY(chat.setGateway(gw.address().replace(QStringLiteral("127.0.0.1"), QStringLiteral("localhost"))));
         QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
         chat.stop();
@@ -323,7 +323,7 @@ private slots:
         QSettings().clear();
         Gateway gw;
         QVERIFY(gw.start(5));   // 32 tries on average
-        ChatController chat;
+        ChatController chat{nullptr};
         QStringList texts;
         double last = 0;
         connect(&chat, &ChatController::stateChanged, this, [&] {
@@ -359,7 +359,7 @@ private slots:
             LeafNode::instance().stop();
             LeafNode::instance().setNetwork({});
             QSettings().clear();
-            ChatController chat;
+            ChatController chat{nullptr};
             QVERIFY(chat.setGateway(at));
             QTRY_VERIFY2_WITH_TIMEOUT(chat.state() == ChatController::State::Ready || chat.state() == ChatController::State::Puzzle,
                                       qPrintable(at), 30000);
@@ -380,7 +380,7 @@ private slots:
         });
         LeafNode::instance().stop();
         QSettings().clear();
-        ChatController chat;
+        ChatController chat{nullptr};
         QElapsedTimer t;
         t.start();
         QVERIFY(chat.setGateway(at));
@@ -413,7 +413,7 @@ private slots:
         const QString link = publicRoomLink();
         QString identity, memberKey, room;
         {
-            ChatController first;
+            ChatController first{nullptr};
             QVERIFY(first.setGateway(gw.address()));
             QTRY_COMPARE_WITH_TIMEOUT(first.state(), ChatController::State::Ready, 20000);
             QSignalSpy joined(&first, &ChatController::joined);
@@ -429,7 +429,7 @@ private slots:
             first.stop();
         }
         fresh();   // another phone: its own node and, first, its own member key
-        ChatController second;
+        ChatController second{nullptr};
         const QVariantList found = second.readIdentities(identity);
         QCOMPARE(found.size(), 1);
         QCOMPARE(found.at(0).toMap().value(QStringLiteral("state")).toString(), QStringLiteral("new"));
@@ -472,7 +472,7 @@ private slots:
 
         QString room;
         {
-            ChatController chat;
+            ChatController chat{nullptr};
             if (qEnvironmentVariableIsSet("TST_LOG")) {
                 QVERIFY(LeafNode::instance().start());
                 LeafNode::instance().post([](ffi::Engine& e, ffi::Now) { (void)e.logLevel(ffi::LogLevel::Verbose); });
@@ -514,7 +514,7 @@ private slots:
         }
         // a new engine as after an app restart: the room, its member key and its posts come back
         LeafNode::instance().stop();
-        ChatController again;
+        ChatController again{nullptr};
         QCOMPARE(again.rooms()->count(), 1);
         again.start();
         QTRY_COMPARE_WITH_TIMEOUT(again.state(), ChatController::State::Ready, 20000);
@@ -544,7 +544,7 @@ private slots:
         Gateway gw;
         QVERIFY(gw.start());
         const QString link = gw.ownRoom();
-        ChatController chat;
+        ChatController chat{nullptr};
         QVERIFY(chat.setGateway(gw.address()));
         QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
         QSignalSpy joined(&chat, &ChatController::joined);
@@ -585,7 +585,7 @@ private slots:
         const auto mods = [](ChatController& c) { return c.current().value(QStringLiteral("mods")).toList(); };
         QString room, linkId;   // by id: posts of one second sort by it
         {
-            ChatController chat;
+            ChatController chat{nullptr};
             QVERIFY(chat.setGateway(gw.address()));
             QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
             QSignalSpy joined(&chat, &ChatController::joined);
@@ -613,7 +613,7 @@ private slots:
             chat.stop();
         }
         LeafNode::instance().stop();
-        ChatController again;
+        ChatController again{nullptr};
         again.start();
         QTRY_COMPARE_WITH_TIMEOUT(again.state(), ChatController::State::Ready, 20000);
         again.open(room);
@@ -649,7 +649,7 @@ private slots:
         QVERIFY(gw.start());
         const QString link = gw.ownRoom();
         QVERIFY(!link.isEmpty());
-        ChatController chat;
+        ChatController chat{nullptr};
         QVERIFY(!chat.privateMessages());   // default off
         QVERIFY(chat.setGateway(gw.address()));
         QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
@@ -747,7 +747,7 @@ private slots:
         for (Gateway* g : {&owner, &more, &evenMore})
             g->meet(gw);
 
-        ChatController chat;
+        ChatController chat{nullptr};
         RoomFinder* finder = chat.finder();
         QVERIFY(finder && !finder->hasFriends());
         const int builtIn = finder->rooms()->count();
@@ -834,7 +834,7 @@ private slots:
         Gateway gw;
         QVERIFY(gw.start());
         const QString link = gw.ownRoom();
-        ChatController chat;
+        ChatController chat{nullptr};
         QStringList posted, cleared;
         ChatNotices notices(nullptr, nullptr, &chat);
         notices.setSink([&](const QString& to, const QString&, const QString& text) { posted << to << text; },
@@ -872,7 +872,7 @@ private slots:
             QSKIP("QDONKEY_TEST_KAD not set");
         LeafNode::instance().stop();
         LeafNode::instance().setNetwork({});
-        ChatController chat;
+        ChatController chat{nullptr};
         QFile f(qEnvironmentVariable("QDONKEY_TEST_NODES"));   // a resource in the app
         QVERIFY(f.open(QIODevice::ReadOnly) && LeafNode::instance().start());
         LeafNode::instance().post([list = f.readAll()](ffi::Engine& e, ffi::Now now) {

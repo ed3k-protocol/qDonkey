@@ -57,7 +57,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                     }
                 }
-                Label { text: qsTr("Join"); color: palette.highlight; font.bold: true }
+                Label { text: qsTr("Join"); color: Theme.accent; font.bold: true }
             }
             onClicked: view.joinRequested(entry.modelData.link)
         }

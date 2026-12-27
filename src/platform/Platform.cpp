@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QMimeDatabase>
 #include <QSettings>
 #include <QUrl>
 
@@ -50,6 +51,15 @@ bool notificationsAllowed()
         return true;
     const QJniObject perm = QJniObject::fromString(QString::fromLatin1(kPostPermission));
     return context().callMethod<jint>("checkSelfPermission", "(Ljava/lang/String;)I", perm.object<jstring>()) == 0;
+}
+
+/// Share.java: the chooser; @p mime empty: @p what is text, else a file's path
+bool share(const QString& what, const QString& mime)
+{
+    return QJniObject::callStaticMethod<jboolean>("org/emuleqt/qdonkey/Share", "send",
+                                                  "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+                                                  context().object(), QJniObject::fromString(what).object<jstring>(),
+                                                  QJniObject::fromString(mime).object<jstring>());
 }
 
 /// One notification per chat: the next message replaces it
@@ -249,6 +259,17 @@ bool openFile(const QString& path)
     return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
 
+bool shareFile(const QString& path)
+{
+    const QString mime = QMimeDatabase().mimeTypeForFile(path, QMimeDatabase::MatchExtension).name();
+    return share(path, mime);
+}
+
+bool shareText(const QString& text)
+{
+    return share(text, {});
+}
+
 #elif !defined(Q_OS_IOS)
 
 // desktop (development): no system services; the app shows its in-app toast
@@ -325,6 +346,18 @@ bool secretsProtected()
 bool openFile(const QString& path)
 {
     return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
+bool shareFile(const QString& path)
+{
+    logInfo(QStringLiteral("Share a file"));
+    return openFile(path);
+}
+
+bool shareText(const QString&)
+{
+    logInfo(QStringLiteral("Share text"));   // may be a credential: not in the log
+    return true;
 }
 
 #endif

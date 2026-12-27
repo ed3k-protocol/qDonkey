@@ -163,6 +163,22 @@ UIViewController* topController()
     return vc;
 }
 
+/// The system's share sheet for @p item (NSURL, NSString)
+bool showShareSheet(id item)
+{
+    UIViewController* top = topController();
+    if (!top)
+        return false;
+    UIActivityViewController* sheet = [[UIActivityViewController alloc] initWithActivityItems:@[item]
+                                                                        applicationActivities:nil];
+    // iPad: a popover needs an anchor
+    sheet.popoverPresentationController.sourceView = top.view;
+    sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(top.view.bounds),
+                                                                CGRectGetMidY(top.view.bounds), 1, 1);
+    [top presentViewController:sheet animated:YES completion:nil];
+    return true;
+}
+
 } // namespace
 
 bool systemPowerSave()
@@ -294,18 +310,17 @@ bool secretsProtected()
 
 bool openFile(const QString& path)
 {
-    UIViewController* top = topController();
-    if (!top)
-        return false;
-    NSURL* url = [NSURL fileURLWithPath:path.toNSString()];
-    UIActivityViewController* sheet = [[UIActivityViewController alloc] initWithActivityItems:@[url]
-                                                                        applicationActivities:nil];
-    // iPad: a popover needs an anchor
-    sheet.popoverPresentationController.sourceView = top.view;
-    sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(top.view.bounds),
-                                                                CGRectGetMidY(top.view.bounds), 1, 1);
-    [top presentViewController:sheet animated:YES completion:nil];
-    return true;
+    return showShareSheet([NSURL fileURLWithPath:path.toNSString()]);   // Open in, Save to Files
+}
+
+bool shareFile(const QString& path)
+{
+    return showShareSheet([NSURL fileURLWithPath:path.toNSString()]);
+}
+
+bool shareText(const QString& text)
+{
+    return showShareSheet(text.toNSString());
 }
 
 } // namespace qdonkey::platform

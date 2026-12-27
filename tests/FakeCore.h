@@ -1,0 +1,100 @@
+#pragma once
+
+/// @file FakeCore.h
+/// @brief An IPC server on loopback that takes any login and answers requests from set values.
+
+#include "core/CoreClient.h"
+
+#include "IpcConnection.h"
+#include "IpcProtocol.h"
+
+#include <QCborArray>
+#include <QCborMap>
+#include <QHash>
+#include <QPointer>
+#include <QTcpServer>
+#include <QTcpSocket>
+
+/// answers the lists as a core does, all of them empty
+class FakeCore : public QObject {
+public:
+    FakeCore()
+    {
+        connect(&m_server, &QTcpServer::newConnection, this, [this] {
+            m_conn = new eMule::Ipc::IpcConnection(m_server.nextPendingConnection(), this);
+            connect(m_conn, &eMule::Ipc::IpcConnection::messageReceived, this, &FakeCore::answer);
+        });
+        m_server.listen(QHostAddress::LocalHost);
+    }
+
+    [[nodiscard]] int port() const { return m_server.serverPort(); }
+    void set(bool running, bool starting)
+    {
+        m_state = {{QStringLiteral("running"), running}, {QStringLiteral("starting"), starting}};
+    }
+    void setOld() { m_state = {{QStringLiteral("running"), false}}; }
+    /// eMule Qt version it says it is
+    void setVersion(const QString& version) { m_version = version; }
+    /// GetWebAccess
+    void setWeb(const QCborMap& web) { m_web = web; }
+    /// GetEd3kRooms rows; the node runs
+    void setRooms(const QCborArray& rooms)
+    {
+        set(true, false);
+        m_state.insert(QStringLiteral("rooms"), rooms);
+    }
+    /// GetEd3kRoomPosts; @p old: a core that knows no `since`
+    void setPosts(const QString& room, const QCborArray& posts, bool old = false)
+    {
+        m_posts.insert(room, posts);
+        m_oldPosts = old;
+    }
+    void push(const eMule::Ipc::IpcMessage& msg) { m_conn->sendMessage(msg); }
+    void pushStatus()
+    {
+        eMule::Ipc::IpcMessage msg(eMule::Ipc::IpcMsgType::PushEd3kStatus, 0);
+        msg.append(m_state);
+        m_conn->sendMessage(msg);
+    }
+
+private:
+    void answer(const eMule::Ipc::IpcMessage& msg)
+    {
+        if (msg.type() == eMule::Ipc::IpcMsgType::Handshake) {
+            eMule::Ipc::IpcMessage ok(eMule::Ipc::IpcMsgType::HandshakeOk, msg.seqId());
+            ok.append(QString::fromLatin1(eMule::Ipc::ProtocolVersion));
+            ok.append(QString());
+            ok.append(QString());
+            ok.append(false);
+            ok.append(QString());
+            ok.append(qint64(0));
+            ok.append(false);
+            ok.append(m_version);
+            m_conn->sendMessage(ok);
+            return;
+        }
+        QCborValue data = m_state;   // the ed3k lists: no rows
+        if (msg.type() == eMule::Ipc::IpcMsgType::GetDownloads)
+            data = QCborArray{};
+        else if (msg.type() == eMule::Ipc::IpcMsgType::GetPreferences || msg.type() == eMule::Ipc::IpcMsgType::GetConnection)
+            data = QCborMap{};
+        else if (msg.type() == eMule::Ipc::IpcMsgType::GetWebAccess)
+            data = m_web;
+        else if (msg.type() == eMule::Ipc::IpcMsgType::GetEd3kRoomPosts) {
+            QCborArray posts;
+            for (const QCborValue& p : m_posts.value(msg.fieldString(0)))
+                if (m_oldPosts || p.toMap().value(QStringLiteral("sent")).toInteger() >= msg.fieldInt(1))
+                    posts.append(p);
+            data = posts;
+        }
+        m_conn->sendMessage(eMule::Ipc::IpcMessage::makeResult(msg.seqId(), true, data));
+    }
+
+    QTcpServer m_server;
+    QPointer<eMule::Ipc::IpcConnection> m_conn;
+    QCborMap m_state;
+    QCborMap m_web;
+    QHash<QString, QCborArray> m_posts;
+    bool m_oldPosts = false;
+    QString m_version = QString::fromLatin1(qdonkey::CoreClient::kMinCoreVersion);
+};

@@ -74,6 +74,7 @@ private slots:
     void connects();
     void listsTellWhenLoaded();
     void sharedFilesLoad();
+    void fileLinks();
     void streamProxyRange();
     void streamProxyAfterSuspend();
     void streamProxyWholeFile();
@@ -95,6 +96,7 @@ private slots:
     void tunnelConnects();
     void pairsWithoutAddress();
     void tunnelAfterSuspend();
+    void tunnelAfterFreezeWithChat();
     void findsCoreInKad();
     void deviceLink();
     void cleanupTestCase();
@@ -146,7 +148,7 @@ void tst_Live::connects()
 // no rows is "loading" until the core has answered, also after a new filter and a dropped link
 void tst_Live::listsTellWhenLoaded()
 {
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreClient client(&profiles);
     TransfersController transfers(&client);
     RoomsController rooms(&client);
@@ -196,6 +198,29 @@ void tst_Live::sharedFilesLoad()
         QTRY_VERIFY_WITH_TIMEOUT(!m_shared->isLoading(), 5000);
         QCOMPARE(m_shared->files()->count(), 200);
     }
+}
+
+// what the menu of a shared file asks for: its link and what is behind an id
+void tst_Live::fileLinks()
+{
+    const QString id = idOf(QStringLiteral("clip.mp4"));
+    QVERIFY(!id.isEmpty());
+    const double size = m_shared->files()->byKey(id).value(QStringLiteral("fileSize")).toDouble();
+    FileOpener opener(m_client);
+    QSignalSpy links(&opener, &FileOpener::linkReady), names(&opener, &FileOpener::identified), failures(&opener, &FileOpener::failed);
+    opener.fetchLink(id, QStringLiteral("clip.mp4"), size);
+    QTRY_COMPARE_WITH_TIMEOUT(links.count(), 1, 5000);
+    QVERIFY(links.at(0).at(1).toString().startsWith(QStringLiteral("ed")));
+    QVERIFY(links.at(0).at(1).toString().contains(QStringLiteral("clip.mp4")));
+    qInfo("link: %s", qPrintable(links.at(0).at(1).toString().left(12)));
+    opener.identify(id);
+    QTRY_COMPARE_WITH_TIMEOUT(names.count(), 1, 5000);
+    QCOMPARE(names.at(0).at(1).toString(), QStringLiteral("clip.mp4"));
+    QCOMPARE(names.at(0).at(2).toDouble(), size);
+    opener.fetchLink(QString(32, u'0'), QStringLiteral("none"), 5);
+    QTRY_COMPARE_WITH_TIMEOUT(failures.count(), 1, 5000);
+    opener.identify(QStringLiteral("usenet|none"));
+    QTRY_COMPARE_WITH_TIMEOUT(failures.count(), 2, 5000);
 }
 
 void tst_Live::streamProxyRange()
@@ -986,7 +1011,7 @@ void tst_Live::pairsWithoutAddress()
 
     LeafNode::instance().stop();   // a phone that knows nothing yet
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreClient phone(&profiles);
     t.restart();
     QVERIFY(phone.connectPairLink(link));
@@ -1048,6 +1073,51 @@ void tst_Live::tunnelAfterSuspend()
     QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected() && phone.heldMs() < 0, 15000);
     QVERIFY(phone.viaTunnel());
     logInfo(QStringLiteral("tunnel: up again %1 ms after the return").arg(t.elapsed()));
+    phone.disconnectFromCore();
+#endif
+}
+
+// Chat on, the link lost while the app was frozen: the node's dead socket stayed until the app was
+// started again.
+void tst_Live::tunnelAfterFreezeWithChat()
+{
+#if !defined(QDONKEY_HAVE_PACKMULE) || defined(Q_OS_WIN)
+    QSKIP("no packmule, or no socket reclaim there");
+#else
+    if (qEnvironmentVariableIntValue("QDONKEY_TEST_TUNNEL") != 1)
+        QSKIP("QDONKEY_TEST_TUNNEL=1 not set");
+    const auto p = m_profiles->find(m_host, uint16_t(m_port));
+    if (!p || !p->tunnelPaired)
+        QSKIP("run tunnelAfterSuspend first: it pairs");
+    LeafNode& leaf = LeafNode::instance();
+    leaf.setChatWanted(true);
+    const auto off = qScopeGuard([&leaf] { leaf.setChatWanted(false); });
+    CoreClient phone(m_profiles);
+    phone.setTunnelOnly(true);
+    phone.connectLast();
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected(), 30000);
+
+    // in front: a new dial over a dead socket gives it up soon
+    QVERIFY(killSocket(SOCK_DGRAM, leaf.localPort()));
+    QTest::qWait(1500);
+    QElapsedTimer t;
+    t.start();
+    phone.connectLast();
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected(), 20000);
+    logInfo(QStringLiteral("tunnel: dead socket in front, up again after %1 ms").arg(t.elapsed()));
+
+    // in the background until the link is gone, then in front
+    phone.onAppStateChanged(Qt::ApplicationSuspended);
+    QVERIFY(killSocket(SOCK_DGRAM, leaf.localPort()));
+    const clock_t cpu = clock();
+    t.restart();
+    QTRY_VERIFY_WITH_TIMEOUT(phone.state() == CoreClient::State::Disconnected, 90000);
+    logInfo(QStringLiteral("tunnel: lost %1 ms after the freeze, %2 ms CPU").arg(t.elapsed()).arg((clock() - cpu) * 1000 / CLOCKS_PER_SEC));
+    t.restart();
+    phone.onAppStateChanged(Qt::ApplicationActive);
+    QTRY_VERIFY_WITH_TIMEOUT(phone.isConnected(), 15000);
+    QVERIFY(phone.viaTunnel());
+    logInfo(QStringLiteral("tunnel: chat on, up again %1 ms after the return").arg(t.elapsed()));
     phone.disconnectFromCore();
 #endif
 }

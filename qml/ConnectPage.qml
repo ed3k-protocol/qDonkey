@@ -9,6 +9,7 @@ Page {
     signal chatOnlyRequested()
 
     title: qsTr("Connect to eMule Qt")
+    background: Rectangle { color: Theme.grouped }
 
     ScrollView {
         anchors.fill: parent
@@ -18,7 +19,7 @@ Page {
             width: parent.width
             spacing: 14
 
-            Item { Layout.preferredHeight: 24 }
+            Item { Layout.preferredHeight: 24 + page.SafeArea.margins.top }
 
             Label {
                 text: "qDonkey"
@@ -107,22 +108,15 @@ Page {
             }
             Repeater {
                 model: Profiles.profiles
-                delegate: ItemDelegate {
-                    id: coreItem
+                delegate: CoreRow {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    text: modelData.name + "  —  " + modelData.address
-                    // the host may come from a pair link: never markup
-                    contentItem: Label {
-                        text: coreItem.text
-                        textFormat: Text.PlainText
-                        font: coreItem.font
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    onClicked: Core.connectProfile(index)
-                    onPressAndHold: removeDialog.ask(index, modelData.name)
+                    name: modelData.name
+                    address: modelData.address
+                    onConnectRequested: Core.connectProfile(index)
+                    onRenameRequested: renameDialog.ask(index, modelData.name)
+                    onForgetRequested: removeDialog.ask(index, modelData.name)
                 }
             }
 
@@ -174,7 +168,7 @@ Page {
                 id: pairError
                 visible: false
                 text: qsTr("That is not a qDonkey pair link.")
-                color: "tomato"
+                color: Theme.error
                 Layout.leftMargin: 16
             }
 
@@ -225,14 +219,14 @@ Page {
                 Layout.margins: 16
             }
 
-            MenuSeparator { Layout.fillWidth: true }
+            Rectangle { implicitHeight: 1; color: Theme.line; Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16 }
             Button {
                 text: qsTr("Chat Only (no own core)")
                 flat: true
                 Layout.alignment: Qt.AlignHCenter
                 onClicked: page.chatOnlyRequested()
             }
-            Item { Layout.preferredHeight: 24 }
+            Item { Layout.preferredHeight: 24 + page.SafeArea.margins.bottom }
         }
     }
 
@@ -244,6 +238,39 @@ Page {
         standardButtons: Dialog.Yes | Dialog.No
         Component.onCompleted: header.textFormat = Text.PlainText   // names a core
         onAccepted: Profiles.remove(index)
+    }
+
+    Dialog {
+        id: renameDialog
+        property int index: -1
+        property string oldName
+        function ask(i, name) { index = i; oldName = name; nameField.text = name; open() }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("Rename Core")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        width: Math.min(page.width - 32, 420)
+        onOpened: { nameField.forceActiveFocus(); nameField.selectAll() }
+        ColumnLayout {
+            anchors.fill: parent
+            TextField {
+                id: nameField
+                placeholderText: qsTr("Name")
+                maximumLength: 64
+                Layout.fillWidth: true
+                onAccepted: renameDialog.accept()
+            }
+            Label {
+                text: qsTr("Leave empty for the default name.")
+                wrapMode: Text.WordWrap
+                font.pixelSize: 12
+                color: Theme.secondary
+                Layout.fillWidth: true
+            }
+        }
+        // unchanged: a default name stays the default
+        onAccepted: if (nameField.text.trim() !== oldName) Profiles.rename(index, nameField.text)
     }
 
     ScanPopup {

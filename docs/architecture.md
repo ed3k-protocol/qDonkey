@@ -22,6 +22,8 @@ src/platform/       power saver, notifications, check scheduling, secrets, open-
 src/tunnel/         LeafNode, TunnelLink (ed3k tunnel)
 src/chat/           ChatController (chat-only mode: rooms at a room gateway), RoomFinder + LeafRoomFinder (room search)
 qml/                pages + components
+styles/             Cupertino (iOS), MaterialYou (Android): see "Look of each phone"
+resources/icons/    Material Symbols (SVG), for what is not an SF Symbol
 platform/           ios/Info.plist.in, macos/Info.plist.in, android/ (manifest, src/ Java: CheckJob, CheckService, SecretBox)
 tests/              tst_PairLink, tst_Friends, tst_Scanner, tst_FinishWatch, tst_Pictures, tst_ChatOnly (in-process gateway), tst_Live (needs a running core)
 ```
@@ -90,8 +92,29 @@ qdonkey://pair?h=<host>&p=<port>&fp=<sha256 hex, lower, no colons>&t=<token>    
 | **Streaming (new)** | StatStream 1230, ReadStream 1231 | — |
 | **Pairing (new)** | GetIpcIdentity 1232 | — |
 | Core | Shutdown 215 `[true]` = restart | PushCoreLoading 440 |
+| Web UI button | GetWebAccess 1273 | — |
 
 The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested by `tests/tst_IpcStream.cpp`.
+
+## Minimum core version
+
+`CoreClient::kMinCoreVersion`: a core that names an older eMule Qt version at login (or none) is refused
+with a message naming both versions (`State::CoreTooOld`), nothing is retried until the app returns to the
+front or the user connects again. **Bump it** to the eMule Qt release that a new feature needs.
+
+## Web UI button
+
+Core page, own core only (`WebUiController`). Opens the web interface in the phone's browser: a web view
+would add its library to the app.
+
+- `GetWebAccess` answers port, http/https, the core's addresses and a **one-time sign-in** (2 min).
+  The password itself cannot be sent: the core keeps only its hash.
+- Reachability: `GET /ui/hello` to all addresses at once, 5 s with the IPC answer. The core proves
+  itself with an HMAC under the sign-in's secret, because a home address may be somebody else's
+  computer in the network the phone is in now. The first that proves itself opens.
+- None: the dialog names the TCP port to open, or says that the web interface is off, or listens on
+  its own computer only.
+- Test: `tst_WebUi`; core side `tst_WebServer webUi_ticketSignsInOnce`.
 
 ## Streaming
 
@@ -119,6 +142,11 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
     HEIC, WebP, TIFF, AVIF, JPEG 2000 and PSD as the system knows them.
   - Text (`text/*`, .nfo, .srt, .log, ...): the first 2 MiB, UTF-8 or else Latin-1.
   - Anything else: copied to the cache, then `platform::openFile`: Android `QDesktopServices::openUrl` (FileProvider `qtprovider`), iOS the share sheet (Open in, Save to Files).
+  - Long press on a shared file or an upload (`FileMenu.qml`): play / view, contents, link; a whole file also to the share
+    sheet (`platform::shareFile`: iOS activity sheet, Android `Share.java` chooser) and, Android, to its default app.
+    Copies stay a day in the cache; none is started without room for it.
+  - Finished torrent, Usenet and hoster jobs ("Show all downloads"): the row says `readable`, its `root` streams, and
+    `StatStream` names the file (the job's largest).
 - **Why not the web server's preview route (:4711)?** It binds to loopback unless the web UI, REST or MCP is on. Using it would mean a second port and a second credential.
 
 ## Reaching the core from outside
@@ -154,6 +182,34 @@ The new requests live in eMuleQt `src/daemon/IpcStreamBridge.cpp` and are tested
 - lists tell "loading" from "empty": `RowModel::loaded` is set once the core answered every part of a list, and cleared when the link drops (`ListLoading.qml`, then `EmptyState.qml`). A core whose replies say `starting` (node waits for the core to load, or the temp dirs are still read) keeps them loading; `PushEd3kStatus` asks rooms and friends again
 - search of all networks; "Merge networks": one file on several networks is one row, by the desktop's rule (`core/utils/SearchMerge`). Never chosen while the core hides: ed3k only
 - finish notifications, battery saving, QR scanner, room media: [app-management.md](app-management.md)
+
+## Look of each phone
+
+One set of pages, two looks, fixed per OS at compile time (`Q_OS_IOS` / `Q_OS_ANDROID`: `src/platform/PhoneStyle.h`
+picks the style, `main.cpp` imports its plugin). A phone build holds only its own style; a desktop build holds both:
+`QDONKEY_LOOK=ios|android` (default android).
+
+- `styles/Cupertino` (iOS 26, on Qt's iOS style): capsule buttons, round glass tool buttons, segmented tabs, inset
+  cards, sheets with a grabber, alerts. Colours in `Ios.qml`.
+- `styles/MaterialYou` (Material 3, on Qt's Material style): tonal / filled buttons, app bar on the page's surface,
+  primary tabs, M3 switches and dialogs. Colour roles in `You.qml`.
+- `qml/Theme.qml`: what the pages themselves need (colours, `Theme.ios`, `Theme.icon(name)`). No fixed colours in pages.
+- Bottom bar: `FloatingBar.qml` (iOS: a floating blurred capsule, search as a round button next to it),
+  `NavigationBar.qml` (Android). Labels shrink before they are cut off; unread messages are a badge. Both bars and the
+  status strip hide on a page opened on top of a tab. Lists under the floating bar keep `Theme.barSpace` free.
+- Saved cores (`CoreRow.qml` on the connect page): tap connects; hold, or swipe left or right, for Rename / Forget.
+- Unread posts of rooms (`core/RoomReads`): what was read is kept on the phone by room and post id, the same at every core
+  and at a chat-only gateway. On login each room's posts since the mark are asked for (`GetEd3kRoomPosts` `since`) and
+  counted; a room new to the phone starts read. Only a room on screen is read (`reading`).
+  The name shows in the status strip too; empty = the default name.
+- Icons: `image://icons/<name>` (`IconProvider`): SF Symbols on iOS, else Material Symbols from `resources/icons`
+  (Apache 2.0). New icon: a line in `kIcons` + the SVG.
+
+Traps: a QML property named `onSomething` is taken for a signal handler and stays black, hence `surfaceText`, not
+`onSurface`. Qt's `IconLabel` takes an icon at its image's size, ours are drawn at 3x: tool buttons use `SymbolLabel`.
+Text in a dialog gets its width from the page, not from the dialog (binding loop).
+Both windows are edge to edge: what must stay clear of the system's bars uses `SafeArea`. Android's keyboard lies over such
+a window, so `Main.qml` pads it by the keyboard's height; iOS moves the window itself.
 
 ## Qt Quick in 2026
 

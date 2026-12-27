@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qDonkey
 
-// the core's shared files: filter, then play / view / open
+// the core's shared files: filter, then play / view / open; a long press has more
 Page {
     id: page
     signal openRequested(string id, string name, real size)
@@ -11,26 +11,34 @@ Page {
 
     Binding { target: Shared; property: "active"; value: page.visible && Core.connected }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            TypeFilter {
-                key: Shared.typeFilter
-                onChosen: (key) => Shared.typeFilter = key
-                Layout.preferredWidth: 130
-            }
-            TextField {
+    header: PageHeader {
+        title: qsTr("Shared")
+        BusyIndicator { running: Shared.loading && list.count > 0; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
+        below: RowLayout {
+            spacing: 8
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.bottomMargin: 8
+            SearchField {
                 placeholderText: qsTr("Filter %n shared file(s)", "", Shared.total)
-                inputMethodHints: Qt.ImhNoPredictiveText
                 Layout.fillWidth: true
                 EnterKey.type: Qt.EnterKeyDone
                 onTextChanged: Shared.filter = text
                 onAccepted: focus = false
             }
-            BusyIndicator { running: Shared.loading && list.count > 0; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
+            TypeFilter {
+                key: Shared.typeFilter
+                onChosen: (key) => Shared.typeFilter = key
+                Layout.preferredWidth: 120
+            }
         }
+    }
+
+    FileMenu {
+        id: fileMenu
+        onOpenRequested: (id, name, size) => page.openRequested(id, name, size)
+        onContentsRequested: (id, name) => page.contentsRequested(id, name)
     }
 
     ListView {
@@ -38,6 +46,7 @@ Page {
         anchors.fill: parent
         clip: true
         model: Shared.files
+        bottomMargin: Theme.barSpace
         // the core sends the list in parts, the next one before its end shows
         onContentYChanged: if (contentY - originY + 3 * height > contentHeight) Shared.fetchMore()
         delegate: ItemDelegate {
@@ -60,10 +69,10 @@ Page {
                     font.pixelSize: 12
                 }
             }
-            // an archive: tap looks inside, a long press opens the file
+            // an archive: tap looks inside
             onClicked: Archive.isArchive(row.fileName) ? page.contentsRequested(row.hash, row.fileName)
                                                        : page.openRequested(row.hash, row.fileName, row.fileSize)
-            onPressAndHold: page.openRequested(row.hash, row.fileName, row.fileSize)
+            onPressAndHold: fileMenu.show({ id: row.hash, name: row.fileName, size: row.fileSize, complete: row.isPartFile !== true }, this)
         }
         ListLoading {
             visible: list.count === 0 && !Shared.files.loaded

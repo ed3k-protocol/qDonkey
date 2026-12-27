@@ -18,7 +18,7 @@ Dialog {
     standardButtons: Dialog.Yes | Dialog.No
     width: Math.min((parent ? parent.width : 320) - 32, 360)
     Label {
-        width: dialog.availableWidth
+        width: Math.min((dialog.parent ? dialog.parent.width : 320) - 32, 360) - 48
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
         text: qsTr("Invite %1 to a private chat? Nobody else in this room can read the invitation.")

@@ -4,9 +4,11 @@ project(qDonkey VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# was: gnu++23, where Clang for Android defines `unix` as 1: a parameter name in ed3k.h
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Quick QuickControls2 Multimedia LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Quick QuickControls2 Multimedia Svg LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 if(MSVC)
     # ed3k.hpp templates (LeafNode.cpp): C1128 too many sections otherwise
@@ -84,6 +86,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/core/CoreProfiles.cpp src/core/CoreProfiles.h
     src/core/Format.cpp src/core/Format.h
     src/core/Base32.h
+    src/core/RoomReads.cpp src/core/RoomReads.h
     src/core/FileTypes.cpp src/core/FileTypes.h
     # the core's own rules, Qt Core only: file types, merged search rows
     "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"
@@ -105,6 +108,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/SharedController.cpp src/controllers/SharedController.h
     src/controllers/UploadDetailsController.cpp src/controllers/UploadDetailsController.h
     src/controllers/ArchiveController.cpp src/controllers/ArchiveController.h
+    src/controllers/WebUiController.cpp src/controllers/WebUiController.h
     src/stream/StreamProxy.cpp src/stream/StreamProxy.h
     src/stream/FileOpener.cpp src/stream/FileOpener.h
     src/stream/Picture.cpp src/stream/Picture.h
@@ -119,9 +123,9 @@ endif()
 if(IOS)
     # power saver, notifications, Keychain, share sheet, app refresh: Objective-C++
     enable_language(OBJCXX)
-    list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform_ios.mm)
+    list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform_ios.mm src/platform/Symbols_ios.mm)
     # was: no ARC, every Keychain read and most Objective-C objects there leaked
-    set_source_files_properties(src/platform/Platform_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    set_source_files_properties(src/platform/Platform_ios.mm src/platform/Symbols_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 else()
     list(APPEND QDONKEY_BACKEND_SOURCES src/platform/Platform.cpp)
 endif()
@@ -132,15 +136,41 @@ if(APPLE)
     set(QDONKEY_BACKEND_LIBS "-framework ImageIO" "-framework CoreGraphics" "-framework CoreFoundation")
 endif()
 
+# the look of each phone OS: a style of ours over Qt's (src/platform/PhoneStyle.h). A phone build
+# has its own only, a desktop build both
+if(NOT ANDROID)
+    list(APPEND QDONKEY_STYLES Cupertino)
+    set(QDONKEY_IOS_QML qml/FloatingBar.qml)
+endif()
+if(NOT IOS)
+    list(APPEND QDONKEY_STYLES MaterialYou)
+    set(QDONKEY_ANDROID_QML qml/NavigationBar.qml)
+endif()
+foreach(_style IN LISTS QDONKEY_STYLES)
+    add_subdirectory(styles/${_style})
+endforeach()
+
 # the codes this app shows are drawn as the desktop's
-qt_add_executable(qdonkey src/main.cpp src/app/PictureProvider.h src/scan/QrCodeItem.cpp src/scan/QrCodeItem.h
+qt_add_executable(qdonkey src/main.cpp src/app/PictureProvider.h src/app/IconProvider.cpp src/app/IconProvider.h
+    src/platform/PhoneStyle.h src/platform/Symbols.h src/scan/QrCodeItem.cpp src/scan/QrCodeItem.h
     "${QDONKEY_EMULEQT_DIR}/src/gui/utils/qrcodegen/qrcodegen.cpp" ${QDONKEY_BACKEND_SOURCES})
 
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(qdonkey
     URI qDonkey
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/Theme.qml
+        ${QDONKEY_IOS_QML}
+        ${QDONKEY_ANDROID_QML}
+        qml/components/PageHeader.qml
+        qml/components/MoreButton.qml
+        qml/components/SearchField.qml
+        qml/components/MessageField.qml
+        qml/components/RoundAction.qml
+        qml/components/SwitchRow.qml
+        qml/components/UnreadBadge.qml
         qml/ConnectPage.qml
         qml/TransfersPage.qml
         qml/SearchPage.qml
@@ -165,7 +195,9 @@ qt_add_qml_module(qdonkey
         qml/components/PrivateChatDialog.qml
         qml/components/WithoutInfoDialog.qml
         qml/components/PostMenu.qml
+        qml/components/FileMenu.qml
         qml/components/TransferRow.qml
+        qml/components/CoreRow.qml
         qml/components/TypeFilter.qml
         qml/components/SpeedBadge.qml
         qml/components/EmptyState.qml
@@ -181,6 +213,9 @@ qt_add_qml_module(qdonkey
 qt_add_resources(qdonkey "qdonkey_nets" PREFIX "/nets" BASE "resources/nets"
     FILES resources/nets/ed2k.png resources/nets/ed3k.png resources/nets/kad.png resources/nets/torrent.png
           resources/nets/usenet.png resources/nets/hoster.png resources/nets/web.png)
+# Material Symbols (Rounded), Apache 2.0 (LICENSE.txt there): Android, desktop, and iOS where SF Symbols has none
+file(GLOB QDONKEY_ICONS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/*.svg")
+qt_add_resources(qdonkey "qdonkey_icons" PREFIX "/icons" BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons" FILES ${QDONKEY_ICONS})
 # the way into Kad for chat-only mode's room search: the list the core ships with
 qt_add_resources(qdonkey "qdonkey_nodes" PREFIX "/" BASE "${QDONKEY_EMULEQT_DIR}/data/config"
     FILES "${QDONKEY_EMULEQT_DIR}/data/config/nodes.ed3knod")
@@ -194,8 +229,12 @@ target_link_libraries(qdonkey PRIVATE
     Qt6::QuickControls2
     Qt6::Multimedia
     Qt6::Network
+    Qt6::Svg
     ${QDONKEY_BACKEND_LIBS}
 )
+foreach(_style IN LISTS QDONKEY_STYLES)
+    target_link_libraries(qdonkey PRIVATE ${_style}Style ${_style}Styleplugin)
+endforeach()
 
 if(QDONKEY_WITH_PACKMULE)
     target_compile_definitions(qdonkey PRIVATE QDONKEY_HAVE_PACKMULE)
@@ -254,12 +293,12 @@ if(ANDROID)
     add_android_openssl_libraries(qdonkey)
 endif()
 
-# Tests: tst_PairLink, tst_Archive, tst_Friends, tst_NodeStarting always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
+# Tests: tst_PairLink, tst_Archive, tst_Friends, tst_NodeStarting, tst_RoomReads, tst_WebUi always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
 option(QDONKEY_TESTS "Build qDonkey tests" ON)
 if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(_t tst_PairLink tst_Archive tst_Friends tst_NodeStarting tst_Live)
+    foreach(_t tst_PairLink tst_Archive tst_Friends tst_NodeStarting tst_RoomReads tst_WebUi tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
         target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat "${QDONKEY_EMULEQT_DIR}/src/core" "${QDONKEY_EMULEQT_DIR}/src/ed3k")
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test ${QDONKEY_BACKEND_LIBS})

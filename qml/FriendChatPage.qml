@@ -9,45 +9,24 @@ Page {
 
     StackView.onRemoved: Friends.open("")
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            ColumnLayout {
-                spacing: 0
-                Layout.fillWidth: true
-                Label {
-                    text: Friends.current.title || ""
-                    textFormat: Text.PlainText
-                    font.bold: true
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-                Label {
-                    text: Friends.current.isFriend !== true ? qsTr("not a friend")
-                          : Friends.current.paired ? qsTr("Paired phone (qDonkey)")
-                          : Friends.current.lastSeen > 0 ? qsTr("last seen %1").arg(Fmt.time(Friends.current.lastSeen))
-                          : Friends.current.asking ? qsTr("Request sent") : qsTr("Friend")
-                    font.pixelSize: 11
-                    opacity: 0.7
-                }
+    header: PageHeader {
+        back: true
+        title: Friends.current.title || ""
+        subtitle: Friends.current.isFriend !== true ? qsTr("not a friend")
+                      : Friends.current.paired ? qsTr("Paired phone (qDonkey)")
+                      : Friends.current.lastSeen > 0 ? qsTr("last seen %1").arg(Fmt.time(Friends.current.lastSeen))
+                      : Friends.current.asking ? qsTr("Request sent") : qsTr("Friend")
+        onBackClicked: page.StackView.view.pop()
+        MoreButton {
+            MenuItem {
+                text: qsTr("Clear Chat...")
+                enabled: messages.count > 0
+                onTriggered: clearDialog.open()
             }
-            ToolButton {
-                text: "⋮"
-                onClicked: chatMenu.open()
-                Menu {
-                    id: chatMenu
-                    MenuItem {
-                        text: qsTr("Clear Chat...")
-                        enabled: messages.count > 0
-                        onTriggered: clearDialog.open()
-                    }
-                    MenuItem {
-                        text: qsTr("Remove Friend...")
-                        enabled: Friends.current.isFriend === true
-                        onTriggered: removeDialog.open()
-                    }
-                }
+            MenuItem {
+                text: qsTr("Remove Friend...")
+                enabled: Friends.current.isFriend === true
+                onTriggered: removeDialog.open()
             }
         }
     }
@@ -75,39 +54,40 @@ Page {
                 Rectangle {
                     id: bubble
                     x: message.row.mine ? message.width - width - 10 : 10
-                    width: Math.min(message.width * 0.8, content.implicitWidth + 20)
+                    width: Math.min(message.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
-                    radius: 10
-                    color: message.row.mine ? palette.highlight : palette.alternateBase
+                    radius: Theme.bubbleRadius
+                    color: message.row.mine ? Theme.myBubble : Theme.bubble
                     opacity: message.row.state === 1 ? 1 : 0.7
                     ColumnLayout {
                         id: content
-                        x: 10
+                        x: 12
                         y: 7
-                        width: bubble.width - 20
+                        width: bubble.width - 24
                         spacing: 2
                         Label {
                             text: message.row.retracted ? qsTr("Message deleted") : message.row.text
                             font.italic: message.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
-                            color: message.row.mine ? palette.highlightedText : palette.text
-                            Layout.maximumWidth: message.width * 0.8 - 20
+                            color: message.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: message.width * 0.8 - 24
                         }
                         Label {
                             visible: message.failed
                             text: message.failed ? Friends.failureText(message.row) + "\n" + qsTr("Tap to write it again") : ""
                             wrapMode: Text.Wrap
                             font.pixelSize: 11
-                            color: message.row.mine ? palette.highlightedText : palette.text
-                            Layout.maximumWidth: message.width * 0.8 - 20
+                            color: message.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: message.width * 0.8 - 24
                         }
                         Label {
                             text: (message.row.edited && !message.row.retracted ? qsTr("(edited)") + "  " : "")
                                   + Fmt.time(message.row.sent)
                                   + (message.row.mine ? (message.row.state === 1 ? "  ✓" : message.failed ? "  ⚠" : "  …") : "")
-                            font.pixelSize: 10
-                            opacity: 0.6
+                            font.pixelSize: 11
+                            color: message.row.mine ? Theme.myText : Theme.text
+                            opacity: 0.65
                             Layout.alignment: Qt.AlignRight
                         }
                     }
@@ -139,19 +119,14 @@ Page {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 6
-            TextArea {
+            Layout.margins: 8
+            Layout.bottomMargin: 8 + page.SafeArea.margins.bottom
+            spacing: 8
+            MessageField {
                 id: input
-                placeholderText: qsTr("Message")
-                wrapMode: TextEdit.Wrap
                 Layout.fillWidth: true
                 Layout.maximumHeight: 120
-                Keys.onReturnPressed: (event) => {
-                    if (event.modifiers & Qt.ShiftModifier)
-                        event.accepted = false
-                    else
-                        send()
-                }
+                onSubmitted: send()
                 function send() {
                     if (text.trim().length === 0 || !Friends.running)
                         return
@@ -159,9 +134,11 @@ Page {
                     text = ""
                 }
             }
-            Button {
+            RoundAction {
                 text: qsTr("Send")
-                highlighted: true
+                icon.source: Theme.icon("send")
+                filled: true
+                Layout.alignment: Qt.AlignBottom
                 enabled: input.text.trim().length > 0 && Friends.running
                 onClicked: input.send()
             }

@@ -118,8 +118,8 @@ QCborMap ed3kRow(const QCborMap& f)
         {QStringLiteral("id"), root},
         {QStringLiteral("network"), network.isEmpty() ? QStringLiteral("ed3k") : network},
         {QStringLiteral("networks"), networksOf(network.isEmpty() ? QStringLiteral("ed3k") : network, f)},
-        // other networks' jobs are not ed3k roots: no stream
-        {QStringLiteral("streamId"), hex64.match(root).hasMatch() ? root : QString()},
+        // another network's job is no ed3k root: a finished one can be read, if the core says so
+        {QStringLiteral("streamId"), hex64.match(root).hasMatch() || f.value(QStringLiteral("readable")).toBool() ? root : QString()},
     };
     for (const auto* key : {"name", "size", "done", "rate", "sources", "transferring", "state", "priority", "category", "error"})
         row.insert(QLatin1StringView(key), f.value(QLatin1StringView(key)));
@@ -141,7 +141,8 @@ TransfersController::TransfersController(CoreClient* client, QObject* parent)
                              {QStringLiteral("key"), QStringLiteral("name"), QStringLiteral("peer"),
                               QStringLiteral("network"), QStringLiteral("rate"), QStringLiteral("sent"),
                               QStringLiteral("waiting"), QStringLiteral("queueRank"), QStringLiteral("cc"),
-                              QStringLiteral("info")},
+                              QStringLiteral("info"), QStringLiteral("fileId"), QStringLiteral("size"),
+                              QStringLiteral("complete")},
                              this))
     , m_categories(new RowModel(QStringLiteral("index"),
                                 {QStringLiteral("index"), QStringLiteral("title"), QStringLiteral("color")}, this))
@@ -485,6 +486,11 @@ void TransfersController::applyUploads(const QCborValue& v)
                 {QStringLiteral("waiting"), waiting},
                 {QStringLiteral("queueRank"), c.value(QStringLiteral("queueRank"))},
                 {QStringLiteral("cc"), c.value(QStringLiteral("cc"))},
+                // for FileMenu; none: a torrent's peer, a hoster's stream
+                {QStringLiteral("fileId"), c.value(QStringLiteral("uploadFileHash")).toString()},
+                {QStringLiteral("size"), c.value(QStringLiteral("uploadFileSize")).toInteger()},
+                {QStringLiteral("complete"), c.value(QStringLiteral("uploadFilePartial")).isBool()
+                                                 && !c.value(QStringLiteral("uploadFilePartial")).toBool()},
             });
         }
     };

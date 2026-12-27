@@ -25,6 +25,7 @@
 #include <QNetworkInformation>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include <QVersionNumber>
 
 #include <algorithm>
 
@@ -44,6 +45,9 @@ constexpr int kHandshakeMs = 20000;
 constexpr int kMaxBackoffMs = 30000;
 constexpr int kProbeMs = 2000;         ///< a held link answers a ping within this, or is dead
 constexpr qint64 kFrozenMs = 25 * 1000;   ///< iOS froze the app by then
+constexpr int kNetworkProbeMs = 5000;  ///< as kProbeMs on a network just joined, in use
+constexpr int kNetworkSettleMs = 700;
+constexpr int kQuietMs = 6000;         ///< a tunnel dial without one datagram this long: dead socket?
 constexpr qint64 kProbeMaxMs = 5 * 60 * 1000;   ///< held longer (the phone froze the app): not worth asking
 constexpr int kResumingMs = 15000;     ///< pages wait this long for the new login
 constexpr int kDirectFirstMs = 300;    ///< head start of the direct link before the tunnel races it
@@ -70,6 +74,16 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
     // Wi-Fi or mobile data (lanOnMobileData); no backend on some desktops: dial as always
     if (!QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::TransportMedium))
         logInfo(QStringLiteral("No network information backend: the direct dial always runs"));
+    m_networkTimer.setSingleShot(true);
+    m_networkTimer.setInterval(kNetworkSettleMs);
+    connect(&m_networkTimer, &QTimer::timeout, this, &CoreClient::onNetworkChanged);
+    if (const auto* net = QNetworkInformation::instance()) {
+        connect(net, &QNetworkInformation::transportMediumChanged, &m_networkTimer, qOverload<>(&QTimer::start));
+        connect(net, &QNetworkInformation::reachabilityChanged, &m_networkTimer, qOverload<>(&QTimer::start));
+    }
+    m_quietTimer.setSingleShot(true);
+    m_quietTimer.setInterval(kQuietMs);
+    connect(&m_quietTimer, &QTimer::timeout, this, &CoreClient::renewQuietLeaf);
 
     connect(&m_pingTimer, &QTimer::timeout, this, [this] { request(IpcMessage(IpcMsgType::Ping)); });
     m_silenceTimer.setSingleShot(true);
@@ -89,9 +103,8 @@ CoreClient::CoreClient(CoreProfiles* profiles, QObject* parent)
     connect(&m_backgroundTimer, &QTimer::timeout, this, &CoreClient::dropForBackground);
 
     m_probeTimer.setSingleShot(true);
-    m_probeTimer.setInterval(kProbeMs);
     connect(&m_probeTimer, &QTimer::timeout, this, [this] {
-        logInfo(QStringLiteral("The held link is dead: connecting anew"));
+        logInfo(QStringLiteral("The link is dead: connecting anew"));
         reconnectNow();
     });
     m_resumingTimer.setSingleShot(true);
@@ -131,6 +144,10 @@ QString CoreClient::stateText() const
         return m_viaTunnel ? tr("Connected to %1 via ed3k").arg(displayHost()) : tr("Connected to %1").arg(displayHost());
     case State::CertMismatch: return tr("The core's certificate changed");
     case State::AuthFailed:   return tr("The core refused the token");
+    case State::CoreTooOld:
+        return tr("eMule Qt on the core's computer is too old (version %1). This app needs version %2 or newer. "
+                  "Update eMule Qt there, then connect again.")
+            .arg(m_coreVersion.isEmpty() ? tr("unknown") : m_coreVersion, QLatin1StringView(kMinCoreVersion));
     }
     return {};
 }
@@ -285,6 +302,11 @@ QCborValue CoreClient::data(const IpcMessage& reply)
     return reply.field(1);
 }
 
+bool CoreClient::isSupportedCore(const QString& version)
+{
+    return QVersionNumber::fromString(version) >= QVersionNumber::fromString(QLatin1StringView(kMinCoreVersion));
+}
+
 QString CoreClient::errorText(const IpcMessage& reply)
 {
     if (!reply.isValid())
@@ -358,11 +380,21 @@ void CoreClient::onAppStateChanged(Qt::ApplicationState s)
         m_backgroundTimer.stop();
         platform::keepRunning(false);
         resumeChat();
+        if (m_state == State::CoreTooOld) {   // updated meanwhile?
+            m_wanted = true;
+            setState(State::Disconnected);
+        }
         if (m_state == State::Connected && m_heldSince.isValid()) {
             resumeHeld();
         } else if (m_wanted && m_state == State::Disconnected) {
             setResuming(m_wasUp);
             m_backoffMs = 1000;
+#ifdef QDONKEY_HAVE_PACKMULE
+            // the link died while the app was frozen, its node's socket with it
+            // was: dialled over that one until the app was started again
+            if (LeafNode::instance().quietMs() > kFrozenMs)
+                renewLeaf();
+#endif
             openSocket();
         }
     }
@@ -567,6 +599,7 @@ void CoreClient::onDialFailed(QSslSocket* socket, const QString& why)
 void CoreClient::win(QSslSocket* socket, bool viaTunnel)
 {
     m_directTimer.stop();
+    m_quietTimer.stop();
     m_viaTunnel = viaTunnel;
     // the other way loses: its socket (and tunnel) closed
     QPointer<QSslSocket>& loser = viaTunnel ? m_socket : m_tunnelSocket;
@@ -625,6 +658,14 @@ void CoreClient::onMessage(const IpcMessage& msg)
             m_coreLoading = msg.fieldBool(3);
             m_backoffMs = 1000;
             m_profiles->commitTrial();
+            if (!isSupportedCore(m_coreVersion)) {
+                logWarning(QStringLiteral("Core %1 at %2 is too old, %3 needed")
+                               .arg(m_coreVersion, m_host, QLatin1StringView(kMinCoreVersion)));
+                m_wanted = false;   // the profile stays: right again after the update
+                dropSocket();
+                setState(State::CoreTooOld);
+                return;
+            }
             logInfo(QStringLiteral("Connected to core %1 at %2:%3").arg(m_coreVersion, m_host).arg(m_port));
             m_resuming = false;   // before the signal: one change for the pages
             m_resumingTimer.stop();
@@ -670,7 +711,7 @@ void CoreClient::onMessage(const IpcMessage& msg)
 
 void CoreClient::onLinkLost(const QString& why)
 {
-    if (m_state == State::CertMismatch || m_state == State::AuthFailed)
+    if (isRefused())
         return;
     logInfo(QStringLiteral("Link to %1 down: %2").arg(m_host, why));
     m_lastError = why;
@@ -688,11 +729,16 @@ void CoreClient::setState(State s)
     if (s == m_state)
         return;
     m_state = s;
-    if (s == State::CertMismatch || s == State::AuthFailed) {
+    if (isRefused()) {
         m_resuming = false;
         m_resumingTimer.stop();
     }
     emit stateChanged();
+}
+
+bool CoreClient::isRefused() const
+{
+    return m_state == State::CertMismatch || m_state == State::AuthFailed || m_state == State::CoreTooOld;
 }
 
 void CoreClient::scheduleReconnect()
@@ -714,6 +760,7 @@ void CoreClient::failPending()
 void CoreClient::dropSocket()
 {
     m_directTimer.stop();
+    m_quietTimer.stop();
     m_tunnel.reset();
     m_heldSince.invalidate();
     m_probeTimer.stop();
@@ -753,16 +800,13 @@ bool CoreClient::startTunnel(const QString& why)
                     onLinkLost(reason);
                 return;
             }
-            m_tunnel.reset();
-            // the chat's gateway link, if up, shows that the socket is alive
-            if (!chatting())
+            dropTunnel();
+            // was: never while chatting, so with chat on a dead socket stayed for good; the
+            // chat's datagrams show whether it is alive
+#ifdef QDONKEY_HAVE_PACKMULE
+            if (!chatting() || LeafNode::instance().quietMs() > kQuietMs)
                 renewLeaf();
-            if (m_tunnelSocket) {
-                disconnect(m_tunnelSocket, nullptr, this, nullptr);
-                m_tunnelSocket->abort();
-                m_tunnelSocket->deleteLater();
-                m_tunnelSocket = nullptr;
-            }
+#endif
             if (m_socket) {
                 logInfo(QStringLiteral("ed3k tunnel to %1 failed (%2): the direct link goes on").arg(m_host, reason));
                 emit stateChanged();
@@ -792,6 +836,7 @@ bool CoreClient::startTunnel(const QString& why)
         m_tunnelSocket->connectToHost(QHostAddress::LocalHost, port);
     });
     m_tunnel->start();
+    m_quietTimer.start();
     emit stateChanged();
     return true;
 }
@@ -969,12 +1014,7 @@ void CoreClient::resumeHeld()
         reconnectNow();
         return;
     }
-    m_probeTimer.start();
-    request(IpcMessage(IpcMsgType::Ping), [this, away](const IpcMessage& r) {
-        // dropped: whoever dropped it goes on
-        if (!r.isValid() || !m_probeTimer.isActive())
-            return;
-        m_probeTimer.stop();
+    probe(kProbeMs, [this, away] {
         m_heldSince.invalidate();
         logInfo(QStringLiteral("Link still up after %1 s in the background").arg(away / 1000));
         sendSubscription(m_subscription);
@@ -982,6 +1022,60 @@ void CoreClient::resumeHeld()
         m_silenceTimer.start();
         emit resumed();
     });
+}
+
+void CoreClient::probe(int waitMs, std::function<void()> alive)
+{
+    m_probeTimer.start(waitMs);
+    request(IpcMessage(IpcMsgType::Ping), [this, alive = std::move(alive)](const IpcMessage& r) {
+        // dropped: whoever dropped it goes on
+        if (!r.isValid() || !m_probeTimer.isActive())
+            return;
+        m_probeTimer.stop();
+        if (alive)
+            alive();
+    });
+}
+
+void CoreClient::onNetworkChanged()
+{
+    const auto* net = QNetworkInformation::instance();
+    if (m_suspended || !m_wanted || (net && net->reachability() == QNetworkInformation::Reachability::Disconnected))
+        return;
+    // was: a dead link noticed after 45 s of silence, a dial after up to 30 s of backoff
+    if (m_state == State::Connected && !m_heldSince.isValid() && !m_probeTimer.isActive()) {
+        logInfo(QStringLiteral("The network changed: checking the link"));
+        probe(kNetworkProbeMs, {});
+    } else if (m_state == State::Disconnected && m_reconnectTimer.isActive()) {
+        logInfo(QStringLiteral("The network changed: connecting now"));
+        m_reconnectTimer.stop();
+        m_backoffMs = 1000;
+        openSocket();
+    }
+}
+
+void CoreClient::renewQuietLeaf()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    // a socket opened for this dial is no older than it: offline then, a new one helps nothing
+    const LeafNode& leaf = LeafNode::instance();
+    if (!m_tunnel || m_conn || leaf.quietMs() < kQuietMs || leaf.socketMs() < kQuietMs + 1000)
+        return;
+    dropTunnel();
+    renewLeaf();
+    startTunnel(QStringLiteral("nothing heard over the old socket"));
+#endif
+}
+
+void CoreClient::dropTunnel()
+{
+    m_tunnel.reset();
+    if (!m_tunnelSocket)
+        return;
+    disconnect(m_tunnelSocket, nullptr, this, nullptr);
+    m_tunnelSocket->abort();
+    m_tunnelSocket->deleteLater();
+    m_tunnelSocket = nullptr;
 }
 
 void CoreClient::reconnectNow()
@@ -1028,7 +1122,7 @@ void CoreClient::sendSubscription(int mask)
 void CoreClient::dropForBackground()
 {
     platform::keepRunning(false);
-    if (m_state != State::CertMismatch && m_state != State::AuthFailed) {
+    if (!isRefused()) {
         dropSocket();
         setState(State::Disconnected);
     }

@@ -1,0 +1,247 @@
+name: Mobile builds
+
+# qDonkey for Android (signed APK) and iOS (unsigned IPA); docs/mobile-builds.md, "CI".
+#
+# Secrets: PACKMULE_TOKEN (needed): read access to the private ModderMule/packmule.
+# Optional: ANDROID_KEYSTORE (base64 of a keystore with one key) and ANDROID_KEYSTORE_PASS, so
+# that an APK updates an installed one. Without them each run signs with a throwaway key.
+#
+# By hand or on a v* tag, not on every push: a private repo pays for minutes, macOS tenfold.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build
+        type: choice
+        options: [both, android, ios]
+        default: both
+      emuleqt_ref:
+        description: eMuleQt branch, tag or commit to build against
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}-${{ inputs.platform }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.12.1"
+  QT_MODULES: qtmultimedia qtshadertools
+  # aqtinstall 3.3.0 does not know the split iOS kits of Qt 6.12 (ios_device, ...); this commit does
+  AQT_SOURCE: git+https://github.com/miurahr/aqtinstall@4c759852b1108cc801d8e24979136b895b5155d4
+  EMULEQT_REF: ${{ inputs.emuleqt_ref || 'main' }}
+
+jobs:
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: "30.0.16248370"   # the one the Qt kit was built with
+      BUILD_TOOLS: "36.1.0"
+      ANDROID_OPENSSL_REF: b71f1470962019bd89534a2919f5925f93bc5779
+    steps:
+      # the folders of a local checkout: eMuleQt, in it libs/qDonkey and libs/packmule
+      - name: Checkout eMuleQt
+        uses: actions/checkout@v5
+        with:
+          repository: ModderMule/emule-qt
+          ref: ${{ env.EMULEQT_REF }}
+          persist-credentials: false
+
+      - name: Checkout qDonkey
+        uses: actions/checkout@v5
+        with:
+          path: libs/qDonkey
+          persist-credentials: false
+
+      - name: Read packmule ref
+        env:
+          TOKEN_SET: ${{ secrets.PACKMULE_TOKEN != '' }}
+        run: |
+          [ "$TOKEN_SET" = true ] || { echo "::error::secret PACKMULE_TOKEN is not set in this repository"; exit 1; }
+          echo "PACKMULE_REF=$(tr -d '[:space:]' < scripts/packmule.ref)" >> "$GITHUB_ENV"
+
+      - name: Checkout packmule
+        uses: actions/checkout@v5
+        with:
+          repository: ModderMule/packmule
+          ref: ${{ env.PACKMULE_REF }}
+          token: ${{ secrets.PACKMULE_TOKEN }}
+          path: libs/packmule
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-linux-android
+          rustup default stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            libs/qDonkey/build-android/packmule-ffi/cargo
+          key: cargo-android-${{ env.PACKMULE_REF }}
+          restore-keys: cargo-android-
+
+      # with the desktop Qt next to it (host tools: moc, lupdate, androiddeployqt)
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: android
+          arch: android_arm64_v8a
+          modules: ${{ env.QT_MODULES }}
+          aqtsource: ${{ env.AQT_SOURCE }}
+          cache: true
+
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;$NDK_VERSION" "build-tools;$BUILD_TOOLS" "platforms;android-36" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK_VERSION"
+          test -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          git init -q "$ANDROID_HOME/android_openssl"
+          cd "$ANDROID_HOME/android_openssl"
+          git fetch -q --depth 1 https://github.com/KDAB/android_openssl "$ANDROID_OPENSSL_REF"
+          git checkout -q FETCH_HEAD
+
+      - name: Configure
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          "$QT_ROOT_DIR/bin/qt-cmake" -S libs/qDonkey -B libs/qDonkey/build-android -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH="$QT_HOST_PATH" \
+            -DANDROID_SDK_ROOT="$ANDROID_HOME" -DANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION" \
+            -DQDONKEY_WITH_PACKMULE=ON
+
+      - name: Build
+        run: JAVA_HOME="$JAVA_HOME_21_X64" cmake --build libs/qDonkey/build-android
+
+      - name: Sign
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          ks="$RUNNER_TEMP/key.jks"
+          if [ -n "$KEYSTORE" ]; then
+            base64 -d <<<"$KEYSTORE" > "$ks"
+          else
+            echo "::notice::ANDROID_KEYSTORE is not set: throwaway key, uninstall an older APK first"
+            KEYSTORE_PASS=android
+            keytool -genkeypair -keystore "$ks" -storepass android -alias debug -dname "CN=Android Debug" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          export KEYSTORE_PASS
+          version=$(sed -n 's/^project(qDonkey VERSION \([0-9.]*\).*/\1/p' libs/qDonkey/CMakeLists.txt)
+          apk="qDonkey-v$version-android-arm64.apk"
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          "$bt/zipalign" -p 4 libs/qDonkey/build-android/android-build/build/outputs/apk/release/android-build-release-unsigned.apk aligned.apk
+          "$bt/apksigner" sign --ks "$ks" --ks-pass env:KEYSTORE_PASS --out "$apk" aligned.apk
+          rm -f "$ks"
+          "$bt/apksigner" verify "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.APK }}
+          path: ${{ env.APK }}
+          if-no-files-found: error
+
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: macos-26   # Qt 6.12's iOS kits come from Xcode 26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout eMuleQt
+        uses: actions/checkout@v5
+        with:
+          repository: ModderMule/emule-qt
+          ref: ${{ env.EMULEQT_REF }}
+          persist-credentials: false
+
+      - name: Checkout qDonkey
+        uses: actions/checkout@v5
+        with:
+          path: libs/qDonkey
+          persist-credentials: false
+
+      - name: Read packmule ref
+        env:
+          TOKEN_SET: ${{ secrets.PACKMULE_TOKEN != '' }}
+        run: |
+          [ "$TOKEN_SET" = true ] || { echo "::error::secret PACKMULE_TOKEN is not set in this repository"; exit 1; }
+          echo "PACKMULE_REF=$(tr -d '[:space:]' < scripts/packmule.ref)" >> "$GITHUB_ENV"
+
+      - name: Checkout packmule
+        uses: actions/checkout@v5
+        with:
+          repository: ModderMule/packmule
+          ref: ${{ env.PACKMULE_REF }}
+          token: ${{ secrets.PACKMULE_TOKEN }}
+          path: libs/packmule
+          persist-credentials: false
+
+      # packmule-ffi builds the simulator libraries along with the device's
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
+          rustup default stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            libs/qDonkey/build-ios/packmule-ffi/cargo
+          key: cargo-ios-${{ env.PACKMULE_REF }}
+          restore-keys: cargo-ios-
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: ios
+          arch: ios_device
+          modules: ${{ env.QT_MODULES }}
+          aqtsource: ${{ env.AQT_SOURCE }}
+          cache: true
+
+      - name: Configure
+        run: >
+          "$QT_ROOT_DIR/bin/qt-cmake" -S libs/qDonkey -B libs/qDonkey/build-ios -G Xcode
+          -DQT_HOST_PATH="$QT_HOST_PATH" -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DQDONKEY_WITH_PACKMULE=ON
+
+      - name: Build
+        run: >
+          xcodebuild -project libs/qDonkey/build-ios/qDonkey.xcodeproj -scheme qdonkey -configuration Release
+          -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO -quiet build
+
+      # unsigned: whoever installs it signs it with their own Apple account
+      - name: Pack the IPA
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^project(qDonkey VERSION \([0-9.]*\).*/\1/p' libs/qDonkey/CMakeLists.txt)
+          ipa="qDonkey-v$version-ios-unsigned.ipa"
+          mkdir -p ipa/Payload
+          cp -R libs/qDonkey/build-ios/Release-iphoneos/qDonkey.app ipa/Payload/
+          test "$(lipo -archs ipa/Payload/qDonkey.app/qDonkey)" = arm64
+          (cd ipa && zip -qry "../$ipa" Payload)
+          echo "IPA=$ipa" >> "$GITHUB_ENV"
+
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.IPA }}
+          path: ${{ env.IPA }}
+          if-no-files-found: error

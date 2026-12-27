@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import QtMultimedia
 import qDonkey
@@ -36,13 +37,12 @@ Page {
         touched()
     }
 
-    header: ToolBar {
+    header: PageHeader {
         visible: !page.immersive
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
-        }
+        back: true
+        title: page.fileName
+        titleElide: Text.ElideMiddle
+        onBackClicked: page.StackView.view.pop()
     }
 
     MediaPlayer {
@@ -90,11 +90,14 @@ Page {
         anchors.fill: parent
         visible: !page.audioOnly
     }
-    Label {
+    IconImage {
         visible: page.audioOnly
         anchors.centerIn: parent
-        text: "♪"
-        font.pixelSize: 96
+        width: 96
+        height: 96
+        sourceSize: Qt.size(96, 96)
+        source: Theme.icon("music")
+        color: Theme.secondary
     }
     Spinner {
         anchors.centerIn: parent
@@ -130,11 +133,12 @@ Page {
 
     footer: ToolBar {
         visible: !page.immersive
-        ColumnLayout {
-            anchors.fill: parent
+        contentItem: ColumnLayout {
             Slider {
                 id: position
                 Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 from: 0
                 to: Math.max(player.duration, 1)
                 value: player.position
@@ -142,17 +146,22 @@ Page {
                 onMoved: page.seek(value)
             }
             RowLayout {
+                spacing: 10
                 Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 8
                 ToolButton {
-                    text: page.playing ? "❚❚" : "▶"
+                    icon.source: Theme.icon(page.playing ? "pause" : "play")
+                    Accessible.name: page.playing ? qsTr("Pause") : qsTr("Play")
                     onClicked: page.playing ? player.pause() : player.play()
                 }
                 Label {
                     text: Fmt.duration(player.position / 1000) + " / " + Fmt.duration(player.duration / 1000)
                     Layout.fillWidth: true
                 }
-                ToolButton { text: "−10s"; onClicked: page.seek(player.position - 10000) }
-                ToolButton { text: "+30s"; onClicked: page.seek(player.position + 30000) }
+                ToolButton { icon.source: Theme.icon("back10"); Accessible.name: qsTr("Back 10 seconds"); onClicked: page.seek(player.position - 10000) }
+                ToolButton { icon.source: Theme.icon("forward30"); Accessible.name: qsTr("Forward 30 seconds"); onClicked: page.seek(player.position + 30000) }
             }
         }
     }

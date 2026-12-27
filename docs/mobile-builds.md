@@ -1,6 +1,6 @@
 # Building qDonkey for Android and iOS
 
-Checked 2026-11-27 on macOS 27.2 (Apple silicon), Qt 6.12.1, Xcode 27.2, Rust 1.98.
+Checked 2026-12-26 on macOS 27.3 (Apple silicon), Qt 6.12.1, Xcode 27.2, Rust 1.98.
 packmule (the ed3k tunnel) is linked on every platform; its CMake picks the Rust target from the
 Android ABI or the iOS SDK (`libs/packmule/crates/packmule-ffi/CMakeLists.txt`). Without CMake:
 `libs/packmule/scripts/build-mobile.sh [android|ios]`.
@@ -28,6 +28,9 @@ Shared code: `scripts/lib/deploy-common.sh`.
   certificate, or `QDONKEY_TEAM_ID`. A free team's profile ends after 7 days: deploy again.
 - Android: USB debugging on. Debug key, or `QDONKEY_KEYSTORE` + `QDONKEY_KEYSTORE_PASS`.
 - A phone is not paired by the script: scan the code of Pair Phone in the desktop GUI.
+
+`scripts/clean.sh [-n] [android|ios|desktop]` deletes the build folders (`-n`: only lists them); eMuleQt's
+`scripts/clean.sh` calls it.
 
 Emulators:
 - Android: AVD `qDonkey_API_37` (Pixel 9, `system-images;android-37.0;google_apis;arm64-v8a`).
@@ -59,6 +62,8 @@ $SDK/platform-tools/adb shell am start -n org.emuleqt.qdonkey/org.qtproject.qt.a
 The emulator reaches the Mac as `10.0.2.2` (a core listening on `0.0.0.0` or that address).
 
 Traps:
+- **gnu++ mode:** there `unix` is a macro for 1 and breaks parameter names in `ed3k.h` (Android only):
+  `CMAKE_CXX_EXTENSIONS OFF` is set.
 - **Compile SDK:** Qt takes the highest-sorting platform folder, here
   `android-UpsideDownCakePrivacySandbox`, and `androidx.core` 1.16 refuses it:
   `QT_ANDROID_COMPILE_SDK_VERSION 36` is set.
@@ -101,6 +106,23 @@ xcrun simctl install booted build-ios-sim/Release-iphonesimulator/qDonkey.app
 `ios_simulator_x86_64` replace the single `ios` kit. Qt 6.10 had x86_64-only simulator slices,
 and the iOS 27 simulator runs arm64 only, so no simulator run was possible there. The 6.12 kits are
 built for iOS 18: a lower deployment target gives "built for newer iOS version" link warnings.
+
+## CI
+
+`.github/workflows/mobile.yml` in this repository: started by hand (Actions > Mobile builds) or by a `v*`
+tag, not by every push (a private repository pays for the minutes, macOS tenfold). It checks out
+eMuleQt, qDonkey and packmule (`scripts/packmule.ref` of eMuleQt) in the folders of a local checkout.
+
+| Job | Runner | Artifact |
+|---|---|---|
+| android | ubuntu-24.04 | `qDonkey-v<version>-android-arm64.apk`, signed |
+| ios | macos-26 | `qDonkey-v<version>-ios-unsigned.ipa`: sign it with your own Apple account to install |
+
+- Secret `PACKMULE_TOKEN` (needed): read access to the private packmule repository.
+- Secrets `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASS` (optional): without them each run has
+  its own key, and Android refuses such an APK as an update of an installed one.
+- aqtinstall 3.3.0 does not know the split iOS kits of Qt 6.12: a pinned commit of its master is used.
+- eMuleQt has to be pushed first: the job builds against its `main` (or the ref given).
 
 ## Scanner, notifications
 

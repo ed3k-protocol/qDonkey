@@ -9,25 +9,26 @@ Page {
 
     Binding { target: Search; property: "active"; value: page.visible && Core.connected }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            TextField {
-                id: query
-                placeholderText: [qsTr("Search all networks"), qsTr("Search ed3k"),
-                                  qsTr("Search live channels")][Search.network]
-                inputMethodHints: Qt.ImhNoPredictiveText
-                // Android: default is "Next" (Tab to the button) when another control can take focus
-                EnterKey.type: Qt.EnterKeySearch
-                Layout.fillWidth: true
-                onAccepted: { Search.start(text); focus = false }
-            }
-            ToolButton {
-                text: Search.running ? "■" : "🔍"
-                onClicked: Search.running ? Search.stop() : Search.start(query.text)
-            }
+    header: PageHeader {
+        title: qsTr("Search")
+        BusyIndicator { running: Search.running; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
+        ToolButton {
+            visible: Search.running
+            icon.source: Theme.icon("stop")
+            Accessible.name: qsTr("Stop")
+            onClicked: Search.stop()
+        }
+        below: SearchField {
+            id: query
+            placeholderText: [qsTr("Search all networks"), qsTr("Search ed3k"),
+                              qsTr("Search live channels")][Search.network]
+            // Android: default is "Next" (Tab to the button) when another control can take focus
+            EnterKey.type: Qt.EnterKeySearch
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.bottomMargin: 8
+            onAccepted: { Search.start(text); focus = false }
         }
     }
 
@@ -37,8 +38,9 @@ Page {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            spacing: 8
             ComboBox {
                 model: [qsTr("All networks"), "ed3k", qsTr("Live channels")]
                 currentIndex: Search.network
@@ -58,25 +60,10 @@ Page {
         }
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            // one row per file found on several networks, as on the desktop
-            Switch {
-                visible: Status.candidates && Search.network === Search.All
-                text: qsTr("Merge networks")
-                checked: Search.mergeNetworks
-                onToggled: Search.mergeNetworks = checked
-            }
-            Item { Layout.fillWidth: true }
-            BusyIndicator { running: Search.running; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
-            Label { textFormat: Text.PlainText; text: Search.stateText; opacity: 0.7 }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            Label { text: qsTr("Sort by"); opacity: 0.7 }
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.topMargin: 8
+            Label { text: qsTr("Sort by"); color: Theme.secondary; font.pixelSize: 15 }
             ComboBox {
                 model: [qsTr("Sources"), qsTr("Size"), qsTr("Name"), qsTr("Order found")]
                 currentIndex: Search.sort
@@ -87,14 +74,37 @@ Page {
                 }
                 Layout.fillWidth: true
             }
-            ToolButton {
-                text: Search.sortDescending ? "▼" : "▲"
-                Accessible.name: Search.sortDescending ? qsTr("Descending") : qsTr("Ascending")
+            RoundAction {
+                size: Theme.ios ? 36 : 40
+                icon.source: Theme.icon(Search.sortDescending ? "down" : "up")
+                text: Search.sortDescending ? qsTr("Descending") : qsTr("Ascending")
                 onClicked: {
                     Search.sortDescending = !Search.sortDescending
                     list.positionViewAtBeginning()
                 }
             }
+        }
+        // one row per file found on several networks, as on the desktop
+        Switch {
+            visible: Status.candidates && Search.network === Search.All
+            text: qsTr("Merge networks")
+            checked: Search.mergeNetworks
+            onToggled: Search.mergeNetworks = checked
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+        }
+        Label {
+            visible: text.length > 0
+            textFormat: Text.PlainText
+            text: Search.stateText
+            font.pixelSize: 13
+            color: Theme.secondary
+            elide: Text.ElideRight
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.topMargin: 4
         }
 
         ListView {
@@ -108,6 +118,7 @@ Page {
             }
             clip: true
             model: Search.results
+            bottomMargin: Theme.barSpace
             Layout.fillWidth: true
             Layout.fillHeight: true
             delegate: ItemDelegate {
@@ -122,7 +133,7 @@ Page {
                         text: row.fileName
                         textFormat: Text.PlainText
                         elide: Text.ElideMiddle
-                        color: flagged ? "tomato" : palette.text
+                        color: flagged ? Theme.error : palette.text
                         Layout.fillWidth: true
                     }
                     RowLayout {
@@ -175,7 +186,7 @@ Page {
             Label {
                 visible: confirm.flagged
                 text: qsTr("A filter list marks this file as fake or harmful.")
-                color: "tomato"
+                color: Theme.error
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }

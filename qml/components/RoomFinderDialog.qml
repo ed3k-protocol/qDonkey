@@ -117,7 +117,7 @@ Dialog {
                     }
                     Label {
                         text: entry.row.member ? qsTr("Open") : qsTr("Join")
-                        color: palette.highlight
+                        color: Theme.accent
                         font.bold: true
                     }
                 }

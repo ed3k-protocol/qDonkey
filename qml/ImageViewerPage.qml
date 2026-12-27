@@ -29,12 +29,11 @@ Page {
         function onFailed(text) { page.error = text }
     }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
-        }
+    header: PageHeader {
+        back: true
+        title: page.fileName
+        titleElide: Text.ElideMiddle
+        onBackClicked: page.StackView.view.pop()
     }
 
     Flickable {

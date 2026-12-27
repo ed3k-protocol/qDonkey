@@ -31,16 +31,16 @@ Page {
         function onFailed(text) { page.error = text }
     }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
-            ToolButton {
-                text: "Aa"
-                checkable: true
-                onToggled: area.font.family = checked ? Fmt.monoFont() : ""
-            }
+    header: PageHeader {
+        back: true
+        title: page.fileName
+        titleElide: Text.ElideMiddle
+        onBackClicked: page.StackView.view.pop()
+        ToolButton {
+            icon.source: Theme.icon("font")
+            Accessible.name: qsTr("Fixed-width font")
+            checkable: true
+            onToggled: area.font.family = checked ? Fmt.monoFont() : ""
         }
     }
 
@@ -61,6 +61,8 @@ Page {
                 wrapMode: TextEdit.Wrap
                 textFormat: TextEdit.PlainText
                 selectByMouse: true
+                background: null
+                bottomPadding: 10 + page.SafeArea.margins.bottom
             }
         }
     }

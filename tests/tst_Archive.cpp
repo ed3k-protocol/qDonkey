@@ -59,7 +59,7 @@ private slots:
     // headers still on their way: asked again; a whole list is not
     void listGrowsThenIsDone()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         ArchiveController c(&client);
         c.show(QString(32, u'a'), QStringLiteral("a.rar"));
@@ -88,7 +88,7 @@ private slots:
     // nothing fetches its headers (seeking off): what is here, once
     void nothingOnItsWay()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         ArchiveController c(&client);
         c.show(QString(32, u'a'), QStringLiteral("a.rar"));
@@ -99,7 +99,7 @@ private slots:
 
     void aLongListEnds()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         ArchiveController c(&client);
         QCborArray rows;

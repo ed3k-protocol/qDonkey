@@ -10,38 +10,23 @@ Page {
     property string replyNick: ""
 
     StackView.onRemoved: Chat.open("")
+    // in another tab, or under a file: not read
+    Binding { target: Chat; property: "reading"; value: page.visible }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            ColumnLayout {
-                spacing: 0
-                Layout.fillWidth: true
-                Label { textFormat: Text.PlainText; text: Chat.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                Label {
-                    // gateway.md: a closed room's posts stay sealed at the gateway; others it reads
-                    text: (Chat.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Chat.current.memberCount || 0))
-                          + "  ·  " + (Chat.current.closed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
-                    font.pixelSize: 11
-                    opacity: 0.7
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-            }
-            ToolButton {
-                text: "⋮"
-                onClicked: roomMenu.open()
-                Menu {
-                    id: roomMenu
-                    MenuItem { text: qsTr("Members"); onTriggered: members.open() }
-                    MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
-                    MenuItem { text: qsTr("Copy My Member Key"); onTriggered: page.copyKey() }
-                    MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(Chat.currentRoom, Chat.current.title || "") }
-                    MenuItem { text: qsTr("Paste Admit Code..."); onTriggered: admitDialog.open() }
-                    MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
-                }
-            }
+    header: PageHeader {
+        back: true
+        title: Chat.current.title || ""
+        // gateway.md: a closed room's posts stay sealed at the gateway; others it reads
+        subtitle: (Chat.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Chat.current.memberCount || 0))
+                      + "  ·  " + (Chat.current.closed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
+        onBackClicked: page.StackView.view.pop()
+        MoreButton {
+            MenuItem { text: qsTr("Members"); onTriggered: members.open() }
+            MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
+            MenuItem { text: qsTr("Copy My Member Key"); onTriggered: page.copyKey() }
+            MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(Chat.currentRoom, Chat.current.title || "") }
+            MenuItem { text: qsTr("Paste Admit Code..."); onTriggered: admitDialog.open() }
+            MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
         }
     }
 
@@ -120,15 +105,15 @@ Page {
                 Rectangle {
                     id: bubble
                     x: post.row.mine ? post.width - width - 10 : 10
-                    width: Math.min(post.width * 0.8, content.implicitWidth + 20)
+                    width: Math.min(post.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
-                    radius: 10
-                    color: post.row.mine ? palette.highlight : palette.alternateBase
+                    radius: Theme.bubbleRadius
+                    color: post.row.mine ? Theme.myBubble : Theme.bubble
                     ColumnLayout {
                         id: content
-                        x: 10
+                        x: 12
                         y: 7
-                        width: bubble.width - 20
+                        width: bubble.width - 24
                         spacing: 2
                         Label {
                             visible: !post.row.mine
@@ -152,13 +137,14 @@ Page {
                             font.italic: post.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
-                            color: post.row.mine ? palette.highlightedText : palette.text
-                            Layout.maximumWidth: post.width * 0.8 - 20
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: post.width * 0.8 - 24
                         }
                         Label {
                             text: (post.row.edited && !post.row.retracted ? qsTr("(edited)") + "  " : "") + Fmt.time(post.row.at || post.row.sent)
-                            font.pixelSize: 10
-                            opacity: 0.6
+                            font.pixelSize: 11
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            opacity: 0.65
                             Layout.alignment: Qt.AlignRight
                         }
                     }
@@ -170,7 +156,7 @@ Page {
             RoomLoading {
                 visible: posts.count === 0 && Chat.current.loading === true
                 anchors.centerIn: parent
-                width: parent.width - 48
+                width: Math.min(290, page.width - 100) - 48
             }
             EmptyState {
                 visible: posts.count === 0 && Chat.current.loading !== true
@@ -185,24 +171,19 @@ Page {
             Layout.fillWidth: true
             Layout.leftMargin: 10
             Label { textFormat: Text.PlainText; text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
-            ToolButton { text: "✕"; onClicked: page.replyTo = "" }
+            RoundAction { icon.source: Theme.icon("close"); text: qsTr("Cancel"); size: 36; onClicked: page.replyTo = "" }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 6
-            TextArea {
+            Layout.margins: 8
+            Layout.bottomMargin: 8 + page.SafeArea.margins.bottom
+            spacing: 8
+            MessageField {
                 id: input
-                placeholderText: qsTr("Message")
-                wrapMode: TextEdit.Wrap
                 Layout.fillWidth: true
                 Layout.maximumHeight: 120
-                Keys.onReturnPressed: (event) => {
-                    if (event.modifiers & Qt.ShiftModifier)
-                        event.accepted = false
-                    else
-                        send()
-                }
+                onSubmitted: send()
                 function send() {
                     if (text.trim().length === 0)
                         return
@@ -211,9 +192,11 @@ Page {
                     page.replyTo = ""
                 }
             }
-            Button {
+            RoundAction {
                 text: qsTr("Send")
-                highlighted: true
+                icon.source: Theme.icon("send")
+                filled: true
+                Layout.alignment: Qt.AlignBottom
                 enabled: input.text.trim().length > 0 && Chat.state === Chat.Ready
                          && Chat.current.notAdmitted !== true && Chat.current.banned !== true
                 onClicked: input.send()
@@ -261,10 +244,10 @@ Page {
                 ToolButton {
                     visible: memberItem.canChat
                     anchors.right: parent.right
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "💬"
-                    ToolTip.visible: hovered
-                    ToolTip.text: qsTr("Start Private Chat")
+                    icon.source: Theme.icon("chat")
+                    Accessible.name: qsTr("Start Private Chat")
                     onClicked: { members.close(); privateChatDialog.ask(memberItem.row) }
                 }
             }
@@ -297,7 +280,7 @@ Page {
         title: qsTr("Nick in This Room")
         standardButtons: Dialog.Ok | Dialog.Cancel
         onAboutToShow: nickField.text = Chat.current.nick || ""
-        TextField { id: nickField; width: 240 }
+        TextField { id: nickField; width: Math.min(290, page.width - 100) }
         onAccepted: Chat.setRoomNick(Chat.currentRoom, nickField.text)
     }
 
@@ -306,7 +289,7 @@ Page {
         anchors.centerIn: parent
         title: qsTr("Leave this room?")
         standardButtons: Dialog.Yes | Dialog.No
-        Label { text: qsTr("The gateway drops the room and this phone forgets its member key."); wrapMode: Text.WordWrap; width: 260 }
+        Label { text: qsTr("The gateway drops the room and this phone forgets its member key."); wrapMode: Text.WordWrap; width: Math.min(290, page.width - 100) }
         onAccepted: {
             Chat.leave(Chat.currentRoom)
             page.StackView.view.pop()

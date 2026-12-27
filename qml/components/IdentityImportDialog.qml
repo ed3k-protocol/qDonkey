@@ -54,7 +54,7 @@ Item {
                 Button { text: qsTr("Scan..."); onClicked: { source.close(); scan.open() } }
                 Button { text: qsTr("Paste"); onClicked: { field.clear(); field.paste() } }
             }
-            Label { id: error; visible: false; color: "tomato"; text: qsTr("Not a room identity."); Layout.fillWidth: true }
+            Label { id: error; visible: false; color: Theme.error; text: qsTr("Not a room identity."); Layout.fillWidth: true }
         }
         onAccepted: {
             if (!root.offer(field.text)) {
@@ -115,7 +115,7 @@ Item {
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                             Layout.rightMargin: 36
-                            color: item.modelData.state === "other" ? "tomato" : palette.text
+                            color: item.modelData.state === "other" ? Theme.error : palette.text
                             text: item.modelData.state === "same" ? qsTr("already on this phone")
                                 : item.modelData.state === "other" ? qsTr("replaces the identity this phone has there")
                                 : item.modelData.nick

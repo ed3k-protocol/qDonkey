@@ -19,7 +19,7 @@ It lives at `libs/qDonkey` inside an eMuleQt checkout and builds the IPC library
 - a request the core lacks goes into eMuleQt first (daemon bridge + test), then here
 
 ## GUI
-- Qt Quick Controls, Material on Android, iOS style on iOS, Fusion/Material on desktop
+- Qt Quick Controls with own styles per phone OS (`styles/Cupertino`, `styles/MaterialYou`); desktop: `QDONKEY_LOOK=ios|android`
 - every visible string through `qsTr()`; translate with eMuleQt's `scripts/translate_missing.py --app qdonkey`
 
 ## Testing

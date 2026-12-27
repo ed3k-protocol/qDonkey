@@ -80,7 +80,7 @@ private:
             fail(404, "Not Found");
             return;
         }
-        m_id = parts.at(1);
+        m_id = QUrl::fromPercentEncoding(parts.at(1).toUtf8());
         m_name = parts.size() > 2 ? QUrl::fromPercentEncoding(parts.at(2).toUtf8()) : QString();
         for (const QByteArray& raw : lines) {
             const QByteArray line = raw.trimmed();
@@ -264,7 +264,7 @@ QString StreamProxy::urlFor(const QString& id, const QString& name)
         return {};
     return QStringLiteral("http://127.0.0.1:%1/%2/%3/%4")
         .arg(m_server.serverPort())
-        .arg(m_secret, id, QString::fromLatin1(QUrl::toPercentEncoding(name)));
+        .arg(m_secret, QString::fromLatin1(QUrl::toPercentEncoding(id)), QString::fromLatin1(QUrl::toPercentEncoding(name)));
 }
 
 void StreamProxy::onAppStateChanged(Qt::ApplicationState state)

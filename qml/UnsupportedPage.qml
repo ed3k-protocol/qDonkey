@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import qDonkey
 
@@ -13,19 +14,25 @@ Page {
 
     title: fileName
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
-        }
+    header: PageHeader {
+        back: true
+        title: page.fileName
+        titleElide: Text.ElideMiddle
+        onBackClicked: page.StackView.view.pop()
     }
 
     ColumnLayout {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 420)
         spacing: 12
-        Label { text: "📄"; font.pixelSize: 64; Layout.alignment: Qt.AlignHCenter }
+        IconImage {
+            source: Theme.icon("file")
+            sourceSize: Qt.size(64, 64)
+            color: Theme.secondary
+            Layout.preferredWidth: 64
+            Layout.preferredHeight: 64
+            Layout.alignment: Qt.AlignHCenter
+        }
         Label {
             text: page.fileName
             textFormat: Text.PlainText

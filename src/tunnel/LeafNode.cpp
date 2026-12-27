@@ -315,6 +315,7 @@ void LeafNode::onReadyRead()
         const QNetworkDatagram d = m_socket->receiveDatagram();
         if (!d.isValid())
             break;
+        m_lastIn.start();
         const QByteArray data = d.data();
         const auto ok = m_engine->datagramIn(now(), toAddress(d.senderAddress(), std::uint16_t(d.senderPort())),
                                              std::as_bytes(std::span(data.constData(), std::size_t(data.size()))));
@@ -381,6 +382,8 @@ QUdpSocket* LeafNode::openSocket()
         delete socket;
         return nullptr;
     }
+    m_socketSince.start();
+    m_lastIn.start();
     return socket;
 }
 

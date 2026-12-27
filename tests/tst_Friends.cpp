@@ -67,7 +67,7 @@ private slots:
     // unread and toast for a chat not shown, newest chat first, a stranger by its node
     void arrivals()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         FriendsController c(&client);
         QSignalSpy news(&c, &FriendsController::messageElsewhere);
@@ -99,7 +99,7 @@ private slots:
         const auto front = qScopeGuard([] { AppFront::instance().force(true); });
         AppSettings::instance().setNotifyMessages(true);
         AppSettings::instance().setNotifyText(true);
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         FriendsController c(&client);
         RoomsController rooms(&client);
@@ -166,7 +166,7 @@ private slots:
     // the built-in rooms are there without a core
     void builtInRooms()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         RoomsController rooms(&client);
         QVERIFY(rooms.finder()->rooms()->count() > 0);
@@ -177,7 +177,7 @@ private slots:
     // an own message: on its way, delivered (then changeable), changed in its place
     void ownMessage()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         FriendsController c(&client);
         c.open(kBob);
@@ -207,7 +207,7 @@ private slots:
 
     void failures()
     {
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         FriendsController c(&client);
         QCOMPARE(c.failureText({{QStringLiteral("why"), 3}}), FriendsController::tr("Not delivered: not reachable"));
@@ -245,7 +245,7 @@ private slots:
         QCOMPARE(names(S::Sort::Found, false), QStringLiteral("bCad"));
 
         QSettings().clear();
-        CoreProfiles profiles;
+        CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         S search(&client);
         QCOMPARE(search.sort(), S::Sort::Sources);

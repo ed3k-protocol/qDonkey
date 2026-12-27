@@ -1,6 +1,8 @@
 /// @file tst_NodeStarting.cpp
 /// @brief Lists of a core whose ed3k node still starts: loading, not "empty" or "node off".
 
+#include "FakeCore.h"
+
 #include "controllers/FriendsController.h"
 #include "controllers/RoomsController.h"
 #include "controllers/StatusController.h"
@@ -9,78 +11,13 @@
 #include "core/CoreProfiles.h"
 #include "models/RowModel.h"
 
-#include "IpcConnection.h"
-#include "IpcProtocol.h"
-
-#include <QCborArray>
-#include <QCborMap>
-#include <QPointer>
 #include <QSettings>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTest>
 
 #include <memory>
 
 using namespace qdonkey;
-using eMule::Ipc::IpcConnection;
-using eMule::Ipc::IpcMessage;
-using eMule::Ipc::IpcMsgType;
-
-namespace {
-
-/// answers the lists as a core does, all of them empty
-class FakeCore : public QObject {
-public:
-    FakeCore()
-    {
-        connect(&m_server, &QTcpServer::newConnection, this, [this] {
-            m_conn = new IpcConnection(m_server.nextPendingConnection(), this);
-            connect(m_conn, &IpcConnection::messageReceived, this, &FakeCore::answer);
-        });
-        m_server.listen(QHostAddress::LocalHost);
-    }
-
-    [[nodiscard]] int port() const { return m_server.serverPort(); }
-    void set(bool running, bool starting)
-    {
-        m_state = {{QStringLiteral("running"), running}, {QStringLiteral("starting"), starting}};
-    }
-    void setOld() { m_state = {{QStringLiteral("running"), false}}; }
-    void pushStatus()
-    {
-        IpcMessage msg(IpcMsgType::PushEd3kStatus, 0);
-        msg.append(m_state);
-        m_conn->sendMessage(msg);
-    }
-
-private:
-    void answer(const IpcMessage& msg)
-    {
-        if (msg.type() == IpcMsgType::Handshake) {
-            IpcMessage ok(IpcMsgType::HandshakeOk, msg.seqId());
-            ok.append(QString::fromLatin1(eMule::Ipc::ProtocolVersion));
-            ok.append(QString());
-            ok.append(QString());
-            ok.append(false);
-            m_conn->sendMessage(ok);
-            return;
-        }
-        QCborValue data = m_state;   // the ed3k lists: no rows
-        if (msg.type() == IpcMsgType::GetDownloads)
-            data = QCborArray{};
-        else if (msg.type() == IpcMsgType::GetPreferences || msg.type() == IpcMsgType::GetConnection)
-            data = QCborMap{};
-        m_conn->sendMessage(IpcMessage::makeResult(msg.seqId(), true, data));
-    }
-
-    QTcpServer m_server;
-    QPointer<IpcConnection> m_conn;
-    QCborMap m_state;
-};
-
-} // namespace
 
 class tst_NodeStarting : public QObject {
     Q_OBJECT
@@ -161,7 +98,7 @@ private:
             + int(m_friends->chats()->isLoaded());
     }
 
-    CoreProfiles m_profiles;
+    CoreProfiles m_profiles{nullptr};
     std::unique_ptr<CoreClient> m_client;
     std::unique_ptr<TransfersController> m_transfers;
     std::unique_ptr<RoomsController> m_rooms;

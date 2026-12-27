@@ -29,34 +29,33 @@ Page {
     Binding { target: Transfers; property: "active"; value: page.visible && Core.connected }
     Binding { target: Transfers; property: "view"; value: which.currentIndex }
 
-    header: ToolBar {
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 0
-            RowLayout {
+    header: PageHeader {
+        title: qsTr("Transfers")
+        ToolButton {
+            icon.source: Theme.icon("add")
+            Accessible.name: qsTr("Add ed3k Link...")
+            onClicked: addDialog.open()
+        }
+        MoreButton {
+            MenuItem { text: qsTr("Pause All"); enabled: which.currentIndex === 0; onTriggered: Transfers.pauseAll() }
+            MenuItem { text: qsTr("Resume All"); enabled: which.currentIndex === 0; onTriggered: Transfers.resumeAll() }
+            MenuItem { text: qsTr("Clear Completed Downloads"); enabled: which.currentIndex === 0 && Transfers.hasCompleted; onTriggered: Transfers.clearCompleted() }
+        }
+        below: [
+            TabBar {
+                id: which
                 Layout.fillWidth: true
-                TabBar {
-                    id: which
-                    Layout.fillWidth: true
-                    TabButton { text: qsTr("Downloads (%1)").arg(Transfers.downloads.loaded || Transfers.downloads.count > 0 ? Transfers.downloads.count : "…") }
-                    TabButton { text: qsTr("Uploads (%1)").arg(Transfers.uploads.loaded || Transfers.uploads.count > 0 ? Transfers.uploads.count : "…") }
-                }
-                ToolButton {
-                    text: "⋮"
-                    onClicked: menu.open()
-                    Menu {
-                        id: menu
-                        MenuItem { text: qsTr("Add ed3k Link..."); onTriggered: addDialog.open() }
-                        MenuItem { text: qsTr("Pause All"); enabled: which.currentIndex === 0; onTriggered: Transfers.pauseAll() }
-                        MenuItem { text: qsTr("Resume All"); enabled: which.currentIndex === 0; onTriggered: Transfers.resumeAll() }
-                        MenuItem { text: qsTr("Clear Completed Downloads"); enabled: which.currentIndex === 0 && Transfers.hasCompleted; onTriggered: Transfers.clearCompleted() }
-                    }
-                }
-            }
+                Layout.leftMargin: Theme.ios ? 16 : 0
+                Layout.rightMargin: Theme.ios ? 16 : 0
+                TabButton { text: qsTr("Downloads (%1)").arg(Transfers.downloads.loaded || Transfers.downloads.count > 0 ? Transfers.downloads.count : "…") }
+                TabButton { text: qsTr("Uploads (%1)").arg(Transfers.uploads.loaded || Transfers.uploads.count > 0 ? Transfers.uploads.count : "…") }
+            },
             RowLayout {
+                spacing: 8
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
-                Layout.rightMargin: 8
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: downloadsOnly.visible ? 0 : 8
                 TypeFilter {
                     key: Transfers.typeFilter
                     onChosen: (key) => Transfers.typeFilter = key
@@ -78,16 +77,19 @@ Page {
                     currentIndex: Transfers.categoryFilter + 1
                     onActivated: (i) => Transfers.categoryFilter = i - 1
                 }
-            }
+            },
             // torrents, Usenet and hosters have windows of their own on the desktop
             Switch {
+                id: downloadsOnly
                 visible: which.currentIndex === 0 && Status.otherNetworks
                 text: qsTr("Show all downloads")
                 checked: Transfers.allNetworks
                 onToggled: Transfers.allNetworks = checked
-                Layout.leftMargin: 8
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
             }
-        }
+        ]
     }
 
     // one download row
@@ -108,6 +110,12 @@ Page {
         }
     }
 
+    FileMenu {
+        id: fileMenu
+        onOpenRequested: (id, name, size) => page.openRequested(id, name, size)
+        onContentsRequested: (id, name) => page.contentsRequested(id, name)
+    }
+
     StackLayout {
         anchors.fill: parent
         currentIndex: which.currentIndex
@@ -116,6 +124,7 @@ Page {
             id: downloadList
             clip: true
             model: Transfers.downloads
+            bottomMargin: Theme.barSpace
             delegate: downloadRow
             footer: Button {
                 visible: Transfers.hasCompleted
@@ -143,12 +152,17 @@ Page {
             id: uploads
             clip: true
             model: Transfers.uploads
+            bottomMargin: Theme.barSpace
             section.property: "waiting"
             section.delegate: Label {
                 required property string section
                 text: section === "true" ? qsTr("Waiting") : qsTr("Uploading")
-                font.bold: true
-                padding: 8
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                color: Theme.secondary
+                leftPadding: 16
+                topPadding: 12
+                bottomPadding: 4
             }
             delegate: TransferRow {
                 required property var row
@@ -160,6 +174,9 @@ Page {
                 detail: row.waiting ? (row.queueRank > 0 ? qsTr("#%1 in queue").arg(row.queueRank) : "")
                                     : Fmt.size(row.sent)
                 onClicked: peer.show(row.key)
+                // a torrent's peer names no file of the core
+                onPressAndHold: row.fileId ? fileMenu.show({ id: row.fileId, name: row.name, size: row.size, complete: row.complete }, this)
+                                           : peer.show(row.key)
             }
             ListLoading {
                 visible: uploads.count === 0 && !Transfers.uploads.loaded
@@ -179,7 +196,7 @@ Page {
         function show(key) { UploadDetails.show(key); open() }
         edge: Qt.BottomEdge
         width: page.width
-        height: Math.min(page.height * 0.9, peerSheet.implicitHeight + 32)
+        height: Math.min(page.height * 0.9, peerSheet.implicitHeight + 24 + topPadding + bottomPadding)
         Binding { target: UploadDetails; property: "active"; value: peer.opened && Core.connected }
 
         ColumnLayout {
@@ -187,7 +204,8 @@ Page {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 16
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             spacing: 8
             RowLayout {
                 spacing: 8
@@ -241,12 +259,15 @@ Page {
         function show(r) { row = r; open() }
         edge: Qt.BottomEdge
         width: page.width
-        height: sheet.implicitHeight + 24
+        height: sheet.implicitHeight + 12 + topPadding + bottomPadding
 
         ColumnLayout {
             id: sheet
-            anchors.fill: parent
-            anchors.margins: 12
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
+            spacing: 8
             Label {
                 text: actions.row.name || ""
                 textFormat: Text.PlainText
@@ -265,7 +286,7 @@ Page {
                 opacity: 0.7
             }
             Button {
-                text: actions.row.state === 3 ? qsTr("Open") : qsTr("Play / Open While Downloading")
+                text: actions.row.state === 3 ? fileMenu.verb(actions.row.name || "") : qsTr("Play / Open While Downloading")
                 enabled: (actions.row.streamId || "").length > 0
                 Layout.fillWidth: true
                 onClicked: {
@@ -276,8 +297,16 @@ Page {
                 }
             }
             Button {
+                text: qsTr("Share File...")
+                visible: actions.row.state === 3 && (actions.row.streamId || "").length > 0
+                enabled: !Opener.busy
+                Layout.fillWidth: true
+                onClicked: { actions.close(); Opener.saveAndShare(actions.row.streamId, actions.row.name) }
+            }
+            Button {
                 text: qsTr("Contents")
-                visible: (actions.row.streamId || "").length > 0 && Archive.isArchive(actions.row.name || "")
+                // the core lists eD2K and ed3k ones
+                visible: (actions.row.streamId || "").length > 0 && !actions.row.streamId.includes("|") && Archive.isArchive(actions.row.name || "")
                 Layout.fillWidth: true
                 onClicked: {
                     actions.close()
@@ -341,7 +370,7 @@ Page {
         title: qsTr("Seeking is off")
         standardButtons: Dialog.Ok
         Label {
-            width: 280
+            width: Math.min(290, page.width - 100)
             wrapMode: Text.WordWrap
             text: qsTr("Parts not downloaded yet play as silence or garbage. Turn on "
                        + "\"Seeking in downloads\" under Core to fetch them first.")
@@ -380,8 +409,9 @@ Page {
         visible: Transfers.error.length > 0
         text: Transfers.error
         textFormat: Text.PlainText
-        color: "tomato"
+        color: Theme.error
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.barSpace
         anchors.horizontalCenter: parent.horizontalCenter
         padding: 8
     }

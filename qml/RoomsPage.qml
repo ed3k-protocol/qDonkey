@@ -42,24 +42,21 @@ Page {
         }
     }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            TabBar {
-                id: bar
-                Layout.fillWidth: true
-                TabButton { text: qsTr("Rooms"); width: implicitWidth }
-                TabButton {
-                    text: Friends.totalUnread > 0 ? qsTr("Friends (%1)").arg(Friends.totalUnread) : qsTr("Friends")
-                    width: implicitWidth
-                }
-            }
-            ToolButton { visible: bar.currentIndex === 0; text: qsTr("Search"); enabled: Rooms.running; onClicked: finderDialog.open() }
-            ToolButton { visible: bar.currentIndex === 0; text: qsTr("Join"); onClicked: page.askJoin("") }
-            ToolButton { visible: bar.currentIndex === 0; text: qsTr("New"); onClicked: createDialog.open() }
-            ToolButton { visible: bar.currentIndex === 1; text: qsTr("My Link"); enabled: Friends.running; onClicked: Friends.copyMyLink() }
-            ToolButton { visible: bar.currentIndex === 1; text: qsTr("Add"); enabled: Friends.running; onClicked: friends.askAdd("") }
+    header: PageHeader {
+        title: qsTr("Chat")
+        ToolButton { visible: bar.currentIndex === 0; icon.source: Theme.icon("search"); Accessible.name: qsTr("Search"); enabled: Rooms.running; onClicked: finderDialog.open() }
+        ToolButton { visible: bar.currentIndex === 0; icon.source: Theme.icon("join"); Accessible.name: qsTr("Join"); onClicked: page.askJoin("") }
+        ToolButton { visible: bar.currentIndex === 0; icon.source: Theme.icon("add"); Accessible.name: qsTr("New"); onClicked: createDialog.open() }
+        ToolButton { visible: bar.currentIndex === 1; icon.source: Theme.icon("link"); text: qsTr("My Link"); enabled: Friends.running; onClicked: Friends.copyMyLink() }
+        ToolButton { visible: bar.currentIndex === 1; icon.source: Theme.icon("addfriend"); Accessible.name: qsTr("Add"); enabled: Friends.running; onClicked: friends.askAdd("") }
+        below: TabBar {
+            id: bar
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.ios ? 16 : 0
+            Layout.rightMargin: Theme.ios ? 16 : 0
+            Layout.bottomMargin: Theme.ios ? 8 : 0
+            TabButton { text: qsTr("Rooms") }
+            TabButton { text: Friends.totalUnread > 0 ? qsTr("Friends (%1)").arg(Friends.totalUnread) : qsTr("Friends") }
         }
     }
 
@@ -76,6 +73,7 @@ Page {
         anchors.fill: parent
         clip: true
         model: Rooms.rooms
+        bottomMargin: Theme.barSpace
         delegate: ItemDelegate {
             required property var row
             width: list.width
@@ -107,14 +105,7 @@ Page {
                     opacity: 0.6
                     font.pixelSize: 12
                 }
-                Rectangle {
-                    visible: row.unread > 0
-                    radius: height / 2
-                    color: palette.highlight
-                    implicitHeight: 22
-                    implicitWidth: Math.max(22, badge.implicitWidth + 10)
-                    Label { id: badge; anchors.centerIn: parent; text: row.unread; color: palette.highlightedText }
-                }
+                UnreadBadge { count: row.unread }
             }
             onClicked: {
                 Rooms.open(row.room)
@@ -201,10 +192,11 @@ Page {
         visible: bar.currentIndex === 0 && Rooms.error.length > 0
         text: Rooms.error
         textFormat: Text.PlainText
-        color: "tomato"
+        color: Theme.error
         wrapMode: Text.WordWrap
         width: parent.width - 24
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.barSpace
         anchors.horizontalCenter: parent.horizontalCenter
         padding: 8
     }

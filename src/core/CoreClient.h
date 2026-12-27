@@ -56,8 +56,14 @@ class CoreClient : public QObject, public QmlInstance<CoreClient> {
     Q_PROPERTY(QString pairQuestion READ pairQuestion NOTIFY pairQuestionChanged)
 
 public:
-    enum class State { Disconnected, Connecting, Handshaking, Connected, CertMismatch, AuthFailed };
+    enum class State { Disconnected, Connecting, Handshaking, Connected, CertMismatch, AuthFailed, CoreTooOld };
     Q_ENUM(State)
+
+    /// Oldest eMule Qt this app works with; an older one is refused at login (CoreTooOld).
+    /// BUMP IT to the eMule Qt release a new feature here needs (new IPC request, field or push).
+    static constexpr char kMinCoreVersion[] = "0.8.28";
+    /// @p version from HandshakeOk; empty (a core that does not tell) is too old
+    [[nodiscard]] static bool isSupportedCore(const QString& version);
 
     using Callback = std::function<void(const eMule::Ipc::IpcMessage&)>;
 
@@ -163,6 +169,8 @@ private:
     void onMessage(const eMule::Ipc::IpcMessage& msg);
     void onLinkLost(const QString& why);
     void setState(State s);
+    /// The link ended for a reason that trying again does not change
+    [[nodiscard]] bool isRefused() const;
     void scheduleReconnect();
     void failPending();
     void dropSocket();
@@ -175,9 +183,16 @@ private:
     void resumeChat();
     /// In front again: is the held link alive? Then it goes on, else a new login at once
     void resumeHeld();
+    /// Pings the core: no answer in @p waitMs = dead link, a new one at once; @p alive else
+    void probe(int waitMs, std::function<void()> alive);
+    /// Other network (Wi-Fi, mobile data) or back online: is the link alive, else dial now
+    void onNetworkChanged();
     void reconnectNow();
     /// The ed3k node's socket may be dead: suspended, the next dial starts it on a new one
     void renewLeaf();
+    /// The tunnel dial hears nothing over a socket older than itself: again over a new one
+    void renewQuietLeaf();
+    void dropTunnel();
     void setResuming(bool on);
     void sendSubscription(int mask);
     /// Background: the link goes (sockets would die anyway), reconnect on resume
@@ -228,6 +243,8 @@ private:
     QTimer m_backgroundTimer;   ///< app in the background: the link ends when this fires
     QTimer m_probeTimer;        ///< in front again: the held link must answer by then
     QTimer m_resumingTimer;
+    QTimer m_quietTimer;        ///< a tunnel dial heard nothing by then: renewQuietLeaf()
+    QTimer m_networkTimer;      ///< a network change comes as several signals
     QElapsedTimer m_chatHeld;   ///< valid: only the chat's node is held
     QElapsedTimer m_heldSince;  ///< valid: held
     bool m_resuming = false;

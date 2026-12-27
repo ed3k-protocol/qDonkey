@@ -30,6 +30,12 @@ constexpr int kDebounceMs = 400;
 /// one post (room.md §2.5)
 constexpr qsizetype kPostBytes = 4096;
 
+/// @p post is of a member the user muted in @p room
+bool isMuted(const QVariantMap& room, const QCborMap& post)
+{
+    return room.value(QStringLiteral("muted")).toList().contains(post.value(QStringLiteral("authorId")).toString());
+}
+
 } // namespace
 
 RoomsController::RoomsController(CoreClient* client, QObject* parent)
@@ -64,10 +70,23 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
     connect(&m_reloadPosts, &QTimer::timeout, this, &RoomsController::loadPosts);
     // the open room is read when the user sees it again
     connect(&AppFront::instance(), &AppFront::changed, this, [this](bool front) {
-        if (front && !m_current.isEmpty() && m_unread.remove(m_current)) {
-            refresh();
-            emit roomsChanged();
-        }
+        if (front)
+            readShown();
+    });
+    connect(&RoomReads::instance(), &RoomReads::changed, this, [this](const QString& room) {
+        if (m_unread.dropRead(room))
+            showUnread(room);
+    });
+    // another core, or posts that came without a push: counted anew, by what was read anywhere
+    connect(client, &CoreClient::sessionStarted, this, [this] {
+        m_counted.clear();
+        const QString core = this->client()->host() + u':' + QString::number(this->client()->port());
+        if (core != std::exchange(m_countedAt, core))
+            m_unread.clear();
+    });
+    connect(client, &CoreClient::resumed, this, [this] {
+        m_counted.clear();
+        countUnread();
     });
     m_rooms->setDecorator([this](QVariantMap& row) {
         const QVariantList members = row.value(QStringLiteral("members")).toList();
@@ -77,7 +96,7 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
             return m.toMap().value(QStringLiteral("key")) != row.value(QStringLiteral("memberKey"));
         });
         row.insert(QStringLiteral("notAlone"), row.value(QStringLiteral("privateChat")).toBool() && others > 1);
-        row.insert(QStringLiteral("unread"), m_unread.value(row.value(QStringLiteral("room")).toString()));
+        row.insert(QStringLiteral("unread"), m_unread.count(row.value(QStringLiteral("room")).toString()));
         RoomFinder::fillRoom(row);
     });
     m_posts->setDecorator([this](QVariantMap& row) {
@@ -93,9 +112,20 @@ QVariantMap RoomsController::current() const
 int RoomsController::totalUnread() const
 {
     int n = 0;
-    for (const int u : m_unread)
-        n += u;
+    // was: every room ever counted, also another core's
+    for (int i = 0; i < m_rooms->count(); ++i)
+        n += m_unread.count(m_rooms->get(i).value(QStringLiteral("room")).toString());
     return n;
+}
+
+void RoomsController::setReading(bool on)
+{
+    if (on == m_reading)
+        return;
+    m_reading = on;
+    emit readingChanged();
+    if (on)
+        readShown();
 }
 
 void RoomsController::open(const QString& room)
@@ -103,8 +133,6 @@ void RoomsController::open(const QString& room)
     m_current = room;
     m_posts->clear();
     m_posts->setLoaded(false);
-    if (!room.isEmpty() && m_unread.remove(room))
-        refresh();   // unread column
     applyMembers();
     emit currentChanged();
     emit roomsChanged();
@@ -302,15 +330,31 @@ void RoomsController::onPush(const IpcMessage& msg)
         const QVariantMap r = m_rooms->byKey(room);
         const bool mine = post.value(QStringLiteral("author")).toString() == r.value(QStringLiteral("memberKey")).toString();
         const auto tell = [&] {
-            if (late || mine || r.value(QStringLiteral("muted")).toList().contains(post.value(QStringLiteral("authorId")).toString()))
+            if (late || mine || isMuted(r, post))
                 return;
             QString text = post.value(QStringLiteral("text")).toString();
             if (text.isEmpty())
                 text = post.value(QStringLiteral("media")).toMap().value(QStringLiteral("name")).toString();
             emit arrived(room, r.value(QStringLiteral("title")).toString(), post.value(QStringLiteral("nick")).toString(), text);
         };
+        const auto elsewhere = [&] {
+            if (!late && !mine)
+                emit postElsewhere(r.value(QStringLiteral("title")).toString(),
+                                   post.value(QStringLiteral("nick")).toString(),
+                                   post.value(QStringLiteral("text")).toString());
+        };
         // shown already: also a post back as its moderator was dropped
-        if (room == m_current && m_posts->indexOf(post.value(QStringLiteral("id")).toString()) >= 0) {
+        const RoomReads::Post p{post.value(QStringLiteral("id")).toString(), post.value(QStringLiteral("sent")).toInteger()};
+        // a room new to the phone: countUnread() starts it
+        const auto count = [&] {
+            if (!mine && !isMuted(r, post) && RoomReads::instance().knows(room) && m_unread.add(room, p))
+                showUnread(room);
+        };
+        if (post.value(QStringLiteral("retracted")).toBool() && m_unread.remove(room, p.id))
+            showUnread(room);
+        if (isSeen(room))
+            RoomReads::instance().markRead(room, {p});
+        if (room == m_current && m_posts->indexOf(p.id) >= 0) {
             m_posts->mergeRows(QCborArray{post});
         } else if (room != m_current && changed) {
             m_removedIn.clear();   // the change itself may have been folded
@@ -321,27 +365,28 @@ void RoomsController::onPush(const IpcMessage& msg)
             else
                 m_posts->appendRow(post);
             if (!changed) {
-                if (!mine && !AppFront::instance().inFront())
-                    ++m_unread[room];   // until the user is back
+                if (!isSeen(room)) {
+                    count();   // until the user is back
+                    elsewhere();
+                }
                 tell();
             }
         } else if (const bool again = std::exchange(m_removedIn, QString()) == room; late && again) {
             // ToDo: remove once all clients use the new post id formula (a stored post under its new id)
             m_reloadDebounce.start();
         } else {
-            if (!mine)
-                ++m_unread[room];
+            count();
             tell();
-            if (!late && !mine)
-                emit postElsewhere(r.value(QStringLiteral("title")).toString(),
-                               post.value(QStringLiteral("nick")).toString(),
-                               post.value(QStringLiteral("text")).toString());
+            elsewhere();
             m_reloadDebounce.start();
         }
         break;
     }
     case IpcMsgType::PushEd3kRoomPostsRemoved:
         m_removedIn = msg.fieldString(0);
+        for (const QCborValue& id : msg.fieldArray(1))
+            if (m_unread.remove(msg.fieldString(0), id.toString()))
+                showUnread(msg.fieldString(0));
         if (msg.fieldString(0) == m_current)
             for (const QCborValue& id : msg.fieldArray(1))
                 m_posts->removeKey(id.toString());
@@ -405,10 +450,67 @@ void RoomsController::loadPosts()
     call(std::move(msg), [this, room](const QCborValue& v) {
         if (room == m_current)
             m_posts->setRows(v.toArray());
+        readShown();
     }, [this, room] {
         if (room == m_current)
             m_posts->setLoaded(true);
     });
+}
+
+void RoomsController::countUnread()
+{
+    for (int i = 0; i < m_rooms->count(); ++i) {
+        const QString room = m_rooms->get(i).value(QStringLiteral("room")).toString();
+        if (room.isEmpty() || m_counted.contains(room))
+            continue;
+        m_counted.insert(room);
+        IpcMessage msg(IpcMsgType::GetEd3kRoomPosts);
+        msg.append(room);
+        msg.append(RoomReads::instance().since(room));   // older cores: all of them
+        client()->request(std::move(msg), [self = QPointer(this), room](const IpcMessage& r) {
+            if (!self || !CoreClient::ok(r))
+                return;
+            const QVariantMap row = self->m_rooms->byKey(room);
+            QList<RoomReads::Post> all, others;
+            for (const QCborValue& v : r.fieldArray(1)) {
+                const QCborMap m = v.toMap();
+                all.append({m.value(QStringLiteral("id")).toString(), m.value(QStringLiteral("sent")).toInteger()});
+                if (m.value(QStringLiteral("author")).toString() != row.value(QStringLiteral("memberKey")).toString()
+                    && !m.value(QStringLiteral("retracted")).toBool() && !isMuted(row, m))
+                    others.append(all.last());
+            }
+            RoomReads& reads = RoomReads::instance();
+            reads.start(room, all);
+            if (self->isSeen(room))
+                reads.markRead(room, all);
+            if (self->m_unread.set(room, others))
+                self->showUnread(room);
+        });
+    }
+}
+
+void RoomsController::readShown()
+{
+    if (!isSeen(m_current) || m_posts->count() == 0)
+        return;
+    QList<RoomReads::Post> posts;
+    for (int i = 0; i < m_posts->count(); ++i) {
+        const QVariantMap row = m_posts->get(i);
+        posts.append({row.value(QStringLiteral("id")).toString(), row.value(QStringLiteral("sent")).toLongLong()});
+    }
+    RoomReads::instance().markRead(m_current, posts);
+}
+
+void RoomsController::showUnread(const QString& room)
+{
+    if (const QVariantMap row = m_rooms->byKey(room); !row.isEmpty())
+        m_rooms->mergeRows(QCborArray{QCborMap::fromVariantMap(row)});   // the decorator counts
+    emit roomsChanged();
+}
+
+bool RoomsController::isSeen(const QString& room) const
+{
+    return !room.isEmpty() && room == m_current && m_reading && AppFront::instance().inFront();
 }
 
 void RoomsController::changePost(const QString& post, const std::optional<QString>& text)
@@ -438,6 +540,7 @@ void RoomsController::applyRooms(const QCborValue& v)
     m_privateMessages = m.value(QStringLiteral("privateMessages")).toBool();
     applyMembers();
     applyInvites(m.value(QStringLiteral("invites")).toArray());
+    countUnread();
     emit roomsChanged();
     emit currentChanged();
 }

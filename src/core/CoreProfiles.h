@@ -57,7 +57,7 @@ class CoreProfiles : public QObject, public QmlInstance<CoreProfiles> {
     Q_PROPERTY(int lastIndex READ lastIndex NOTIFY changed)
 
 public:
-    explicit CoreProfiles(QObject* parent = nullptr);
+    explicit CoreProfiles(QObject* parent);
 
     [[nodiscard]] QList<CoreProfile> profiles() const { return m_profiles; }
     [[nodiscard]] QVariantList profilesVariant() const;

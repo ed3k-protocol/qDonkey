@@ -21,6 +21,7 @@ Item {
         anchors.fill: parent
         clip: true
         model: Friends.chats
+        bottomMargin: Theme.barSpace
 
         header: Column {
             width: list.width
@@ -86,14 +87,7 @@ Item {
                     opacity: 0.6
                     font.pixelSize: 12
                 }
-                Rectangle {
-                    visible: entry.row.unread > 0
-                    radius: height / 2
-                    color: palette.highlight
-                    implicitHeight: 22
-                    implicitWidth: Math.max(22, badge.implicitWidth + 10)
-                    Label { id: badge; anchors.centerIn: parent; text: entry.row.unread; color: palette.highlightedText }
-                }
+                UnreadBadge { count: entry.row.unread }
             }
             onClicked: {
                 Friends.open(entry.row.node)

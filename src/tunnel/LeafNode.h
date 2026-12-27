@@ -46,6 +46,10 @@ public:
     [[nodiscard]] bool isRunning() const;
     /// Its UDP port; 0 while down
     [[nodiscard]] quint16 localPort() const;
+    /// How long its socket is open (ms), and since when nothing came in over it. iOS takes the
+    /// socket of a frozen app without a word: silence is all there is to see. -1 while down.
+    [[nodiscard]] qint64 socketMs() const { return m_socket ? m_socketSince.elapsed() : -1; }
+    [[nodiscard]] qint64 quietMs() const { return m_socket ? m_lastIn.elapsed() : -1; }
 
     /// This phone's node ID (16 bytes); creates the key on first use, node running or not
     [[nodiscard]] QByteArray nodeId();
@@ -93,6 +97,8 @@ private:
     QUdpSocket* m_socket = nullptr;
     QTimer m_timer;
     QElapsedTimer m_clock;
+    QElapsedTimer m_socketSince;
+    QElapsedTimer m_lastIn;     ///< last datagram, or the socket's start
     std::vector<std::function<void(::ed3k::Engine&, ::ed3k::Now)>> m_posted;
     bool m_pumping = false;
     bool m_pumpAgain = false;

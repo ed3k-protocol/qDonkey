@@ -13,13 +13,12 @@ Page {
     Component.onDestruction: Archive.show("", "")
     Binding { target: Archive; property: "active"; value: page.visible && Core.connected }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            Label { textFormat: Text.PlainText; text: page.fileName; elide: Text.ElideMiddle; Layout.fillWidth: true }
-            BusyIndicator { running: Archive.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
-        }
+    header: PageHeader {
+        back: true
+        title: page.fileName
+        titleElide: Text.ElideMiddle
+        onBackClicked: page.StackView.view.pop()
+        BusyIndicator { running: Archive.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
     }
 
     ColumnLayout {
@@ -34,6 +33,7 @@ Page {
             Layout.fillWidth: true
         }
         ListView {
+            bottomMargin: SafeArea.margins.bottom
             id: list
             clip: true
             model: Archive.files

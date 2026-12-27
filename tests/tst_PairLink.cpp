@@ -32,6 +32,7 @@ private slots:
     void declinedOrReplacedLinkChangesNothing();
     void withoutAddress();
     void withoutAddressFindsSavedNode();
+    void renamedCoreKeepsItsName();
 };
 
 void tst_PairLink::fullLink()
@@ -136,14 +137,14 @@ void tst_PairLink::savedTokenStaysWithItsCore()
     QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     profiles.upsert({.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
                      .fingerprint = QString(64, u'a'), .nodeId = QString(32, u'1')});
     CoreClient client(&profiles);
     QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1") + extra));
     client.confirmPairLink(true);   // nothing where nothing was asked
     // on disk never anything but the saved core
-    const auto onDisk = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
+    const auto onDisk = CoreProfiles(nullptr).find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(onDisk);
     QCOMPARE(onDisk->token, token);
     QCOMPARE(onDisk->nodeId, nodeId);
@@ -163,7 +164,7 @@ void tst_PairLink::sameNodeKeepsFriendLinkAndSeeds()
     QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
                      .fingerprint = QString(64, u'a')};
     profiles.upsert(core);
@@ -189,7 +190,7 @@ void tst_PairLink::sameNodeKeepsFriendLinkAndSeeds()
     // the login worked (CoreClient): now it is the saved one
     profiles.commitTrial();
     client.disconnectFromCore();
-    p = CoreProfiles().find(QStringLiteral("127.0.0.1"), 1);
+    p = CoreProfiles(nullptr).find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->token == QStringLiteral("new") && p->nodeId == QString(32, u'2') && p->seeds.isEmpty());
     QSettings().clear();
 }
@@ -219,7 +220,7 @@ void tst_PairLink::asksOnlyForAnotherIdentity()
     QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
                      .fingerprint = QString(64, u'a')};
     profiles.upsert(core);
@@ -244,7 +245,7 @@ void tst_PairLink::declinedOrReplacedLinkChangesNothing()
     QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     profiles.upsert({.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
                      .fingerprint = QString(64, u'a')});
     CoreClient client(&profiles);
@@ -294,14 +295,14 @@ void tst_PairLink::withoutAddress()
     QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreClient client(&profiles);
     QVERIFY(client.connectPairLink(addressless(node, QStringLiteral("new"))));
     QVERIFY(client.pairQuestion().isEmpty());
     client.disconnectFromCore();
     QCOMPARE(client.host(), CoreProfile::nodeHost(node));
     QCOMPARE(client.displayHost(), QStringLiteral("Core 11111111"));
-    const auto p = CoreProfiles().find(CoreProfile::nodeHost(node), 4712);   // as after a restart
+    const auto p = CoreProfiles(nullptr).find(CoreProfile::nodeHost(node), 4712);   // as after a restart
     QVERIFY(p);
     QCOMPARE(p->token, QStringLiteral("new"));
     QCOMPARE(p->nodeId, node);
@@ -318,7 +319,7 @@ void tst_PairLink::withoutAddressFindsSavedNode()
     QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
     QSettings().clear();
     const QString node(32, u'1');
-    CoreProfiles profiles;
+    CoreProfiles profiles{nullptr};
     CoreProfile core{.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved"),
                      .fingerprint = QString(64, u'a')};
     profiles.upsert(core);
@@ -336,6 +337,30 @@ void tst_PairLink::withoutAddressFindsSavedNode()
     client.disconnectFromCore();
     p = profiles.find(QStringLiteral("127.0.0.1"), 1);
     QVERIFY(p && p->token == core.token && p->friendLink.isEmpty());
+    QSettings().clear();
+}
+
+// the name survives a connect, a new pair link and a restart; empty = default again
+void tst_PairLink::renamedCoreKeepsItsName()
+{
+    QCoreApplication::setOrganizationName(QStringLiteral("eMuleQtTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("tst_PairLink"));
+    QSettings().clear();
+    CoreProfiles profiles{nullptr};
+    profiles.upsert({.host = QStringLiteral("127.0.0.1"), .port = 1, .token = QStringLiteral("saved")});
+    const auto shown = [](const CoreProfiles& p) { return p.profilesVariant().at(0).toMap().value(QStringLiteral("name")).toString(); };
+    profiles.rename(0, QStringLiteral("  Living room "));
+    QCOMPARE(shown(profiles), QStringLiteral("Living room"));
+    CoreClient client(&profiles);
+    client.connectProfile(0);
+    client.disconnectFromCore();
+    QVERIFY(client.connectPairLink(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1&t=saved&n=") + QString(32, u'1')));
+    client.confirmPairLink(true);   // nothing where nothing was asked
+    client.disconnectFromCore();
+    QCOMPARE(shown(profiles), QStringLiteral("Living room"));
+    QCOMPARE(shown(CoreProfiles(nullptr)), QStringLiteral("Living room"));   // as after a restart
+    profiles.rename(0, QStringLiteral(" "));
+    QCOMPARE(shown(profiles), QStringLiteral("127.0.0.1"));
     QSettings().clear();
 }
 

@@ -6,6 +6,8 @@
 
 #include <QJSEngine>
 
+#include <type_traits>
+
 class QQmlEngine;
 
 namespace qdonkey {
@@ -20,6 +22,10 @@ struct QmlInstance {
         QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
         return s_instance;
     }
+
+protected:
+    // Qt prefers a default constructor over create(): QML would get a second object of its own
+    QmlInstance() { static_assert(!std::is_default_constructible_v<T>, "give the constructor a required argument"); }
 };
 
 } // namespace qdonkey

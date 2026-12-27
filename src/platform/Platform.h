@@ -63,5 +63,8 @@ void keepRunning(bool on);
 /// Hands a local file to another app: iOS share sheet (Open in, Save to Files), elsewhere
 /// QDesktopServices::openUrl (Android through the FileProvider). False: nothing took it.
 bool openFile(const QString& path);
+/// The phone's share sheet for a local file, or for text: another app, a person. False: none
+bool shareFile(const QString& path);
+bool shareText(const QString& text);
 
 } // namespace qdonkey::platform

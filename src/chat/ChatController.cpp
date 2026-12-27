@@ -225,10 +225,13 @@ ChatController::ChatController(QObject* parent)
         connect(app, &QGuiApplication::applicationStateChanged, this, &ChatController::onAppStateChanged);
     // the open room is read when the user sees it again
     connect(&AppFront::instance(), &AppFront::changed, this, [this](bool front) {
-        if (front && m_rooms.contains(m_current)) {
-            m_rooms[m_current].unread = 0;
-            updateRoomRow(m_current);
-        }
+        if (front)
+            readShown();
+    });
+    // read here, or in the same room at a core
+    connect(&RoomReads::instance(), &RoomReads::changed, this, [this](const QString& room) {
+        if (m_unread.dropRead(room))
+            updateRoomRow(room);
     });
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this] {
         if (m_started)
@@ -286,6 +289,16 @@ QString ChatController::puzzleText() const
     return tr("%1 tries in %2 s; usually about %3 tries, %4 on this phone")
         .arg(QString::number(qint64(m_puzzleTried)), QString::number(m_puzzleMs / 1000),
              QString::number(qint64(m_puzzleExpected)), time);
+}
+
+void ChatController::setReading(bool on)
+{
+    if (on == m_reading)
+        return;
+    m_reading = on;
+    emit readingChanged();
+    if (on)
+        readShown();
 }
 
 void ChatController::setPrivateMessages(bool on)
@@ -528,10 +541,9 @@ void ChatController::open(const QString& room)
     QCborArray rows;
     if (auto it = m_rooms.find(m_current); it != m_rooms.end()) {
         rows = shownPosts(*it);
-        it->unread = 0;
-        updateRoomRow(m_current);
     }
     m_postRows->setRows(rows);
+    readShown();
     applyMembers();
     emit currentChanged();
 }
@@ -917,7 +929,12 @@ void ChatController::onGatewayEvent(const void* raw)
                 h->posts.removeIf([&](const QCborMap& c) { return changeCounts(*h, c, gone); });
             }
             m_stateDirty = true;
+            const RoomReads::Post read{id, qint64(p.sent)};
+            if (isSeen(hex))
+                RoomReads::instance().markRead(hex, {read});
             if (const QCborMap target = targetOf(*h, row); !target.isEmpty()) {
+                if (p.retract && m_unread.remove(hex, target.value(QStringLiteral("id")).toString()))
+                    updateRoomRow(hex);
                 if (hex == m_current)
                     m_postRows->mergeRows(QCborArray{shownPost(*h, target)});
                 return;   // §2.8: shows in its post, no news
@@ -933,10 +950,8 @@ void ChatController::onGatewayEvent(const void* raw)
             }
             if (row.value(QStringLiteral("mine")).toBool())
                 return;
-            if (hex != m_current || !AppFront::instance().inFront()) {
-                ++h->unread;
+            if (!isSeen(hex) && m_unread.add(hex, read))   // not what the gateway sends again
                 updateRoomRow(hex);
-            }
             if (qint64(p.sent) >= QDateTime::currentSecsSinceEpoch() - kLateSecs)
                 emit arrived(hex, h->title.isEmpty() ? tr("Room") : h->title, row.value(QStringLiteral("nick")).toString(),
                              row.value(QStringLiteral("text")).toString());
@@ -948,6 +963,8 @@ void ChatController::onGatewayEvent(const void* raw)
             for (const auto& pid : r.ids) {
                 const QString id = hexOf(pid);
                 h->postIds.remove(id);
+                if (m_unread.remove(hex, id))
+                    updateRoomRow(hex);
                 h->posts.removeIf([&id](const QCborMap& m) { return m.value(QStringLiteral("id")).toString() == id; });
             }
             if (hex == m_current)
@@ -1140,6 +1157,7 @@ bool ChatController::hold(const QString& room, Held& h)
 #ifdef QDONKEY_HAVE_PACKMULE
     if (h.seed.size() != 32)
         return false;
+    RoomReads::instance().start(room);   // new to this phone: its history is no news
     LeafNode::instance().post([this, room, link = h.link.toUtf8(), seed = h.seed, nick = h.nick.toUtf8(),
                                admit = h.admit](ffi::Engine& e, ffi::Now now) {
         auto r = e.gwHold(now, viewOf(link), key32(seed), viewOf(nick), spanOf(admit));
@@ -1544,6 +1562,22 @@ void ChatController::updateRoomRow(const QString& room)
         emit currentChanged();
 }
 
+bool ChatController::isSeen(const QString& room) const
+{
+    return !room.isEmpty() && room == m_current && m_reading && AppFront::instance().inFront();
+}
+
+void ChatController::readShown()
+{
+    const auto it = m_rooms.constFind(m_current);
+    if (it == m_rooms.cend() || !isSeen(m_current))
+        return;
+    QList<RoomReads::Post> posts;
+    for (const QCborMap& p : it->posts)
+        posts.append({p.value(QStringLiteral("id")).toString(), p.value(QStringLiteral("sent")).toInteger()});
+    RoomReads::instance().markRead(m_current, posts);
+}
+
 void ChatController::applyMembers()
 {
     QCborArray rows;
@@ -1578,7 +1612,7 @@ QCborMap ChatController::roomRow(const QString& room, const Held& h) const
         mods.append(base32(m));
     row.insert(QStringLiteral("mods"), mods);   // as a core's room row
     row.insert(QStringLiteral("joined"), h.joined);
-    row.insert(QStringLiteral("unread"), h.unread);
+    row.insert(QStringLiteral("unread"), m_unread.count(room));
     row.insert(QStringLiteral("notAdmitted"), h.notAdmitted);
     row.insert(QStringLiteral("keyMissing"), h.keyMissing);
     row.insert(QStringLiteral("banned"), h.banned);

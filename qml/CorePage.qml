@@ -6,6 +6,13 @@ import qDonkey
 // tray-like controls of the connected core
 Page {
     id: page
+    implicitWidth: 320
+    background: Rectangle { color: Theme.grouped }
+
+    header: PageHeader {
+        title: qsTr("Core")
+        background: Rectangle { color: Theme.grouped }
+    }
 
     ScrollView {
         anchors.fill: parent
@@ -13,22 +20,47 @@ Page {
 
         ColumnLayout {
             width: parent.width
-            spacing: 8
+            spacing: 20
+
+            // the core's web interface in the phone's browser
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Button {
+                    text: qsTr("Web UI")
+                    enabled: !WebUi.checking
+                    onClicked: WebUi.open()
+                }
+                BusyIndicator {
+                    visible: WebUi.checking
+                    running: visible
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                }
+                Label {
+                    text: WebUi.checking ? qsTr("Checking whether it can be reached...") : qsTr("Opens in the browser")
+                    opacity: 0.7
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+            }
 
             GroupBox {
                 title: qsTr("Networks")
                 Layout.fillWidth: true
-                Layout.margins: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 ColumnLayout {
                     anchors.fill: parent
-                    Switch {
+                    SwitchRow {
                         text: qsTr("ed3k") + (Status.ed3kRunning ? "  ·  " + qsTr("%1 contacts").arg(Status.ed3kContacts)
                                               : Status.ed3kStarting ? "  ·  " + qsTr("starting") : "")
                         enabled: Status.ed3kAvailable
                         checked: Status.ed3kRunning || Status.ed3kStarting
                         onToggled: Status.connectEd3k(checked)
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("eD2K") + (Status.ed2kConnected ? "  ·  " + Status.serverName + (Status.ed2kLowId ? " (" + qsTr("LowID") + ")" : "")
                                               : Status.ed2kConnecting ? "  ·  " + qsTr("connecting") : "")
                         // the server picks its name: never markup (every style's contentItem is a Text)
@@ -36,7 +68,7 @@ Page {
                         checked: Status.ed2kConnected || Status.ed2kConnecting
                         onToggled: Status.connectEd2k(checked)
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Kad") + (Status.kadRunning && Status.kadFirewalled ? "  ·  " + qsTr("firewalled") : "")
                         checked: Status.kadRunning
                         onToggled: Status.connectKad(checked)
@@ -82,8 +114,8 @@ Page {
                 // turtle on: the sliders show and set the turtle pair, the stored one waits
                 title: Status.altSpeed ? qsTr("Speed Limits (Turtle Mode)") : qsTr("Speed Limits")
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 GridLayout {
                     anchors.fill: parent
                     columns: 3
@@ -115,7 +147,7 @@ Page {
                         onClicked: Status.altSpeed ? Status.setAltLimits(0, 0) : Status.setLimits(0, 0)
                     }
                     // alternative speed: the turtle limits replace the ones above (and schedules)
-                    Switch {
+                    SwitchRow {
                         id: turtle
                         text: qsTr("Turtle mode")
                         checked: Status.altSpeed
@@ -155,11 +187,11 @@ Page {
             GroupBox {
                 title: qsTr("Playback")
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 ColumnLayout {
                     anchors.fill: parent
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Seeking in downloads")
                         checked: Status.downloadSeeking
                         onToggled: Status.setDownloadSeeking(checked)
@@ -177,8 +209,8 @@ Page {
             GroupBox {
                 title: qsTr("Session")
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 GridLayout {
                     anchors.fill: parent
                     columns: 2
@@ -190,7 +222,7 @@ Page {
                     Label {
                         text: Status.freeSpace >= 0 ? Fmt.size(Status.freeSpace) : qsTr("n/a")
                         // the style's text colour (Material ignores palette.text)
-                        color: Status.freeSpace >= 0 && Status.freeSpace < 2 * 1073741824 ? "tomato" : freeTitle.color
+                        color: Status.freeSpace >= 0 && Status.freeSpace < 2 * 1073741824 ? Theme.error : freeTitle.color
                         ToolTip.visible: freeHover.hovered && Status.freeSpacePath.length > 0
                         ToolTip.text: Status.freeSpacePath
                         HoverHandler { id: freeHover }
@@ -205,8 +237,8 @@ Page {
             GroupBox {
                 title: qsTr("App")
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 ColumnLayout {
                     anchors.fill: parent
                     RowLayout {
@@ -230,17 +262,17 @@ Page {
                                                                                           : qsTr("The phone does not save power."))
                                                             : "")
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Tell me when a download finishes")
                         checked: Settings.notifyFinished
                         onToggled: Settings.notifyFinished = checked
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Tell me about chat messages")
                         checked: Settings.notifyMessages
                         onToggled: Settings.notifyMessages = checked
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Show who wrote and the text")
                         enabled: Settings.notifyMessages
                         checked: Settings.notifyText
@@ -248,7 +280,7 @@ Page {
                         Layout.leftMargin: 24
                     }
                     // closed-app check: Android job, iOS background refresh (FinishCheck)
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Also while the app is closed")
                         enabled: Settings.notifyFinished || Settings.notifyMessages
                         checked: Settings.notifyClosed
@@ -265,13 +297,13 @@ Page {
                                    + "messages; the phone may wait longer. Not while battery saving is on. "
                                    + "Room messages come only while the app runs.")
                     }
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Load room pictures by themselves")
                         checked: Settings.roomMedia
                         onToggled: Settings.roomMedia = checked
                     }
                     // room.md §2.7, an option of the core
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Allow room members to send me private messages")
                         enabled: Rooms.running
                         checked: Rooms.privateMessages
@@ -283,14 +315,14 @@ Page {
             GroupBox {
                 title: qsTr("Core")
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 ColumnLayout {
                     anchors.fill: parent
                     Button { text: qsTr("Switch Core / Disconnect"); onClicked: Core.disconnectFromCore() }
                     // reach the core from anywhere without the tunnel: a router mapping of its
                     // IPC port (TLS and the token guard it)
-                    Switch {
+                    SwitchRow {
                         text: qsTr("Open the app port on the router (UPnP)")
                         checked: Status.ipcUPnP
                         onToggled: Status.setIpcUPnP(checked)
@@ -313,7 +345,7 @@ Page {
                     }
                 }
             }
-            Item { Layout.preferredHeight: 16 }
+            Item { Layout.preferredHeight: Theme.barSpace }
         }
     }
 
@@ -360,6 +392,27 @@ Page {
             portResult.open()
         }
     }
+    Connections {
+        target: WebUi
+        function onReady(url) { Qt.openUrlExternally(url) }
+        function onFailed(text) {
+            webUiText.text = text
+            webUiFailed.open()
+        }
+    }
+    Dialog {
+        id: webUiFailed
+        anchors.centerIn: parent
+        title: qsTr("Web UI Not Reachable")
+        standardButtons: Dialog.Ok
+        width: Math.min(page.width - 32, 400)
+        Label {
+            id: webUiText
+            textFormat: Text.PlainText
+            width: parent.width
+            wrapMode: Text.WordWrap
+        }
+    }
     Dialog {
         id: portResult
         anchors.centerIn: parent
@@ -380,7 +433,7 @@ Page {
         anchors.centerIn: parent
         title: qsTr("Restart the core?")
         standardButtons: Dialog.Yes | Dialog.No
-        Label { text: qsTr("Transfers pause for a moment; the app reconnects by itself."); wrapMode: Text.WordWrap; width: 260 }
+        Label { text: qsTr("Transfers pause for a moment; the app reconnects by itself."); wrapMode: Text.WordWrap; width: Math.min(290, page.width - 100) }
         onAccepted: Status.restartCore()
     }
 

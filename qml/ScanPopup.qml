@@ -107,7 +107,7 @@ Popup {
             visible: false
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            color: "tomato"
+            color: Theme.error
             text: qsTr("No QR code in that picture.")
         }
     }

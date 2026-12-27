@@ -118,6 +118,13 @@ next dial gets a new socket, else neither the known address nor Kad ever answers
 tunnelAfterSuspend`). The core's last public addresses are kept while it cannot name its own (just
 started), per family. `tst_Live findsCoreInKad` measures the cold look by key: 13-21 s.
 
+**Dead socket while chat is on, network change:** with chat on the leaf serves the friends too, so it
+is not replaced for every failed tunnel, only when it heard nothing at all: a dial that hears nothing
+for 6 s over a socket older than the dial, or a return to the front after a silence that long, opens
+a new socket and dials again (`CoreClient::renewQuietLeaf`, `LeafNode::quietMs`). A network change
+(`QNetworkInformation`) checks a live link with a ping, and dials at once instead of waiting for the
+next try. Test: `tst_Live tunnelAfterFreezeWithChat` with `QDONKEY_TEST_TUNNEL=1`.
+
 **Mobile data:** when `h` is a LAN address (RFC 1918, ULA, link-local) and the phone is on
 mobile data (`QNetworkInformation` transport medium Cellular), the direct dial is skipped and
 the tunnel starts at once. VPN ranges such as Tailscale's 100.64/10 are dialled as always.

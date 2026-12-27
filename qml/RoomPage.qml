@@ -11,43 +11,29 @@ Page {
     property string replyNick: ""
 
     StackView.onRemoved: Rooms.open("")
+    // in another tab, or under a file: not read
+    Binding { target: Rooms; property: "reading"; value: page.visible }
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            ToolButton { text: "‹"; font.pixelSize: 22; onClicked: page.StackView.view.pop() }
-            ColumnLayout {
-                spacing: 0
-                Layout.fillWidth: true
-                Label { textFormat: Text.PlainText; text: Rooms.current.title || ""; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                Label {
-                    textFormat: Text.PlainText
-                    text: (Rooms.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Rooms.current.memberCount || 0))
-                          + (Rooms.current.nick ? "  ·  " + qsTr("you: %1").arg(Rooms.current.nick) : "")
-                    font.pixelSize: 11
-                    opacity: 0.7
-                }
+    header: PageHeader {
+        back: true
+        title: Rooms.current.title || ""
+        subtitle: (Rooms.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Rooms.current.memberCount || 0))
+                      + (Rooms.current.nick ? "  ·  " + qsTr("you: %1").arg(Rooms.current.nick) : "")
+        onBackClicked: page.StackView.view.pop()
+        MoreButton {
+            MenuItem { text: qsTr("Members"); onTriggered: members.open() }
+            MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
+            MenuItem {
+                text: qsTr("Copy My Member Key")
+                enabled: (Rooms.current.memberKey || "").length > 0
+                onTriggered: Rooms.copyMemberKey()
             }
-            ToolButton {
-                text: "⋮"
-                onClicked: roomMenu.open()
-                Menu {
-                    id: roomMenu
-                    MenuItem { text: qsTr("Members"); onTriggered: members.open() }
-                    MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
-                    MenuItem {
-                        text: qsTr("Copy My Member Key")
-                        enabled: (Rooms.current.memberKey || "").length > 0
-                        onTriggered: Rooms.copyMemberKey()
-                    }
-                    MenuItem {
-                        text: qsTr("Files and History...")
-                        enabled: Rooms.current.owner === true
-                        onTriggered: limitsDialog.open()
-                    }
-                    MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
-                }
+            MenuItem {
+                text: qsTr("Files and History...")
+                enabled: Rooms.current.owner === true
+                onTriggered: limitsDialog.open()
             }
+            MenuItem { text: qsTr("Leave Room"); onTriggered: leaveDialog.open() }
         }
     }
 
@@ -89,7 +75,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalLayoutDirection: ListView.TopToBottom
-            onCountChanged: Qt.callLater(() => posts.positionViewAtEnd())
+            onCountChanged: Qt.callLater(posts.positionViewAtEnd)
 
             delegate: Item {
                 id: post
@@ -100,15 +86,15 @@ Page {
                 Rectangle {
                     id: bubble
                     x: post.row.mine ? post.width - width - 10 : 10
-                    width: Math.min(post.width * 0.8, content.implicitWidth + 20)
+                    width: Math.min(post.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
-                    radius: 10
-                    color: post.row.mine ? palette.highlight : palette.alternateBase
+                    radius: Theme.bubbleRadius
+                    color: post.row.mine ? Theme.myBubble : Theme.bubble
                     ColumnLayout {
                         id: content
-                        x: 10
+                        x: 12
                         y: 7
-                        width: bubble.width - 20
+                        width: bubble.width - 24
                         spacing: 2
                         Label {
                             visible: !post.row.mine
@@ -130,7 +116,7 @@ Page {
                         RoomMediaView {
                             room: Rooms.currentRoom
                             media: post.row.media || ({})
-                            maxWidth: post.width * 0.8 - 20
+                            maxWidth: post.width * 0.8 - 24
                             onOpenImage: (source, name) => page.StackView.view.push(Qt.resolvedUrl("ImageViewerPage.qml"), { source: source, fileName: name })
                             onOpenVideo: (source, name) => page.StackView.view.push(Qt.resolvedUrl("PlayerPage.qml"), { source: source, fileName: name })
                             onOpenText: (text, name) => page.StackView.view.push(Qt.resolvedUrl("TextViewerPage.qml"), { initialText: text, fileName: name })
@@ -144,13 +130,14 @@ Page {
                             font.italic: post.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
-                            color: post.row.mine ? palette.highlightedText : palette.text
-                            Layout.maximumWidth: post.width * 0.8 - 20
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: post.width * 0.8 - 24
                         }
                         Label {
                             text: (post.row.edited && !post.row.retracted ? qsTr("(edited)") + "  " : "") + Fmt.time(post.row.at || post.row.sent)
-                            font.pixelSize: 10
-                            opacity: 0.6
+                            font.pixelSize: 11
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            opacity: 0.65
                             Layout.alignment: Qt.AlignRight
                         }
                     }
@@ -162,7 +149,7 @@ Page {
             RoomLoading {
                 visible: posts.count === 0 && Rooms.current.loading === true
                 anchors.centerIn: parent
-                width: parent.width - 48
+                width: Math.min(290, page.width - 100) - 48
             }
             ListLoading {
                 visible: posts.count === 0 && Rooms.current.loading !== true && !Rooms.posts.loaded
@@ -181,7 +168,7 @@ Page {
             Layout.fillWidth: true
             Layout.leftMargin: 10
             Label { textFormat: Text.PlainText; text: qsTr("Reply to %1").arg(page.replyNick); opacity: 0.7; Layout.fillWidth: true }
-            ToolButton { text: "✕"; onClicked: page.replyTo = "" }
+            RoundAction { icon.source: Theme.icon("close"); text: qsTr("Cancel"); size: 36; onClicked: page.replyTo = "" }
         }
 
         ProgressBar {
@@ -194,28 +181,24 @@ Page {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 6
-            ToolButton {
-                text: "📎"
-                font.pixelSize: 18
+            Layout.margins: 8
+            Layout.bottomMargin: 8 + page.SafeArea.margins.bottom
+            spacing: 8
+            RoundAction {
+                icon.source: Theme.icon("attach")
+                text: ToolTip.text
+                Layout.alignment: Qt.AlignBottom
                 enabled: !RoomMedia.sending && (Rooms.current.mediaMax || 0) > 0 && Rooms.current.notAdmitted !== true
                 ToolTip.visible: hovered
                 ToolTip.text: (Rooms.current.mediaMax || 0) > 0 ? qsTr("Send a picture, a video or a file")
                                                                 : qsTr("This room takes no files")
                 onClicked: attachDialog.open()
             }
-            TextArea {
+            MessageField {
                 id: input
-                placeholderText: qsTr("Message")
-                wrapMode: TextEdit.Wrap
                 Layout.fillWidth: true
                 Layout.maximumHeight: 120
-                Keys.onReturnPressed: (event) => {
-                    if (event.modifiers & Qt.ShiftModifier)
-                        event.accepted = false
-                    else
-                        send()
-                }
+                onSubmitted: send()
                 function send() {
                     if (text.trim().length === 0)
                         return
@@ -224,9 +207,11 @@ Page {
                     page.replyTo = ""
                 }
             }
-            Button {
+            RoundAction {
                 text: qsTr("Send")
-                highlighted: true
+                icon.source: Theme.icon("send")
+                filled: true
+                Layout.alignment: Qt.AlignBottom
                 // joined = mesh join seen; a post goes out (and is kept) before that too
                 enabled: input.text.trim().length > 0 && Rooms.current.notAdmitted !== true
                 onClicked: input.send()
@@ -273,10 +258,10 @@ Page {
                 ToolButton {
                     visible: memberItem.canChat
                     anchors.right: parent.right
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "💬"
-                    ToolTip.visible: hovered
-                    ToolTip.text: qsTr("Start Private Chat")
+                    icon.source: Theme.icon("chat")
+                    Accessible.name: qsTr("Start Private Chat")
                     onClicked: { members.close(); privateChatDialog.ask(memberItem.row) }
                 }
             }
@@ -306,7 +291,7 @@ Page {
         anchors.centerIn: parent
         title: qsTr("Download this file?")
         standardButtons: Dialog.Yes | Dialog.No
-        Label { textFormat: Text.PlainText; text: fetchDialog.name; wrapMode: Text.WrapAnywhere; width: 260 }
+        Label { textFormat: Text.PlainText; text: fetchDialog.name; wrapMode: Text.WrapAnywhere; width: Math.min(290, page.width - 100) }
         onAccepted: RoomMedia.fetch(Rooms.currentRoom, root)
     }
 
@@ -318,7 +303,7 @@ Page {
         title: qsTr("Add to the core's downloads?")
         standardButtons: Dialog.Yes | Dialog.No
         Label {
-            width: 260
+            width: Math.min(290, page.width - 100)
             wrapMode: Text.Wrap
             text: qsTr("%1 goes to the core, which adds what it lists.").arg(addDialog.name)
             textFormat: Text.PlainText
@@ -369,7 +354,7 @@ Page {
         anchors.centerIn: parent
         title: qsTr("Nick in This Room")
         standardButtons: Dialog.Ok | Dialog.Cancel
-        TextField { id: nickField; text: Rooms.current.nick || ""; width: 240 }
+        TextField { id: nickField; text: Rooms.current.nick || ""; width: Math.min(290, page.width - 100) }
         onAccepted: Rooms.setNick(Rooms.currentRoom, nickField.text)
     }
 
