@@ -120,12 +120,18 @@ would add its library to the app.
 
 - **Stateless reads:**
   - `StatStream [id]` returns `{name, size, complete, seekable}`.
-  - `ReadStream [id, offset, maxLen ≤ 1 MiB]` returns `{data, size, availableEnd, complete}`.
+  - `ReadStream [id, offset, maxLen ≤ 1 MiB, player?]` returns `{data, size, availableEnd, complete}`.
   - `id` is 32 hex (an eD2K download or any shared file, ed3k-only shared files included) or 64 hex (an ed3k download root).
 - **Downloads in progress:**
   - With `downloadSeeking` on, the core fetches the wanted part first (`playFrom`). It waits up to ~15 s for those bytes, then answers `waiting: true`.
   - With it off, the part file is served as it is on disk, so missing parts come out as zeros.
   - The Core page has the switch.
+  - `player` (number of the proxy's connection, rising) marks a media player's read:
+    - the newest connection's bytes are fetched first, one left behind by a seek no longer steers;
+    - while no source sends (3 s) missing parts are passed as in the desktop preview (core pref `previewSkipsGaps`):
+      the picture stands still for the length of the part, then goes on. Copies, text and pictures never get such filler.
+  - A source sends, or the pref is off: the read waits. FFmpeg takes a seek only between two reads, so `PlayerPage.seek`
+    first calls `Streams.dropWaiting()`; when that closed a connection held up for 1 s, the player is opened again at the new place.
 - **StreamProxy:**
   - A `QTcpServer` on `127.0.0.1:0` serves `http://127.0.0.1:<port>/<secret>/<id>/<name>`.
   - It supports GET and HEAD and answers Range with 206, `Content-Range` and `Accept-Ranges`.
@@ -235,7 +241,8 @@ Qt Quick fits this app.
 
 ## Testing
 
-- **eMuleQt:** `tests/tst_IpcStream` (stat, ranged reads, past end, unknown id, identity).
+- **eMuleQt:** `tests/tst_IpcStream` (stat, ranged reads, past end, unknown id, missing parts, identity).
+- `tests/tst_StreamProxy`: a connection held up at a missing part is closed for a seek.
 - **qDonkey:**
   - `tst_PairLink` (parsing, encodings).
   - `tst_Scanner`: QR codes as eMuleQt draws them.

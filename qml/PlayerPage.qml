@@ -20,6 +20,9 @@ Page {
     readonly property bool failed: errorText.length > 0
     // the clock stands still although it should play: loading, or out of data on the way
     property bool stuck: true
+    property real seekTo: -1              // ms, once opened again
+    property real length: 0               // ms, kept while opened again
+    readonly property real at: seekTo >= 0 ? seekTo : player.position
     readonly property bool buffering: !failed && playing
         && (stuck || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
 
@@ -33,8 +36,25 @@ Page {
     }
     function seek(ms) {
         stuck = true
-        player.setPosition(Math.max(0, ms))
         touched()
+        const to = Math.max(0, ms)
+        if (seekTo >= 0) {
+            seekTo = to
+            return
+        }
+        if (!Streams.dropWaiting()) {
+            player.setPosition(to)
+            return
+        }
+        // held up at a missing part: the player goes on only when opened again
+        const go = playing
+        player.source = ""
+        player.source = page.source
+        seekTo = to   // last: the old source tells "loaded" once more
+        if (go)
+            player.play()
+        else
+            player.pause()
     }
 
     header: PageHeader {
@@ -56,6 +76,14 @@ Page {
             page.controlsShown = true
         }
         onPlaybackStateChanged: page.touched()
+        onDurationChanged: if (player.duration > 0) page.length = player.duration
+        onMediaStatusChanged: {
+            if (page.seekTo < 0 || (mediaStatus !== MediaPlayer.LoadedMedia && mediaStatus !== MediaPlayer.BufferedMedia))
+                return
+            const to = page.seekTo
+            page.seekTo = -1
+            setPosition(to)
+        }
     }
 
     // the screen stays on and unlocked while it plays
@@ -140,9 +168,9 @@ Page {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 from: 0
-                to: Math.max(player.duration, 1)
-                value: player.position
-                enabled: player.seekable
+                to: Math.max(page.length, 1)
+                value: page.at
+                enabled: player.seekable || page.seekTo >= 0
                 onMoved: page.seek(value)
             }
             RowLayout {
@@ -157,11 +185,11 @@ Page {
                     onClicked: page.playing ? player.pause() : player.play()
                 }
                 Label {
-                    text: Fmt.duration(player.position / 1000) + " / " + Fmt.duration(player.duration / 1000)
+                    text: Fmt.duration(page.at / 1000) + " / " + Fmt.duration(page.length / 1000)
                     Layout.fillWidth: true
                 }
-                ToolButton { icon.source: Theme.icon("back10"); Accessible.name: qsTr("Back 10 seconds"); onClicked: page.seek(player.position - 10000) }
-                ToolButton { icon.source: Theme.icon("forward30"); Accessible.name: qsTr("Forward 30 seconds"); onClicked: page.seek(player.position + 30000) }
+                ToolButton { icon.source: Theme.icon("back10"); Accessible.name: qsTr("Back 10 seconds"); onClicked: page.seek(page.at - 10000) }
+                ToolButton { icon.source: Theme.icon("forward30"); Accessible.name: qsTr("Forward 30 seconds"); onClicked: page.seek(page.at + 30000) }
             }
         }
     }

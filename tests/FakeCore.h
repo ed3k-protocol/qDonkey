@@ -49,6 +49,14 @@ public:
         m_posts.insert(room, posts);
         m_oldPosts = old;
     }
+    /// StatStream / ReadStream: @p held bytes of it are there
+    void setFile(const QByteArray& bytes, qint64 held)
+    {
+        m_file = bytes;
+        m_held = held;
+    }
+    /// connection number of the last ReadStream
+    [[nodiscard]] qint64 lastPlayer() const { return m_player; }
     void push(const eMule::Ipc::IpcMessage& msg) { m_conn->sendMessage(msg); }
     void pushStatus()
     {
@@ -80,6 +88,14 @@ private:
             data = QCborMap{};
         else if (msg.type() == eMule::Ipc::IpcMsgType::GetWebAccess)
             data = m_web;
+        else if (msg.type() == eMule::Ipc::IpcMsgType::StatStream)
+            data = QCborMap{{QStringLiteral("size"), m_file.size()}};
+        else if (msg.type() == eMule::Ipc::IpcMsgType::ReadStream) {
+            const qint64 at = msg.fieldInt(1);
+            m_player = msg.fieldInt(3);
+            data = QCborMap{{QStringLiteral("size"), m_file.size()},
+                            {QStringLiteral("data"), m_file.first(m_held).mid(at, msg.fieldInt(2))}};
+        }
         else if (msg.type() == eMule::Ipc::IpcMsgType::GetEd3kRoomPosts) {
             QCborArray posts;
             for (const QCborValue& p : m_posts.value(msg.fieldString(0)))
@@ -96,5 +112,8 @@ private:
     QCborMap m_web;
     QHash<QString, QCborArray> m_posts;
     bool m_oldPosts = false;
+    QByteArray m_file;
+    qint64 m_held = 0;
+    qint64 m_player = 0;
     QString m_version = QString::fromLatin1(qdonkey::CoreClient::kMinCoreVersion);
 };

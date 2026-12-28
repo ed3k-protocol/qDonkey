@@ -28,11 +28,19 @@ public:
     /// @p id: 32 hex (eD2K hash, shared file) or 64 hex (ed3k download root)
     Q_INVOKABLE QString urlFor(const QString& id, const QString& name);
 
+    /// Before a player seeks: connections held up at bytes not downloaded yet are closed. FFmpeg
+    /// takes a seek only between two reads, one that waits would hold it up for good.
+    /// True: closed one, the player has to stop and play again (it takes the end as an error)
+    Q_INVOKABLE bool dropWaiting();
+
     /// iOS takes the listening socket of a suspended app; QTcpServer does not notice
     void onAppStateChanged(Qt::ApplicationState state);
 
     [[nodiscard]] CoreClient* client() const { return m_client; }
     [[nodiscard]] QString secret() const { return m_secret; }
+
+signals:
+    void dropAsked(bool* dropped);
 
 private:
     bool ensureListening();

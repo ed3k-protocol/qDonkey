@@ -6,6 +6,7 @@
 #include "IpcProtocol.h"
 
 #include <QCborMap>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QMap>
 #include <QMimeDatabase>
@@ -30,6 +31,7 @@ constexpr qint64 kChunk = 512 * 1024;
 constexpr int kInFlight = 2;
 constexpr qint64 kMaxBuffered = 4 * 1024 * 1024;   ///< backlog (socket + out of order) before we stop asking
 constexpr int kRetryMs = 500;                       ///< bytes not there yet: ask again
+constexpr int kStuckMs = 1000;                      ///< no byte for so long: held up at a missing part
 constexpr int kHeaderMax = 16 * 1024;
 
 /// One HTTP request on one socket: parse, stat, then pump ReadStream chunks in order
@@ -43,6 +45,12 @@ public:
         connect(socket, &QTcpSocket::readyRead, this, [this] { onReadyRead(); });
         connect(socket, &QTcpSocket::bytesWritten, this, [this] { pump(); });
         connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+        connect(proxy, &StreamProxy::dropAsked, this, [this](bool* dropped) {
+            if (m_end >= 0 && m_socket->bytesToWrite() == 0 && m_lastByte.hasExpired(kStuckMs)) {
+                *dropped = true;
+                m_socket->abort();
+            }
+        });
     }
 
 private:
@@ -134,6 +142,7 @@ private:
             m_socket->disconnectFromHost();
             return;
         }
+        m_lastByte.start();
         m_pos = m_next = start;
         m_end = end;
         const QString mime = QMimeDatabase().mimeTypeForFile(m_name, QMimeDatabase::MatchExtension).name();
@@ -176,6 +185,7 @@ private:
         msg.append(m_id);
         msg.append(offset);
         msg.append(len);
+        msg.append(m_player);
         m_proxy->client()->request(std::move(msg), [self = QPointer(this), offset, len](const IpcMessage& r) {
             if (self)
                 self->onChunk(r, offset, len);
@@ -212,6 +222,7 @@ private:
         while (m_ready.contains(m_pos)) {
             const QByteArray chunk = m_ready.take(m_pos);
             m_socket->write(chunk);
+            m_lastByte.start();
             m_pos += chunk.size();
         }
         if (m_pos > m_end) {
@@ -241,6 +252,9 @@ private:
     qint64 m_next = 0;   ///< next byte to ask the core for
     qint64 m_end = -1;   ///< last byte of the range
     int m_asked = 0;
+    QElapsedTimer m_lastByte;
+    const qint64 m_player = ++s_players;   ///< the core: newest first, may pass missing parts
+    static inline qint64 s_players = 0;
     QMap<qint64, QByteArray> m_ready;
 };
 
@@ -265,6 +279,13 @@ QString StreamProxy::urlFor(const QString& id, const QString& name)
     return QStringLiteral("http://127.0.0.1:%1/%2/%3/%4")
         .arg(m_server.serverPort())
         .arg(m_secret, QString::fromLatin1(QUrl::toPercentEncoding(id)), QString::fromLatin1(QUrl::toPercentEncoding(name)));
+}
+
+bool StreamProxy::dropWaiting()
+{
+    bool dropped = false;
+    emit dropAsked(&dropped);
+    return dropped;
 }
 
 void StreamProxy::onAppStateChanged(Qt::ApplicationState state)
