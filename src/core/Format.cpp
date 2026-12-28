@@ -70,6 +70,21 @@ QString Format::cut(QString text, qsizetype maxBytes)
     return text;
 }
 
+QString Format::marked(const QString& text, const QString& needle, bool current)
+{
+    if (needle.isEmpty() || !text.contains(needle, Qt::CaseInsensitive))
+        return {};
+    // black on both reads in light and dark, own bubbles too
+    const QString open = QStringLiteral("<span style=\"color:#000000; background-color:%1\">")
+                             .arg(current ? QStringLiteral("#ff9632") : QStringLiteral("#ffe97f"));
+    QString out = QStringLiteral("<div style=\"white-space:pre-wrap\">");
+    qsizetype from = 0;
+    for (qsizetype at = 0; (at = text.indexOf(needle, from, Qt::CaseInsensitive)) >= 0; from = at + needle.size())
+        out += text.sliced(from, at - from).toHtmlEscaped() + open
+             + text.sliced(at, needle.size()).toHtmlEscaped() + QStringLiteral("</span>");
+    return out + text.sliced(from).toHtmlEscaped() + QStringLiteral("</div>");
+}
+
 QString Format::monoFont()
 {
     return QFontDatabase::systemFont(QFontDatabase::FixedFont).family();

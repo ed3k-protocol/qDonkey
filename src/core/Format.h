@@ -29,6 +29,9 @@ public:
     Q_INVOKABLE static QString time(double unixTime);
     /// @p text cut at a character to @p maxBytes of UTF-8
     [[nodiscard]] static QString cut(QString text, qsizetype maxBytes);
+    /// @p text as rich text with every @p needle marked, for Text.RichText: the text itself is
+    /// escaped, so a peer's words are never markup. "" when it is not in there.
+    Q_INVOKABLE static QString marked(const QString& text, const QString& needle, bool current);
     /// The system's fixed-width font family (logs, .nfo)
     Q_INVOKABLE static QString monoFont();
 };

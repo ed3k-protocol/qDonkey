@@ -233,95 +233,100 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="24" />
-        <location filename="../qml/ChatRoomPage.qml" line="228" />
+        <source>Find...</source>
+        <translation>Zoeken...</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="25" />
+        <location filename="../qml/ChatRoomPage.qml" line="252" />
         <source>Members</source>
         <translation>Leden</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="25" />
+        <location filename="../qml/ChatRoomPage.qml" line="26" />
         <source>Change Nick...</source>
         <translation>Nick wijzigen...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="26" />
-        <location filename="../qml/ChatRoomPage.qml" line="68" />
+        <location filename="../qml/ChatRoomPage.qml" line="27" />
+        <location filename="../qml/ChatRoomPage.qml" line="78" />
         <source>Copy My Member Key</source>
         <translation>Mijn ledensleutel kopiëren</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="27" />
+        <location filename="../qml/ChatRoomPage.qml" line="28" />
         <source>Export Identity...</source>
         <translation>Identiteit exporteren...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="28" />
-        <location filename="../qml/ChatRoomPage.qml" line="69" />
+        <location filename="../qml/ChatRoomPage.qml" line="29" />
+        <location filename="../qml/ChatRoomPage.qml" line="79" />
         <source>Paste Admit Code...</source>
         <translation>Toelatingscode plakken...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="29" />
+        <location filename="../qml/ChatRoomPage.qml" line="30" />
         <source>Leave Room</source>
         <translation>Room verlaten</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="35" />
+        <location filename="../qml/ChatRoomPage.qml" line="36" />
         <source>Your member key was copied: send it to a moderator to be admitted</source>
         <translation>Je ledensleutel is gekopieerd: stuur hem naar een moderator om toegelaten te worden</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="57" />
+        <location filename="../qml/ChatRoomPage.qml" line="67" />
         <source>You are banned from this room.</source>
         <translation>Je bent verbannen uit deze room.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="58" />
+        <location filename="../qml/ChatRoomPage.qml" line="68" />
         <source>Not admitted yet: send your member key to a moderator, then paste the admit code.</source>
         <translation>Nog niet toegelaten: stuur je ledensleutel naar een moderator en plak daarna de toelatingscode.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="59" />
+        <location filename="../qml/ChatRoomPage.qml" line="69" />
         <source>Waiting for the room key from a moderator.</source>
         <translation>Wacht op de roomsleutel van een moderator.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="76" />
+        <location filename="../qml/ChatRoomPage.qml" line="86" />
         <source>This private chat has more than two members: someone passed its link on.</source>
         <translation>Deze privéchat heeft meer dan twee leden: iemand heeft de link doorgegeven.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="128" />
+        <location filename="../qml/ChatRoomPage.qml" line="143" />
         <source>earlier post</source>
         <translation>eerder bericht</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="128" />
-        <location filename="../qml/ChatRoomPage.qml" line="136" />
+        <location filename="../qml/ChatRoomPage.qml" line="143" />
+        <location filename="../qml/ChatRoomPage.qml" line="160" />
         <source>Message deleted</source>
         <translation>Bericht verwijderd</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="144" />
+        <location filename="../qml/ChatRoomPage.qml" line="168" />
         <source>(edited)</source>
         <translation>(bewerkt)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="163" />
+        <location filename="../qml/ChatRoomPage.qml" line="187" />
         <source>No posts yet</source>
         <translation>Nog geen berichten</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="164" />
+        <location filename="../qml/ChatRoomPage.qml" line="188" />
         <source>Long-press a post to reply, or to edit or delete your own.</source>
         <translation>Houd een bericht ingedrukt om te antwoorden, of om je eigen bericht te bewerken of te verwijderen.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="173" />
+        <location filename="../qml/ChatRoomPage.qml" line="197" />
         <source>Reply to %1</source>
         <translation>Antwoord aan %1</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="174" />
+        <location filename="../qml/ChatRoomPage.qml" line="198" />
         <source>Cancel</source>
         <translation>Annuleren</translation>
     </message>
@@ -330,37 +335,37 @@
         <translation type="vanished">Bericht</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="196" />
+        <location filename="../qml/ChatRoomPage.qml" line="220" />
         <source>Send</source>
         <translation>Verzenden</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="250" />
+        <location filename="../qml/ChatRoomPage.qml" line="274" />
         <source>Start Private Chat</source>
         <translation>Privéchat starten</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="260" />
+        <location filename="../qml/ChatRoomPage.qml" line="284" />
         <source>Admit Code</source>
         <translation>Toelatingscode</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="272" />
+        <location filename="../qml/ChatRoomPage.qml" line="296" />
         <source>Paste</source>
         <translation>Plakken</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="280" />
+        <location filename="../qml/ChatRoomPage.qml" line="304" />
         <source>Nick in This Room</source>
         <translation>Nick in deze room</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="290" />
+        <location filename="../qml/ChatRoomPage.qml" line="314" />
         <source>Leave this room?</source>
         <translation>Deze room verlaten?</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="292" />
+        <location filename="../qml/ChatRoomPage.qml" line="316" />
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>De gateway laat de room los en deze telefoon vergeet zijn ledensleutel.</translation>
     </message>
@@ -778,13 +783,13 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="296" />
-        <source>The app looks at the core about every 30 minutes for finished downloads and friends' messages; the phone may wait longer. Not while battery saving is on. Room messages come only while the app runs.</source>
+        <source>The app looks at the core about every 30 minutes for finished downloads and friends&apos; messages; the phone may wait longer. Not while battery saving is on. Room messages come only while the app runs.</source>
         <translation>De app vraagt de core ongeveer elke 30 minuten naar voltooide downloads en berichten van vrienden; de telefoon kan langer wachten. Niet tijdens batterijbesparing. Kamerberichten komen alleen zolang de app draait.</translation>
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="301" />
         <source>Load room pictures by themselves</source>
-        <translation>Kamerafoto's automatisch laden</translation>
+        <translation>Kamerafoto&apos;s automatisch laden</translation>
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="307" />
@@ -814,7 +819,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="336" />
-        <source>Port mapping (UPnP) is off in the core's settings: nothing is opened.</source>
+        <source>Port mapping (UPnP) is off in the core&apos;s settings: nothing is opened.</source>
         <translation>Port mapping (UPnP) staat uit in de instellingen van de core: er wordt niets geopend.</translation>
     </message>
     <message>
@@ -945,6 +950,39 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="90" />
+        <source>Find in chat</source>
+        <translation>Zoeken in chat</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="101" />
+        <source>No matches</source>
+        <translation>Geen resultaten</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="102" />
+        <source>%1 of %2</source>
+        <translation>%1 van %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="107" />
+        <source>Older match</source>
+        <translation>Ouder resultaat</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="114" />
+        <source>Newer match</source>
+        <translation>Nieuwer resultaat</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="121" />
+        <source>Close</source>
+        <translation>Sluiten</translation>
+    </message>
+</context>
+<context>
     <name>FriendChatPage</name>
     <message>
         <location filename="../qml/FriendChatPage.qml" line="15" />
@@ -972,42 +1010,47 @@
         <translation>Vriend</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="22" />
+        <location filename="../qml/FriendChatPage.qml" line="21" />
+        <source>Find...</source>
+        <translation>Zoeken...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="23" />
         <source>Clear Chat...</source>
         <translation>Chat wissen...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="27" />
+        <location filename="../qml/FriendChatPage.qml" line="28" />
         <source>Remove Friend...</source>
         <translation>Vriend verwijderen...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="69" />
+        <location filename="../qml/FriendChatPage.qml" line="93" />
         <source>Message deleted</source>
         <translation>Bericht verwijderd</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="78" />
+        <location filename="../qml/FriendChatPage.qml" line="102" />
         <source>Tap to write it again</source>
         <translation>Tik om het opnieuw te schrijven</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="85" />
+        <location filename="../qml/FriendChatPage.qml" line="109" />
         <source>(edited)</source>
         <translation>(bewerkt)</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="102" />
+        <location filename="../qml/FriendChatPage.qml" line="126" />
         <source>Loading messages...</source>
         <translation>Berichten laden...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="106" />
+        <location filename="../qml/FriendChatPage.qml" line="130" />
         <source>No messages yet</source>
         <translation>Nog geen berichten</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="107" />
+        <location filename="../qml/FriendChatPage.qml" line="131" />
         <source>Long-press your own message to edit or delete it. The core keeps the chat until it is restarted.</source>
         <translation>Houd je eigen bericht ingedrukt om het te bewerken of te verwijderen. De core bewaart de chat tot hij opnieuw start.</translation>
     </message>
@@ -1016,22 +1059,22 @@
         <translation type="vanished">Bericht</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="138" />
+        <location filename="../qml/FriendChatPage.qml" line="162" />
         <source>Send</source>
         <translation>Verzenden</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="162" />
+        <location filename="../qml/FriendChatPage.qml" line="186" />
         <source>Clear this chat?</source>
         <translation>Deze chat wissen?</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="167" />
+        <location filename="../qml/FriendChatPage.qml" line="191" />
         <source>The core forgets the messages of this chat. The other side keeps theirs.</source>
         <translation>De core vergeet de berichten van deze chat. De andere kant behoudt de zijne.</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="176" />
+        <location filename="../qml/FriendChatPage.qml" line="200" />
         <source>Remove this friend?</source>
         <translation>Deze vriend verwijderen?</translation>
     </message>
@@ -1135,7 +1178,7 @@
     </message>
     <message>
         <location filename="../qml/components/FriendsView.qml" line="155" />
-        <source>Point the camera at the ed3k link's QR code</source>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
         <translation>Richt de camera op de QR-code van de ed3k-link</translation>
     </message>
 </context>
@@ -1234,7 +1277,7 @@
     <name>ImageViewerPage</name>
     <message>
         <location filename="../qml/ImageViewerPage.qml" line="89" />
-        <source>This phone cannot show this picture's format</source>
+        <source>This phone cannot show this picture&apos;s format</source>
         <translation>Deze telefoon kan het formaat van deze afbeelding niet tonen</translation>
     </message>
     <message>
@@ -1257,36 +1300,36 @@
     </message>
     <message>
         <location filename="../qml/components/InviteDialog.qml" line="36" />
-        <source>%1 of the room "%2" invites you to a private chat.</source>
-        <translation>%1 uit de kamer "%2" nodigt je uit voor een privéchat.</translation>
+        <source>%1 of the room &quot;%2&quot; invites you to a private chat.</source>
+        <translation>%1 uit de kamer &quot;%2&quot; nodigt je uit voor een privéchat.</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="37" />
+        <location filename="../qml/components/InviteDialog.qml" line="38" />
         <source>The gateway can read a private chat.</source>
         <translation>De gateway kan een privéchat lezen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="38" />
+        <location filename="../qml/components/InviteDialog.qml" line="39" />
         <source>Your anonymous key is used, as in that room.</source>
         <translation>Je anonieme sleutel wordt gebruikt, zoals in die kamer.</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="39" />
+        <location filename="../qml/components/InviteDialog.qml" line="40" />
         <source>The other member then learns your node and IP address. Declining sends nothing.</source>
         <translation>Het andere lid kent dan je knooppunt en IP-adres. Weigeren verstuurt niets.</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="43" />
+        <location filename="../qml/components/InviteDialog.qml" line="44" />
         <source>Accept</source>
         <translation>Accepteren</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="44" />
+        <location filename="../qml/components/InviteDialog.qml" line="45" />
         <source>Decline</source>
         <translation>Weigeren</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="45" />
+        <location filename="../qml/components/InviteDialog.qml" line="46" />
         <source>Later</source>
         <translation>Later</translation>
     </message>
@@ -1294,68 +1337,68 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="46" />
+        <location filename="../qml/Main.qml" line="48" />
         <source>This file cannot be opened from here</source>
         <translation>Dit bestand kan hier niet worden geopend</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="128" />
+        <location filename="../qml/Main.qml" line="130" />
         <source>Downloading %1</source>
         <translation>%1 downloaden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="135" />
+        <location filename="../qml/Main.qml" line="137" />
         <source>Download finished: %1</source>
         <translation>Download klaar: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137" />
+        <location filename="../qml/Main.qml" line="139" />
         <source>Out of disk space: %1</source>
         <translation>Schijfruimte op: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="150" />
-        <location filename="../qml/Main.qml" line="270" />
+        <location filename="../qml/Main.qml" line="152" />
+        <location filename="../qml/Main.qml" line="272" />
         <source>%1 in %2: %3</source>
         <translation>%1 in %2: %3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="159" />
+        <location filename="../qml/Main.qml" line="161" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="189" />
+        <location filename="../qml/Main.qml" line="191" />
         <source>Reconnecting...</source>
         <translation>Opnieuw verbinden...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="196" />
+        <location filename="../qml/Main.qml" line="198" />
         <source>via ed3k</source>
         <translation>via ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="200" />
+        <location filename="../qml/Main.qml" line="202" />
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>Verbonden via de ed3k-tunnel (geen directe verbinding met de core)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="235" />
+        <location filename="../qml/Main.qml" line="237" />
         <source>Replace the saved core %1?</source>
         <translation>Opgeslagen core %1 vervangen?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254" />
+        <location filename="../qml/Main.qml" line="256" />
         <source>The pair link has another certificate or node ID than this core. Continue only if you created the link yourself, for example after reinstalling eMule Qt.</source>
         <translation>De koppellink heeft een ander certificaat of een andere node-ID dan deze core. Ga alleen door als je de link zelf hebt gemaakt, bijvoorbeeld na het opnieuw installeren van eMule Qt.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="338" />
+        <location filename="../qml/Main.qml" line="340" />
         <source>Transfers</source>
         <translation>Overdrachten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="339" />
+        <location filename="../qml/Main.qml" line="341" />
         <source>Search</source>
         <translation>Zoeken</translation>
     </message>
@@ -1364,27 +1407,27 @@
         <translation type="vanished">Chat (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="340" />
+        <location filename="../qml/Main.qml" line="342" />
         <source>Chat</source>
         <translation>Chat</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="341" />
+        <location filename="../qml/Main.qml" line="343" />
         <source>Shared</source>
         <translation>Gedeeld</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="342" />
+        <location filename="../qml/Main.qml" line="344" />
         <source>Core</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="363" />
+        <location filename="../qml/Main.qml" line="365" />
         <source>Fetching file...</source>
         <translation>Bestand ophalen...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="365" />
+        <location filename="../qml/Main.qml" line="367" />
         <source>Cancel</source>
         <translation>Annuleren</translation>
     </message>
@@ -1460,27 +1503,27 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="121" />
+        <location filename="../qml/PlayerPage.qml" line="151" />
         <source>This file cannot be played here.</source>
         <translation>Dit bestand kan hier niet worden afgespeeld.</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="156" />
+        <location filename="../qml/PlayerPage.qml" line="186" />
         <source>Pause</source>
         <translation>Pauzeren</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="156" />
+        <location filename="../qml/PlayerPage.qml" line="186" />
         <source>Play</source>
         <translation>Afspelen</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="163" />
+        <location filename="../qml/PlayerPage.qml" line="193" />
         <source>Back 10 seconds</source>
         <translation>10 seconden terug</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="164" />
+        <location filename="../qml/PlayerPage.qml" line="194" />
         <source>Forward 30 seconds</source>
         <translation>30 seconden vooruit</translation>
     </message>
@@ -1535,18 +1578,17 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
         <translation>%1 uitnodigen voor een privéchat? Niemand anders in deze kamer kan de uitnodiging lezen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="26" />
         <source>The gateway can read a private chat.</source>
-        <translation>De gateway kan een privéchat lezen.</translation>
+        <translation type="vanished">De gateway kan een privéchat lezen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="27" />
+        <location filename="../qml/components/PrivateChatDialog.qml" line="28" />
         <source>Your anonymous key is used, as in that room.</source>
         <translation>Je anonieme sleutel wordt gebruikt, zoals in die kamer.</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="28" />
-        <source>When the other member accepts, both of you learn each other's node and IP address.</source>
+        <location filename="../qml/components/PrivateChatDialog.qml" line="29" />
+        <source>When the other member accepts, both of you learn each other&apos;s node and IP address.</source>
         <translation>Als het andere lid accepteert, kennen jullie elkaars knooppunt en IP-adres.</translation>
     </message>
 </context>
@@ -1590,7 +1632,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     <message>
         <location filename="../qml/components/RoomFinderDialog.qml" line="106" />
         <source>pictures and videos</source>
-        <translation>afbeeldingen en video's</translation>
+        <translation>afbeeldingen en video&apos;s</translation>
     </message>
     <message>
         <location filename="../qml/components/RoomFinderDialog.qml" line="108" />
@@ -1701,93 +1743,98 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../qml/RoomPage.qml" line="24" />
-        <location filename="../qml/RoomPage.qml" line="242" />
+        <source>Find...</source>
+        <translation>Zoeken...</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="25" />
+        <location filename="../qml/RoomPage.qml" line="265" />
         <source>Members</source>
         <translation>Leden</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="25" />
+        <location filename="../qml/RoomPage.qml" line="26" />
         <source>Change Nick...</source>
         <translation>Nick wijzigen...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="27" />
+        <location filename="../qml/RoomPage.qml" line="28" />
         <source>Copy My Member Key</source>
         <translation>Mijn ledensleutel kopiëren</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="32" />
+        <location filename="../qml/RoomPage.qml" line="33" />
         <source>Files and History...</source>
         <translation>Bestanden en geschiedenis...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="36" />
+        <location filename="../qml/RoomPage.qml" line="37" />
         <source>Leave Room</source>
         <translation>Room verlaten</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="46" />
+        <location filename="../qml/RoomPage.qml" line="56" />
         <source>Not admitted yet: ask a moderator for an admit code.</source>
         <translation>Nog niet toegelaten: vraag een moderator om een toegangscode.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="47" />
+        <location filename="../qml/RoomPage.qml" line="57" />
         <source>Waiting for the room key from a member.</source>
         <translation>Wachten op de roomsleutel van een lid.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="56" />
+        <location filename="../qml/RoomPage.qml" line="66" />
         <source>This private chat has more than two members: someone passed its link on.</source>
         <translation>Deze privéchat heeft meer dan twee leden: iemand heeft de link doorgegeven.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="109" />
+        <location filename="../qml/RoomPage.qml" line="124" />
         <source>earlier post</source>
         <translation>eerder bericht</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="109" />
-        <location filename="../qml/RoomPage.qml" line="129" />
+        <location filename="../qml/RoomPage.qml" line="124" />
+        <location filename="../qml/RoomPage.qml" line="152" />
         <source>Message deleted</source>
         <translation>Bericht verwijderd</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="137" />
+        <location filename="../qml/RoomPage.qml" line="160" />
         <source>(edited)</source>
         <translation>(bewerkt)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="156" />
+        <location filename="../qml/RoomPage.qml" line="179" />
         <source>Loading messages...</source>
         <translation>Berichten laden...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="160" />
+        <location filename="../qml/RoomPage.qml" line="183" />
         <source>No posts in the last day</source>
         <translation>Geen berichten in het afgelopen etmaal</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="161" />
+        <location filename="../qml/RoomPage.qml" line="184" />
         <source>Long-press a post to reply, or to edit or delete your own.</source>
         <translation>Houd een bericht ingedrukt om te antwoorden, of om je eigen bericht te bewerken of te verwijderen.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="170" />
+        <location filename="../qml/RoomPage.qml" line="193" />
         <source>Reply to %1</source>
         <translation>Antwoord aan %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="171" />
+        <location filename="../qml/RoomPage.qml" line="194" />
         <source>Cancel</source>
         <translation>Annuleren</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="193" />
+        <location filename="../qml/RoomPage.qml" line="216" />
         <source>Send a picture, a video or a file</source>
         <translation>Stuur een afbeelding, video of bestand</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="194" />
+        <location filename="../qml/RoomPage.qml" line="217" />
         <source>This room takes no files</source>
         <translation>Deze kamer accepteert geen bestanden</translation>
     </message>
@@ -1796,83 +1843,83 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
         <translation type="vanished">Bericht</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="211" />
+        <location filename="../qml/RoomPage.qml" line="234" />
         <source>Send</source>
         <translation>Verzenden</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="264" />
+        <location filename="../qml/RoomPage.qml" line="287" />
         <source>Start Private Chat</source>
         <translation>Privéchat starten</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="273" />
+        <location filename="../qml/RoomPage.qml" line="296" />
         <source>Send to the Room</source>
         <translation>Naar de kamer sturen</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="274" />
-        <location filename="../qml/RoomPage.qml" line="276" />
+        <location filename="../qml/RoomPage.qml" line="297" />
+        <location filename="../qml/RoomPage.qml" line="299" />
         <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
-        <translation>Afbeeldingen en video's (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
+        <translation>Afbeeldingen en video&apos;s (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="275" />
+        <location filename="../qml/RoomPage.qml" line="298" />
         <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
         <translation>Bestanden (*.txt *.nzb *.dlc *.torrent)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="275" />
+        <location filename="../qml/RoomPage.qml" line="298" />
         <source>All files (*)</source>
         <translation>Alle bestanden (*)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="292" />
+        <location filename="../qml/RoomPage.qml" line="315" />
         <source>Download this file?</source>
         <translation>Dit bestand downloaden?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="303" />
-        <source>Add to the core's downloads?</source>
+        <location filename="../qml/RoomPage.qml" line="326" />
+        <source>Add to the core&apos;s downloads?</source>
         <translation>Toevoegen aan de downloads van de core?</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="308" />
+        <location filename="../qml/RoomPage.qml" line="331" />
         <source>%1 goes to the core, which adds what it lists.</source>
         <translation>%1 gaat naar de core, die toevoegt wat erin staat.</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="318" />
+        <location filename="../qml/RoomPage.qml" line="341" />
         <source>Files and History</source>
         <translation>Bestanden en geschiedenis</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="330" />
+        <location filename="../qml/RoomPage.qml" line="353" />
         <source>Largest file (MiB, 0 = none)</source>
         <translation>Grootste bestand (MiB, 0 = geen)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="338" />
+        <location filename="../qml/RoomPage.qml" line="361" />
         <source>History (hours)</source>
         <translation>Geschiedenis (uren)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="340" />
+        <location filename="../qml/RoomPage.qml" line="363" />
         <source>History (posts)</source>
         <translation>Geschiedenis (berichten)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="344" />
+        <location filename="../qml/RoomPage.qml" line="367" />
         <source>Small files too (text, download lists)</source>
         <translation>Ook kleine bestanden (tekst, downloadlijsten)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="355" />
+        <location filename="../qml/RoomPage.qml" line="378" />
         <source>Nick in This Room</source>
         <translation>Nick in deze room</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="364" />
+        <location filename="../qml/RoomPage.qml" line="387" />
         <source>Leave this room?</source>
         <translation>Deze room verlaten?</translation>
     </message>
@@ -2065,7 +2112,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../qml/ScanPopup.qml" line="90" />
-        <source>Camera access is off. Allow it in the phone's settings, or pick a screenshot of the code.</source>
+        <source>Camera access is off. Allow it in the phone&apos;s settings, or pick a screenshot of the code.</source>
         <translation>Cameratoegang staat uit. Sta het toe in de instellingen van de telefoon of kies een screenshot van de code.</translation>
     </message>
     <message>
@@ -2523,8 +2570,8 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="375" />
-        <source>Parts not downloaded yet play as silence or garbage. Turn on "Seeking in downloads" under Core to fetch them first.</source>
-        <translation>Nog niet gedownloade delen spelen af als stilte of ruis. Zet "Zoeken in downloads" aan onder Core om ze eerst op te halen.</translation>
+        <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
+        <translation>Nog niet gedownloade delen spelen af als stilte of ruis. Zet &quot;Zoeken in downloads&quot; aan onder Core om ze eerst op te halen.</translation>
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="383" />
@@ -2543,7 +2590,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="404" />
-        <source>Point the camera at the ed3k link's QR code</source>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
         <translation>Richt de camera op de QR-code van de ed3k-link</translation>
     </message>
 </context>
@@ -2563,8 +2610,8 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/FinishCheck.cpp" line="114" />
         <location filename="../src/main.cpp" line="106" />
+        <location filename="../src/app/FinishCheck.cpp" line="114" />
         <source>Download finished</source>
         <translation>Download klaar</translation>
     </message>
@@ -2598,11 +2645,13 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="80" />
+        <location filename="../tests/tst_Archive.cpp" line="97" />
         <source>No table of contents found</source>
         <translation>Geen inhoudsopgave gevonden</translation>
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="83" />
+        <location filename="../tests/tst_Archive.cpp" line="69" />
         <source>Fetching the table of contents...</source>
         <translation>Inhoudsopgave wordt opgehaald...</translation>
     </message>
@@ -2626,7 +2675,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="163" />
-        <source>rooms are off on this phone's node</source>
+        <source>rooms are off on this phone&apos;s node</source>
         <translation>rooms staan uit op de node van deze telefoon</translation>
     </message>
     <message>
@@ -2691,7 +2740,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="285" />
-        <source>Measuring this phone's speed...</source>
+        <source>Measuring this phone&apos;s speed...</source>
         <translation>Snelheid van deze telefoon wordt gemeten...</translation>
     </message>
     <message>
@@ -2710,72 +2759,72 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
         <translation>%1 pogingen in %2 s; meestal ongeveer %3 pogingen, %4 op deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="376" />
+        <location filename="../src/chat/ChatController.cpp" line="377" />
         <source>no ed3k node on this phone</source>
         <translation>geen ed3k-node op deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="422" />
-        <location filename="../src/chat/ChatController.cpp" line="490" />
+        <location filename="../src/chat/ChatController.cpp" line="423" />
+        <location filename="../src/chat/ChatController.cpp" line="491" />
         <source>Not a valid admit code</source>
         <translation>Geen geldige toelatingscode</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="440" />
-        <location filename="../src/chat/ChatController.cpp" line="770" />
+        <location filename="../src/chat/ChatController.cpp" line="441" />
+        <location filename="../src/chat/ChatController.cpp" line="772" />
         <source>No ed3k node on this phone</source>
         <translation>Geen ed3k-node op deze telefoon</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="450" />
-        <location filename="../src/chat/ChatController.cpp" line="675" />
+        <location filename="../src/chat/ChatController.cpp" line="451" />
+        <location filename="../src/chat/ChatController.cpp" line="677" />
         <source>Not joined: %1</source>
         <translation>Niet deelgenomen: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="496" />
+        <location filename="../src/chat/ChatController.cpp" line="497" />
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>Deze toelatingscode hoort bij een room die hier niet is toegevoegd: neem deel met zijn link en de code</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="504" />
+        <location filename="../src/chat/ChatController.cpp" line="505" />
         <source>Admit code taken</source>
         <translation>Toelatingscode aangenomen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="576" />
+        <location filename="../src/chat/ChatController.cpp" line="577" />
         <source>Not sent: %1</source>
         <translation>Niet verzonden: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="638" />
-        <location filename="../src/chat/ChatController.cpp" line="645" />
+        <location filename="../src/chat/ChatController.cpp" line="640" />
+        <location filename="../src/chat/ChatController.cpp" line="647" />
         <source>Not started: %1</source>
         <translation>Niet gestart: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="644" />
+        <location filename="../src/chat/ChatController.cpp" line="646" />
         <source>This member takes no private messages</source>
         <translation>Dit lid accepteert geen privéberichten</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="651" />
+        <location filename="../src/chat/ChatController.cpp" line="653" />
         <source>Private chat</source>
         <translation>Privéchat</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="651" />
-        <location filename="../src/chat/ChatController.cpp" line="684" />
+        <location filename="../src/chat/ChatController.cpp" line="653" />
+        <location filename="../src/chat/ChatController.cpp" line="686" />
         <source>%1 (private)</source>
         <translation>%1 (privé)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="809" />
+        <location filename="../src/chat/ChatController.cpp" line="811" />
         <source>%1 was not imported: %2</source>
         <translation>%1 is niet geïmporteerd: %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="838" />
+        <location filename="../src/chat/ChatController.cpp" line="840" />
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>%n room-identiteit geïmporteerd: zie Alleen chat</numerusform>
@@ -2783,75 +2832,75 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="871" />
+        <location filename="../src/chat/ChatController.cpp" line="873" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="755" />
-        <location filename="../src/chat/ChatController.cpp" line="871" />
-        <location filename="../src/chat/ChatController.cpp" line="974" />
-        <location filename="../src/chat/ChatController.cpp" line="1082" />
+        <location filename="../src/chat/ChatController.cpp" line="757" />
+        <location filename="../src/chat/ChatController.cpp" line="873" />
+        <location filename="../src/chat/ChatController.cpp" line="976" />
+        <location filename="../src/chat/ChatController.cpp" line="1084" />
         <source>Room</source>
         <translation>Room</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="875" />
+        <location filename="../src/chat/ChatController.cpp" line="877" />
         <source>Gateway: %1</source>
         <translation>Gateway: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="880" />
+        <location filename="../src/chat/ChatController.cpp" line="882" />
         <source>the gateway dropped the account</source>
         <translation>de gateway heeft het account verwijderd</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1082" />
+        <location filename="../src/chat/ChatController.cpp" line="1084" />
         <source>%1: you were banned</source>
         <translation>%1: je bent verbannen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1184" />
+        <location filename="../src/chat/ChatController.cpp" line="1186" />
         <source>A room was not held: %1</source>
         <translation>Een room werd niet vastgehouden: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1201" />
+        <location filename="../src/chat/ChatController.cpp" line="1203" />
         <source>no gateway</source>
         <translation>geen gateway</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1211" />
-        <source>Looking up the gateway's address...</source>
+        <location filename="../src/chat/ChatController.cpp" line="1213" />
+        <source>Looking up the gateway&apos;s address...</source>
         <translation>Adres van de gateway wordt opgezocht...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1219" />
-        <source>the gateway's name was not found</source>
+        <location filename="../src/chat/ChatController.cpp" line="1221" />
+        <source>the gateway&apos;s name was not found</source>
         <translation>de naam van de gateway is niet gevonden</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1275" />
+        <location filename="../src/chat/ChatController.cpp" line="1277" />
         <source>no node key</source>
         <translation>geen nodesleutel</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1305" />
+        <location filename="../src/chat/ChatController.cpp" line="1307" />
         <source>the account puzzle failed</source>
         <translation>de accountpuzzel is mislukt</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1309" />
+        <location filename="../src/chat/ChatController.cpp" line="1311" />
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>Puzzel opgelost, account wordt bij de gateway aangemaakt...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1458" />
+        <location filename="../src/chat/ChatController.cpp" line="1460" />
         <source>Too late to change this message</source>
         <translation>Te laat om dit bericht te wijzigen</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1459" />
+        <location filename="../src/chat/ChatController.cpp" line="1461" />
         <source>Not changed: %1</source>
         <translation>Niet gewijzigd: %1</translation>
     </message>
@@ -2883,92 +2932,92 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
 <context>
     <name>qdonkey::CoreClient</name>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="93" />
+        <location filename="../src/core/CoreClient.cpp" line="94" />
         <source>The core does not answer</source>
         <translation>De core antwoordt niet</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="116" />
+        <location filename="../src/core/CoreClient.cpp" line="117" />
         <source>No handshake answer</source>
         <translation>Geen antwoord op handshake</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="137" />
+        <location filename="../src/core/CoreClient.cpp" line="138" />
         <source>Not connected</source>
         <translation>Niet verbonden</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="140" />
+        <location filename="../src/core/CoreClient.cpp" line="141" />
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>Verbinden met %1 (direct en via ed3k)...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="141" />
+        <location filename="../src/core/CoreClient.cpp" line="142" />
         <source>Connecting to %1...</source>
         <translation>Verbinden met %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="141" />
+        <location filename="../src/core/CoreClient.cpp" line="142" />
         <source>Connecting to %1 via ed3k...</source>
         <translation>Verbinden met %1 via ed3k...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="142" />
+        <location filename="../src/core/CoreClient.cpp" line="143" />
         <source>Logging in...</source>
         <translation>Inloggen...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="144" />
+        <location filename="../src/core/CoreClient.cpp" line="145" />
         <source>Connected to %1</source>
         <translation>Verbonden met %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="144" />
+        <location filename="../src/core/CoreClient.cpp" line="145" />
         <source>Connected to %1 via ed3k</source>
         <translation>Verbonden met %1 via ed3k</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="145" />
-        <source>The core's certificate changed</source>
+        <location filename="../src/core/CoreClient.cpp" line="146" />
+        <source>The core&apos;s certificate changed</source>
         <translation>Het certificaat van de core is gewijzigd</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="146" />
+        <location filename="../src/core/CoreClient.cpp" line="147" />
         <source>The core refused the token</source>
         <translation>De core weigerde het token</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="148" />
-        <source>eMule Qt on the core's computer is too old (version %1). This app needs version %2 or newer. Update eMule Qt there, then connect again.</source>
+        <location filename="../src/core/CoreClient.cpp" line="149" />
+        <source>eMule Qt on the core&apos;s computer is too old (version %1). This app needs version %2 or newer. Update eMule Qt there, then connect again.</source>
         <translation>eMule Qt op de computer van de core is te oud (versie %1). Deze app heeft versie %2 of nieuwer nodig. Werk eMule Qt daar bij en maak dan opnieuw verbinding.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="150" />
+        <location filename="../src/core/CoreClient.cpp" line="151" />
         <source>unknown</source>
         <translation>onbekend</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="313" />
+        <location filename="../src/core/CoreClient.cpp" line="314" />
         <source>Not connected to the core</source>
         <translation>Niet verbonden met de core</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="483" />
+        <location filename="../src/core/CoreClient.cpp" line="489" />
         <source>This core is only reachable through ed3k, which this build does not support</source>
         <translation>Deze core is alleen bereikbaar via ed3k, wat deze build niet ondersteunt</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="489" />
+        <location filename="../src/core/CoreClient.cpp" line="495" />
         <source>tunnel only</source>
         <translation>alleen tunnel</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="523" />
+        <location filename="../src/core/CoreClient.cpp" line="529" />
         <source>Connection refused</source>
         <translation>Verbinding geweigerd</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="633" />
+        <location filename="../src/core/CoreClient.cpp" line="639" />
         <source>Connection to the core lost</source>
         <translation>Verbinding met de core verbroken</translation>
     </message>
@@ -3149,6 +3198,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="146" />
+        <location filename="../tests/tst_Friends.cpp" line="215" />
         <source>Not delivered: refused, try again in %1 s</source>
         <translation>Niet bezorgd: geweigerd, probeer over %1 s opnieuw</translation>
     </message>
@@ -3159,6 +3209,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="147" />
+        <location filename="../tests/tst_Friends.cpp" line="213" />
         <source>Not delivered: not reachable</source>
         <translation>Niet bezorgd: niet bereikbaar</translation>
     </message>
@@ -3194,6 +3245,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="545" />
+        <location filename="../tests/tst_Friends.cpp" line="78" />
         <source>ed3k %1</source>
         <translation>ed3k %1</translation>
     </message>
@@ -3229,6 +3281,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="565" />
+        <location filename="../tests/tst_Live.cpp" line="364" />
         <source>This is your own ed3k link.</source>
         <translation>Dit is uw eigen ed3k-link.</translation>
     </message>
@@ -3322,12 +3375,12 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="153" />
-        <source>%1: the links go to the core's hoster downloads</source>
+        <source>%1: the links go to the core&apos;s hoster downloads</source>
         <translation>%1: de links gaan naar de hosterdownloads van de core</translation>
     </message>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="154" />
-        <source>%1 added to the core's downloads</source>
+        <source>%1 added to the core&apos;s downloads</source>
         <translation>%1 toegevoegd aan de downloads van de core</translation>
     </message>
     <message>
@@ -3348,7 +3401,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="196" />
         <source>This room takes pictures and videos only</source>
-        <translation>Deze kamer accepteert alleen afbeeldingen en video's</translation>
+        <translation>Deze kamer accepteert alleen afbeeldingen en video&apos;s</translation>
     </message>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="235" />
@@ -3390,7 +3443,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/RoomsController.cpp" line="599" />
-        <source>A moderator's room key (generation %1) does not open</source>
+        <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>De roomsleutel van een moderator (generatie %1) gaat niet open</translation>
     </message>
     <message>
@@ -3525,7 +3578,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     <name>qdonkey::TunnelLink</name>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="59" />
-        <source>The core's ed3k node could not be reached</source>
+        <source>The core&apos;s ed3k node could not be reached</source>
         <translation>De ed3k-node van de core is niet bereikbaar</translation>
     </message>
     <message>
@@ -3570,12 +3623,12 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="167" />
-        <source>Trying the core's address in this network...</source>
+        <source>Trying the core&apos;s address in this network...</source>
         <translation>Adres van de core in dit netwerk wordt geprobeerd...</translation>
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="179" />
-        <source>Trying the core's last known addresses...</source>
+        <source>Trying the core&apos;s last known addresses...</source>
         <translation>Laatst bekende adressen van de core worden geprobeerd...</translation>
     </message>
     <message>
@@ -3585,7 +3638,7 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="206" />
-        <source>The core's ed3k address is unknown</source>
+        <source>The core&apos;s ed3k address is unknown</source>
         <translation>Het ed3k-adres van de core is onbekend</translation>
     </message>
     <message>
@@ -3746,12 +3799,12 @@ Andere clients verbergen het, maar wie het al ontvangen heeft, kan het bewaren. 
     </message>
     <message>
         <location filename="../src/controllers/WebUiController.cpp" line="51" />
-        <source>The web interface answers on the core's computer only. In eMule Qt, open Options &gt; Web Interface and set the listen address to all addresses. Then open TCP port %1 in that computer's firewall; from outside your home also forward TCP port %1 on the router.</source>
+        <source>The web interface answers on the core&apos;s computer only. In eMule Qt, open Options &gt; Web Interface and set the listen address to all addresses. Then open TCP port %1 in that computer&apos;s firewall; from outside your home also forward TCP port %1 on the router.</source>
         <translation>De webinterface antwoordt alleen op de computer van de core. Open in eMule Qt Opties &gt; Webinterface en stel het luisteradres in op alle adressen. Open daarna TCP-poort %1 in de firewall van die computer; stuur voor toegang van buitenaf ook TCP-poort %1 door op de router.</translation>
     </message>
     <message>
         <location filename="../src/controllers/WebUiController.cpp" line="55" />
-        <source>The web interface cannot be reached from this network. Open TCP port %1 in the firewall of the core's computer; from outside your home also forward TCP port %1 on the router (or in the VPN), or use the core's Wi-Fi.</source>
+        <source>The web interface cannot be reached from this network. Open TCP port %1 in the firewall of the core&apos;s computer; from outside your home also forward TCP port %1 on the router (or in the VPN), or use the core&apos;s Wi-Fi.</source>
         <translation>De webinterface is vanaf dit netwerk niet bereikbaar. Open TCP-poort %1 in de firewall van de computer van de core; stuur voor toegang van buitenaf ook TCP-poort %1 door op de router (of in de VPN), of gebruik de wifi van de core.</translation>
     </message>
     <message>

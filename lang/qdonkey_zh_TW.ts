@@ -230,95 +230,100 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="24" />
-        <location filename="../qml/ChatRoomPage.qml" line="228" />
+        <source>Find...</source>
+        <translation>尋找...</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatRoomPage.qml" line="25" />
+        <location filename="../qml/ChatRoomPage.qml" line="252" />
         <source>Members</source>
         <translation>成員</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="25" />
+        <location filename="../qml/ChatRoomPage.qml" line="26" />
         <source>Change Nick...</source>
         <translation>變更暱稱...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="26" />
-        <location filename="../qml/ChatRoomPage.qml" line="68" />
+        <location filename="../qml/ChatRoomPage.qml" line="27" />
+        <location filename="../qml/ChatRoomPage.qml" line="78" />
         <source>Copy My Member Key</source>
         <translation>複製我的成員金鑰</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="27" />
+        <location filename="../qml/ChatRoomPage.qml" line="28" />
         <source>Export Identity...</source>
         <translation>匯出身分...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="28" />
-        <location filename="../qml/ChatRoomPage.qml" line="69" />
+        <location filename="../qml/ChatRoomPage.qml" line="29" />
+        <location filename="../qml/ChatRoomPage.qml" line="79" />
         <source>Paste Admit Code...</source>
         <translation>貼上准入碼...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="29" />
+        <location filename="../qml/ChatRoomPage.qml" line="30" />
         <source>Leave Room</source>
         <translation>離開聊天室</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="35" />
+        <location filename="../qml/ChatRoomPage.qml" line="36" />
         <source>Your member key was copied: send it to a moderator to be admitted</source>
         <translation>已複製你的成員金鑰：傳送給版主以獲得准入</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="57" />
+        <location filename="../qml/ChatRoomPage.qml" line="67" />
         <source>You are banned from this room.</source>
         <translation>你已被此聊天室封鎖。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="58" />
+        <location filename="../qml/ChatRoomPage.qml" line="68" />
         <source>Not admitted yet: send your member key to a moderator, then paste the admit code.</source>
         <translation>尚未准入：將成員金鑰傳送給版主，然後貼上准入碼。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="59" />
+        <location filename="../qml/ChatRoomPage.qml" line="69" />
         <source>Waiting for the room key from a moderator.</source>
         <translation>正在等待版主的聊天室金鑰。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="76" />
+        <location filename="../qml/ChatRoomPage.qml" line="86" />
         <source>This private chat has more than two members: someone passed its link on.</source>
         <translation>此私聊有兩名以上成員:有人轉發了連結。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="128" />
+        <location filename="../qml/ChatRoomPage.qml" line="143" />
         <source>earlier post</source>
         <translation>較早的貼文</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="128" />
-        <location filename="../qml/ChatRoomPage.qml" line="136" />
+        <location filename="../qml/ChatRoomPage.qml" line="143" />
+        <location filename="../qml/ChatRoomPage.qml" line="160" />
         <source>Message deleted</source>
         <translation>訊息已刪除</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="144" />
+        <location filename="../qml/ChatRoomPage.qml" line="168" />
         <source>(edited)</source>
         <translation>(已編輯)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="163" />
+        <location filename="../qml/ChatRoomPage.qml" line="187" />
         <source>No posts yet</source>
         <translation>尚無訊息</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="164" />
+        <location filename="../qml/ChatRoomPage.qml" line="188" />
         <source>Long-press a post to reply, or to edit or delete your own.</source>
         <translation>長按貼文即可回覆，或編輯、刪除自己的貼文。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="173" />
+        <location filename="../qml/ChatRoomPage.qml" line="197" />
         <source>Reply to %1</source>
         <translation>回覆 %1</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="174" />
+        <location filename="../qml/ChatRoomPage.qml" line="198" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -327,37 +332,37 @@
         <translation type="vanished">訊息</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="196" />
+        <location filename="../qml/ChatRoomPage.qml" line="220" />
         <source>Send</source>
         <translation>傳送</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="250" />
+        <location filename="../qml/ChatRoomPage.qml" line="274" />
         <source>Start Private Chat</source>
         <translation>開始私聊</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="260" />
+        <location filename="../qml/ChatRoomPage.qml" line="284" />
         <source>Admit Code</source>
         <translation>准入碼</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="272" />
+        <location filename="../qml/ChatRoomPage.qml" line="296" />
         <source>Paste</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="280" />
+        <location filename="../qml/ChatRoomPage.qml" line="304" />
         <source>Nick in This Room</source>
         <translation>在此聊天室的暱稱</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="290" />
+        <location filename="../qml/ChatRoomPage.qml" line="314" />
         <source>Leave this room?</source>
         <translation>離開此聊天室？</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="292" />
+        <location filename="../qml/ChatRoomPage.qml" line="316" />
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>閘道將放棄該聊天室，此手機將刪除其成員金鑰。</translation>
     </message>
@@ -775,7 +780,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="296" />
-        <source>The app looks at the core about every 30 minutes for finished downloads and friends' messages; the phone may wait longer. Not while battery saving is on. Room messages come only while the app runs.</source>
+        <source>The app looks at the core about every 30 minutes for finished downloads and friends&apos; messages; the phone may wait longer. Not while battery saving is on. Room messages come only while the app runs.</source>
         <translation>應用程式約每 30 分鐘向核心查詢已完成的下載和好友訊息；手機可能會等待更久。省電模式開啟時不查詢。房間訊息僅在應用程式執行時收到。</translation>
     </message>
     <message>
@@ -811,7 +816,7 @@
     </message>
     <message>
         <location filename="../qml/CorePage.qml" line="336" />
-        <source>Port mapping (UPnP) is off in the core's settings: nothing is opened.</source>
+        <source>Port mapping (UPnP) is off in the core&apos;s settings: nothing is opened.</source>
         <translation>核心設定中的連接埠對應（UPnP）已關閉：不會開啟任何連接埠。</translation>
     </message>
     <message>
@@ -942,6 +947,39 @@
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="90" />
+        <source>Find in chat</source>
+        <translation>在聊天中尋找</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="101" />
+        <source>No matches</source>
+        <translation>沒有相符項目</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="102" />
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="107" />
+        <source>Older match</source>
+        <translation>較早的相符項目</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="114" />
+        <source>Newer match</source>
+        <translation>較新的相符項目</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FindBar.qml" line="121" />
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+</context>
+<context>
     <name>FriendChatPage</name>
     <message>
         <location filename="../qml/FriendChatPage.qml" line="15" />
@@ -969,42 +1007,47 @@
         <translation>好友</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="22" />
+        <location filename="../qml/FriendChatPage.qml" line="21" />
+        <source>Find...</source>
+        <translation>尋找...</translation>
+    </message>
+    <message>
+        <location filename="../qml/FriendChatPage.qml" line="23" />
         <source>Clear Chat...</source>
         <translation>清空聊天...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="27" />
+        <location filename="../qml/FriendChatPage.qml" line="28" />
         <source>Remove Friend...</source>
         <translation>移除好友...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="69" />
+        <location filename="../qml/FriendChatPage.qml" line="93" />
         <source>Message deleted</source>
         <translation>訊息已刪除</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="78" />
+        <location filename="../qml/FriendChatPage.qml" line="102" />
         <source>Tap to write it again</source>
         <translation>點按以重新撰寫</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="85" />
+        <location filename="../qml/FriendChatPage.qml" line="109" />
         <source>(edited)</source>
         <translation>(已編輯)</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="102" />
+        <location filename="../qml/FriendChatPage.qml" line="126" />
         <source>Loading messages...</source>
         <translation>正在載入訊息...</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="106" />
+        <location filename="../qml/FriendChatPage.qml" line="130" />
         <source>No messages yet</source>
         <translation>尚無訊息</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="107" />
+        <location filename="../qml/FriendChatPage.qml" line="131" />
         <source>Long-press your own message to edit or delete it. The core keeps the chat until it is restarted.</source>
         <translation>長按自己的訊息可編輯或刪除。核心會保留聊天直到重新啟動。</translation>
     </message>
@@ -1013,22 +1056,22 @@
         <translation type="vanished">訊息</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="138" />
+        <location filename="../qml/FriendChatPage.qml" line="162" />
         <source>Send</source>
         <translation>傳送</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="162" />
+        <location filename="../qml/FriendChatPage.qml" line="186" />
         <source>Clear this chat?</source>
         <translation>清空此聊天?</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="167" />
+        <location filename="../qml/FriendChatPage.qml" line="191" />
         <source>The core forgets the messages of this chat. The other side keeps theirs.</source>
         <translation>核心會清除此聊天的訊息。對方仍會保留自己的訊息。</translation>
     </message>
     <message>
-        <location filename="../qml/FriendChatPage.qml" line="176" />
+        <location filename="../qml/FriendChatPage.qml" line="200" />
         <source>Remove this friend?</source>
         <translation>移除此好友？</translation>
     </message>
@@ -1132,7 +1175,7 @@
     </message>
     <message>
         <location filename="../qml/components/FriendsView.qml" line="155" />
-        <source>Point the camera at the ed3k link's QR code</source>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
         <translation>將相機對準 ed3k 連結的 QR 碼</translation>
     </message>
 </context>
@@ -1231,7 +1274,7 @@
     <name>ImageViewerPage</name>
     <message>
         <location filename="../qml/ImageViewerPage.qml" line="89" />
-        <source>This phone cannot show this picture's format</source>
+        <source>This phone cannot show this picture&apos;s format</source>
         <translation>此手機無法顯示該圖片的格式</translation>
     </message>
     <message>
@@ -1254,36 +1297,36 @@
     </message>
     <message>
         <location filename="../qml/components/InviteDialog.qml" line="36" />
-        <source>%1 of the room "%2" invites you to a private chat.</source>
+        <source>%1 of the room &quot;%2&quot; invites you to a private chat.</source>
         <translation>房間「%2」的 %1 邀請您私聊。</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="37" />
+        <location filename="../qml/components/InviteDialog.qml" line="38" />
         <source>The gateway can read a private chat.</source>
         <translation>閘道可以讀取私聊。</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="38" />
+        <location filename="../qml/components/InviteDialog.qml" line="39" />
         <source>Your anonymous key is used, as in that room.</source>
         <translation>與那個房間一樣,使用您的匿名金鑰。</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="39" />
+        <location filename="../qml/components/InviteDialog.qml" line="40" />
         <source>The other member then learns your node and IP address. Declining sends nothing.</source>
         <translation>對方隨後會知道您的節點和 IP 位址。拒絕不會傳送任何內容。</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="43" />
+        <location filename="../qml/components/InviteDialog.qml" line="44" />
         <source>Accept</source>
         <translation>接受</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="44" />
+        <location filename="../qml/components/InviteDialog.qml" line="45" />
         <source>Decline</source>
         <translation>拒絕</translation>
     </message>
     <message>
-        <location filename="../qml/components/InviteDialog.qml" line="45" />
+        <location filename="../qml/components/InviteDialog.qml" line="46" />
         <source>Later</source>
         <translation>稍後</translation>
     </message>
@@ -1291,68 +1334,68 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="46" />
+        <location filename="../qml/Main.qml" line="48" />
         <source>This file cannot be opened from here</source>
         <translation>無法在此開啟此檔案</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="128" />
+        <location filename="../qml/Main.qml" line="130" />
         <source>Downloading %1</source>
         <translation>正在下載 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="135" />
+        <location filename="../qml/Main.qml" line="137" />
         <source>Download finished: %1</source>
         <translation>下載完成：%1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="137" />
+        <location filename="../qml/Main.qml" line="139" />
         <source>Out of disk space: %1</source>
         <translation>磁碟空間不足：%1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="150" />
-        <location filename="../qml/Main.qml" line="270" />
+        <location filename="../qml/Main.qml" line="152" />
+        <location filename="../qml/Main.qml" line="272" />
         <source>%1 in %2: %3</source>
         <translation>%2 中的 %1：%3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="159" />
+        <location filename="../qml/Main.qml" line="161" />
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="189" />
+        <location filename="../qml/Main.qml" line="191" />
         <source>Reconnecting...</source>
         <translation>正在重新連線...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="196" />
+        <location filename="../qml/Main.qml" line="198" />
         <source>via ed3k</source>
         <translation>經由 ed3k</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="200" />
+        <location filename="../qml/Main.qml" line="202" />
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>已透過 ed3k 隧道連線（未直連核心）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="235" />
+        <location filename="../qml/Main.qml" line="237" />
         <source>Replace the saved core %1?</source>
         <translation>取代已儲存的核心 %1？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254" />
+        <location filename="../qml/Main.qml" line="256" />
         <source>The pair link has another certificate or node ID than this core. Continue only if you created the link yourself, for example after reinstalling eMule Qt.</source>
         <translation>配對連結的憑證或節點 ID 與此核心不同。僅當連結由您自己建立時才繼續，例如重新安裝 eMule Qt 之後。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="338" />
+        <location filename="../qml/Main.qml" line="340" />
         <source>Transfers</source>
         <translation>傳輸</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="339" />
+        <location filename="../qml/Main.qml" line="341" />
         <source>Search</source>
         <translation>搜尋</translation>
     </message>
@@ -1361,27 +1404,27 @@
         <translation type="vanished">聊天 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="340" />
+        <location filename="../qml/Main.qml" line="342" />
         <source>Chat</source>
         <translation>聊天</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="341" />
+        <location filename="../qml/Main.qml" line="343" />
         <source>Shared</source>
         <translation>共享</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="342" />
+        <location filename="../qml/Main.qml" line="344" />
         <source>Core</source>
         <translation>核心</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="363" />
+        <location filename="../qml/Main.qml" line="365" />
         <source>Fetching file...</source>
         <translation>正在取得檔案...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="365" />
+        <location filename="../qml/Main.qml" line="367" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -1457,27 +1500,27 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="121" />
+        <location filename="../qml/PlayerPage.qml" line="151" />
         <source>This file cannot be played here.</source>
         <translation>此檔案無法在此播放。</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="156" />
+        <location filename="../qml/PlayerPage.qml" line="186" />
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="156" />
+        <location filename="../qml/PlayerPage.qml" line="186" />
         <source>Play</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="163" />
+        <location filename="../qml/PlayerPage.qml" line="193" />
         <source>Back 10 seconds</source>
         <translation>倒退 10 秒</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerPage.qml" line="164" />
+        <location filename="../qml/PlayerPage.qml" line="194" />
         <source>Forward 30 seconds</source>
         <translation>快轉 30 秒</translation>
     </message>
@@ -1532,18 +1575,17 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>邀請 %1 私聊?此房間的其他人無法讀取邀請。</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="26" />
         <source>The gateway can read a private chat.</source>
-        <translation>閘道可以讀取私聊。</translation>
+        <translation type="vanished">閘道可以讀取私聊。</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="27" />
+        <location filename="../qml/components/PrivateChatDialog.qml" line="28" />
         <source>Your anonymous key is used, as in that room.</source>
         <translation>與那個房間一樣,使用您的匿名金鑰。</translation>
     </message>
     <message>
-        <location filename="../qml/components/PrivateChatDialog.qml" line="28" />
-        <source>When the other member accepts, both of you learn each other's node and IP address.</source>
+        <location filename="../qml/components/PrivateChatDialog.qml" line="29" />
+        <source>When the other member accepts, both of you learn each other&apos;s node and IP address.</source>
         <translation>對方接受後,雙方都會知道彼此的節點和 IP 位址。</translation>
     </message>
 </context>
@@ -1697,93 +1739,98 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../qml/RoomPage.qml" line="24" />
-        <location filename="../qml/RoomPage.qml" line="242" />
+        <source>Find...</source>
+        <translation>尋找...</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomPage.qml" line="25" />
+        <location filename="../qml/RoomPage.qml" line="265" />
         <source>Members</source>
         <translation>成員</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="25" />
+        <location filename="../qml/RoomPage.qml" line="26" />
         <source>Change Nick...</source>
         <translation>變更暱稱...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="27" />
+        <location filename="../qml/RoomPage.qml" line="28" />
         <source>Copy My Member Key</source>
         <translation>複製我的成員金鑰</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="32" />
+        <location filename="../qml/RoomPage.qml" line="33" />
         <source>Files and History...</source>
         <translation>檔案和歷史...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="36" />
+        <location filename="../qml/RoomPage.qml" line="37" />
         <source>Leave Room</source>
         <translation>離開聊天室</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="46" />
+        <location filename="../qml/RoomPage.qml" line="56" />
         <source>Not admitted yet: ask a moderator for an admit code.</source>
         <translation>尚未獲准加入：請向管理員索取准入碼。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="47" />
+        <location filename="../qml/RoomPage.qml" line="57" />
         <source>Waiting for the room key from a member.</source>
         <translation>正在等待成員傳送聊天室金鑰。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="56" />
+        <location filename="../qml/RoomPage.qml" line="66" />
         <source>This private chat has more than two members: someone passed its link on.</source>
         <translation>此私聊有兩名以上成員:有人轉發了連結。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="109" />
+        <location filename="../qml/RoomPage.qml" line="124" />
         <source>earlier post</source>
         <translation>較早的貼文</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="109" />
-        <location filename="../qml/RoomPage.qml" line="129" />
+        <location filename="../qml/RoomPage.qml" line="124" />
+        <location filename="../qml/RoomPage.qml" line="152" />
         <source>Message deleted</source>
         <translation>訊息已刪除</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="137" />
+        <location filename="../qml/RoomPage.qml" line="160" />
         <source>(edited)</source>
         <translation>(已編輯)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="156" />
+        <location filename="../qml/RoomPage.qml" line="179" />
         <source>Loading messages...</source>
         <translation>正在載入訊息...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="160" />
+        <location filename="../qml/RoomPage.qml" line="183" />
         <source>No posts in the last day</source>
         <translation>過去一天沒有貼文</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="161" />
+        <location filename="../qml/RoomPage.qml" line="184" />
         <source>Long-press a post to reply, or to edit or delete your own.</source>
         <translation>長按貼文即可回覆，或編輯、刪除自己的貼文。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="170" />
+        <location filename="../qml/RoomPage.qml" line="193" />
         <source>Reply to %1</source>
         <translation>回覆 %1</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="171" />
+        <location filename="../qml/RoomPage.qml" line="194" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="193" />
+        <location filename="../qml/RoomPage.qml" line="216" />
         <source>Send a picture, a video or a file</source>
         <translation>傳送圖片、影片或檔案</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="194" />
+        <location filename="../qml/RoomPage.qml" line="217" />
         <source>This room takes no files</source>
         <translation>此聊天室不接收檔案</translation>
     </message>
@@ -1792,83 +1839,83 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation type="vanished">訊息</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="211" />
+        <location filename="../qml/RoomPage.qml" line="234" />
         <source>Send</source>
         <translation>傳送</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="264" />
+        <location filename="../qml/RoomPage.qml" line="287" />
         <source>Start Private Chat</source>
         <translation>開始私聊</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="273" />
+        <location filename="../qml/RoomPage.qml" line="296" />
         <source>Send to the Room</source>
         <translation>傳送到聊天室</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="274" />
-        <location filename="../qml/RoomPage.qml" line="276" />
+        <location filename="../qml/RoomPage.qml" line="297" />
+        <location filename="../qml/RoomPage.qml" line="299" />
         <source>Pictures and videos (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</source>
         <translation>圖片和影片 (*.jpg *.jpeg *.png *.gif *.webp *.mp4 *.webm *.mov)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="275" />
+        <location filename="../qml/RoomPage.qml" line="298" />
         <source>Files (*.txt *.nzb *.dlc *.torrent)</source>
         <translation>檔案 (*.txt *.nzb *.dlc *.torrent)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="275" />
+        <location filename="../qml/RoomPage.qml" line="298" />
         <source>All files (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="292" />
+        <location filename="../qml/RoomPage.qml" line="315" />
         <source>Download this file?</source>
         <translation>下載此檔案？</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="303" />
-        <source>Add to the core's downloads?</source>
+        <location filename="../qml/RoomPage.qml" line="326" />
+        <source>Add to the core&apos;s downloads?</source>
         <translation>加入核心的下載？</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="308" />
+        <location filename="../qml/RoomPage.qml" line="331" />
         <source>%1 goes to the core, which adds what it lists.</source>
         <translation>%1 會傳送到核心，由核心加入其中列出的內容。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="318" />
+        <location filename="../qml/RoomPage.qml" line="341" />
         <source>Files and History</source>
         <translation>檔案和歷史</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="330" />
+        <location filename="../qml/RoomPage.qml" line="353" />
         <source>Largest file (MiB, 0 = none)</source>
         <translation>最大檔案（MiB，0 = 無）</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="338" />
+        <location filename="../qml/RoomPage.qml" line="361" />
         <source>History (hours)</source>
         <translation>歷史（小時）</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="340" />
+        <location filename="../qml/RoomPage.qml" line="363" />
         <source>History (posts)</source>
         <translation>歷史（貼文）</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="344" />
+        <location filename="../qml/RoomPage.qml" line="367" />
         <source>Small files too (text, download lists)</source>
         <translation>也包括小檔案（文字、下載清單）</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="355" />
+        <location filename="../qml/RoomPage.qml" line="378" />
         <source>Nick in This Room</source>
         <translation>在此聊天室的暱稱</translation>
     </message>
     <message>
-        <location filename="../qml/RoomPage.qml" line="364" />
+        <location filename="../qml/RoomPage.qml" line="387" />
         <source>Leave this room?</source>
         <translation>離開此聊天室？</translation>
     </message>
@@ -2060,7 +2107,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../qml/ScanPopup.qml" line="90" />
-        <source>Camera access is off. Allow it in the phone's settings, or pick a screenshot of the code.</source>
+        <source>Camera access is off. Allow it in the phone&apos;s settings, or pick a screenshot of the code.</source>
         <translation>相機權限已關閉。請在手機設定中允許，或選擇代碼的螢幕截圖。</translation>
     </message>
     <message>
@@ -2517,7 +2564,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="375" />
-        <source>Parts not downloaded yet play as silence or garbage. Turn on "Seeking in downloads" under Core to fetch them first.</source>
+        <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
         <translation>尚未下載的部分會播放為靜音或亂碼。在「核心」中開啟「下載中跳轉播放」可優先取得這些部分。</translation>
     </message>
     <message>
@@ -2537,7 +2584,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../qml/TransfersPage.qml" line="404" />
-        <source>Point the camera at the ed3k link's QR code</source>
+        <source>Point the camera at the ed3k link&apos;s QR code</source>
         <translation>將相機對準 ed3k 連結的 QR 碼</translation>
     </message>
 </context>
@@ -2557,8 +2604,8 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/FinishCheck.cpp" line="114" />
         <location filename="../src/main.cpp" line="106" />
+        <location filename="../src/app/FinishCheck.cpp" line="114" />
         <source>Download finished</source>
         <translation>下載完成</translation>
     </message>
@@ -2592,11 +2639,13 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="80" />
+        <location filename="../tests/tst_Archive.cpp" line="97" />
         <source>No table of contents found</source>
         <translation>找不到目錄</translation>
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="83" />
+        <location filename="../tests/tst_Archive.cpp" line="69" />
         <source>Fetching the table of contents...</source>
         <translation>正在取得目錄...</translation>
     </message>
@@ -2620,7 +2669,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="163" />
-        <source>rooms are off on this phone's node</source>
+        <source>rooms are off on this phone&apos;s node</source>
         <translation>此手機的節點已關閉聊天室功能</translation>
     </message>
     <message>
@@ -2685,7 +2734,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/chat/ChatController.cpp" line="285" />
-        <source>Measuring this phone's speed...</source>
+        <source>Measuring this phone&apos;s speed...</source>
         <translation>正在測量此手機的速度...</translation>
     </message>
     <message>
@@ -2704,147 +2753,147 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>%2 秒內嘗試 %1 次；通常約 %3 次，在此手機上需 %4</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="376" />
+        <location filename="../src/chat/ChatController.cpp" line="377" />
         <source>no ed3k node on this phone</source>
         <translation>此手機上沒有 ed3k 節點</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="422" />
-        <location filename="../src/chat/ChatController.cpp" line="490" />
+        <location filename="../src/chat/ChatController.cpp" line="423" />
+        <location filename="../src/chat/ChatController.cpp" line="491" />
         <source>Not a valid admit code</source>
         <translation>不是有效的准入碼</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="440" />
-        <location filename="../src/chat/ChatController.cpp" line="770" />
+        <location filename="../src/chat/ChatController.cpp" line="441" />
+        <location filename="../src/chat/ChatController.cpp" line="772" />
         <source>No ed3k node on this phone</source>
         <translation>此手機上沒有 ed3k 節點</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="450" />
-        <location filename="../src/chat/ChatController.cpp" line="675" />
+        <location filename="../src/chat/ChatController.cpp" line="451" />
+        <location filename="../src/chat/ChatController.cpp" line="677" />
         <source>Not joined: %1</source>
         <translation>未加入：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="496" />
+        <location filename="../src/chat/ChatController.cpp" line="497" />
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>此准入碼屬於未在此加入的聊天室：請用其連結和准入碼加入</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="504" />
+        <location filename="../src/chat/ChatController.cpp" line="505" />
         <source>Admit code taken</source>
         <translation>已接受准入碼</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="576" />
+        <location filename="../src/chat/ChatController.cpp" line="577" />
         <source>Not sent: %1</source>
         <translation>未傳送：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="638" />
-        <location filename="../src/chat/ChatController.cpp" line="645" />
+        <location filename="../src/chat/ChatController.cpp" line="640" />
+        <location filename="../src/chat/ChatController.cpp" line="647" />
         <source>Not started: %1</source>
         <translation>未開始:%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="644" />
+        <location filename="../src/chat/ChatController.cpp" line="646" />
         <source>This member takes no private messages</source>
         <translation>該成員不接受私訊</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="651" />
+        <location filename="../src/chat/ChatController.cpp" line="653" />
         <source>Private chat</source>
         <translation>私聊</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="651" />
-        <location filename="../src/chat/ChatController.cpp" line="684" />
+        <location filename="../src/chat/ChatController.cpp" line="653" />
+        <location filename="../src/chat/ChatController.cpp" line="686" />
         <source>%1 (private)</source>
         <translation>%1(私聊)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="809" />
+        <location filename="../src/chat/ChatController.cpp" line="811" />
         <source>%1 was not imported: %2</source>
         <translation>%1 未匯入：%2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="838" />
+        <location filename="../src/chat/ChatController.cpp" line="840" />
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>已匯入 %n 個聊天室身分：見「僅聊天」</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="871" />
+        <location filename="../src/chat/ChatController.cpp" line="873" />
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="755" />
-        <location filename="../src/chat/ChatController.cpp" line="871" />
-        <location filename="../src/chat/ChatController.cpp" line="974" />
-        <location filename="../src/chat/ChatController.cpp" line="1082" />
+        <location filename="../src/chat/ChatController.cpp" line="757" />
+        <location filename="../src/chat/ChatController.cpp" line="873" />
+        <location filename="../src/chat/ChatController.cpp" line="976" />
+        <location filename="../src/chat/ChatController.cpp" line="1084" />
         <source>Room</source>
         <translation>聊天室</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="875" />
+        <location filename="../src/chat/ChatController.cpp" line="877" />
         <source>Gateway: %1</source>
         <translation>閘道：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="880" />
+        <location filename="../src/chat/ChatController.cpp" line="882" />
         <source>the gateway dropped the account</source>
         <translation>閘道已刪除該帳戶</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1082" />
+        <location filename="../src/chat/ChatController.cpp" line="1084" />
         <source>%1: you were banned</source>
         <translation>%1：你已被封鎖</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1184" />
+        <location filename="../src/chat/ChatController.cpp" line="1186" />
         <source>A room was not held: %1</source>
         <translation>聊天室未能保持：%1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1201" />
+        <location filename="../src/chat/ChatController.cpp" line="1203" />
         <source>no gateway</source>
         <translation>沒有閘道</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1211" />
-        <source>Looking up the gateway's address...</source>
+        <location filename="../src/chat/ChatController.cpp" line="1213" />
+        <source>Looking up the gateway&apos;s address...</source>
         <translation>正在查詢閘道位址...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1219" />
-        <source>the gateway's name was not found</source>
+        <location filename="../src/chat/ChatController.cpp" line="1221" />
+        <source>the gateway&apos;s name was not found</source>
         <translation>找不到閘道名稱</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1275" />
+        <location filename="../src/chat/ChatController.cpp" line="1277" />
         <source>no node key</source>
         <translation>沒有節點金鑰</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1305" />
+        <location filename="../src/chat/ChatController.cpp" line="1307" />
         <source>the account puzzle failed</source>
         <translation>帳戶謎題失敗</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1309" />
+        <location filename="../src/chat/ChatController.cpp" line="1311" />
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>謎題已解開，正在閘道上建立帳戶...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1458" />
+        <location filename="../src/chat/ChatController.cpp" line="1460" />
         <source>Too late to change this message</source>
         <translation>已超過可變更此訊息的時間</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1459" />
+        <location filename="../src/chat/ChatController.cpp" line="1461" />
         <source>Not changed: %1</source>
         <translation>未變更：%1</translation>
     </message>
@@ -2876,92 +2925,92 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::CoreClient</name>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="93" />
+        <location filename="../src/core/CoreClient.cpp" line="94" />
         <source>The core does not answer</source>
         <translation>核心無回應</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="116" />
+        <location filename="../src/core/CoreClient.cpp" line="117" />
         <source>No handshake answer</source>
         <translation>交握無回應</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="137" />
+        <location filename="../src/core/CoreClient.cpp" line="138" />
         <source>Not connected</source>
         <translation>未連線</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="140" />
+        <location filename="../src/core/CoreClient.cpp" line="141" />
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>正在連線至 %1（直連與經由 ed3k）...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="141" />
+        <location filename="../src/core/CoreClient.cpp" line="142" />
         <source>Connecting to %1...</source>
         <translation>正在連線到 %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="141" />
+        <location filename="../src/core/CoreClient.cpp" line="142" />
         <source>Connecting to %1 via ed3k...</source>
         <translation>正在透過 ed3k 連線到 %1...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="142" />
+        <location filename="../src/core/CoreClient.cpp" line="143" />
         <source>Logging in...</source>
         <translation>正在登入...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="144" />
+        <location filename="../src/core/CoreClient.cpp" line="145" />
         <source>Connected to %1</source>
         <translation>已連線到 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="144" />
+        <location filename="../src/core/CoreClient.cpp" line="145" />
         <source>Connected to %1 via ed3k</source>
         <translation>已透過 ed3k 連線到 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="145" />
-        <source>The core's certificate changed</source>
+        <location filename="../src/core/CoreClient.cpp" line="146" />
+        <source>The core&apos;s certificate changed</source>
         <translation>核心憑證已變更</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="146" />
+        <location filename="../src/core/CoreClient.cpp" line="147" />
         <source>The core refused the token</source>
         <translation>核心拒絕了權杖</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="148" />
-        <source>eMule Qt on the core's computer is too old (version %1). This app needs version %2 or newer. Update eMule Qt there, then connect again.</source>
+        <location filename="../src/core/CoreClient.cpp" line="149" />
+        <source>eMule Qt on the core&apos;s computer is too old (version %1). This app needs version %2 or newer. Update eMule Qt there, then connect again.</source>
         <translation>核心所在電腦上的 eMule Qt 版本過舊（版本 %1）。此應用程式需要 %2 或更新版本。請在該電腦上更新 eMule Qt，然後重新連線。</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="150" />
+        <location filename="../src/core/CoreClient.cpp" line="151" />
         <source>unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="313" />
+        <location filename="../src/core/CoreClient.cpp" line="314" />
         <source>Not connected to the core</source>
         <translation>未連線到核心</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="483" />
+        <location filename="../src/core/CoreClient.cpp" line="489" />
         <source>This core is only reachable through ed3k, which this build does not support</source>
         <translation>此核心只能透過 ed3k 連線，而此版本不支援</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="489" />
+        <location filename="../src/core/CoreClient.cpp" line="495" />
         <source>tunnel only</source>
         <translation>僅隧道</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="523" />
+        <location filename="../src/core/CoreClient.cpp" line="529" />
         <source>Connection refused</source>
         <translation>連線被拒絕</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="633" />
+        <location filename="../src/core/CoreClient.cpp" line="639" />
         <source>Connection to the core lost</source>
         <translation>與核心的連線已中斷</translation>
     </message>
@@ -3142,6 +3191,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="146" />
+        <location filename="../tests/tst_Friends.cpp" line="215" />
         <source>Not delivered: refused, try again in %1 s</source>
         <translation>未送達:被拒絕,請在 %1 秒後重試</translation>
     </message>
@@ -3152,6 +3202,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="147" />
+        <location filename="../tests/tst_Friends.cpp" line="213" />
         <source>Not delivered: not reachable</source>
         <translation>未送達:無法連線</translation>
     </message>
@@ -3187,6 +3238,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="545" />
+        <location filename="../tests/tst_Friends.cpp" line="78" />
         <source>ed3k %1</source>
         <translation>ed3k %1</translation>
     </message>
@@ -3222,6 +3274,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="565" />
+        <location filename="../tests/tst_Live.cpp" line="364" />
         <source>This is your own ed3k link.</source>
         <translation>這是你自己的 ed3k 連結。</translation>
     </message>
@@ -3314,12 +3367,12 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="153" />
-        <source>%1: the links go to the core's hoster downloads</source>
+        <source>%1: the links go to the core&apos;s hoster downloads</source>
         <translation>%1：連結將進入核心的網路空間下載</translation>
     </message>
     <message>
         <location filename="../src/controllers/RoomMediaController.cpp" line="154" />
-        <source>%1 added to the core's downloads</source>
+        <source>%1 added to the core&apos;s downloads</source>
         <translation>%1 已加入核心的下載</translation>
     </message>
     <message>
@@ -3382,7 +3435,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/RoomsController.cpp" line="599" />
-        <source>A moderator's room key (generation %1) does not open</source>
+        <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>管理員的聊天室金鑰（第 %1 代）無法開啟</translation>
     </message>
     <message>
@@ -3517,7 +3570,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     <name>qdonkey::TunnelLink</name>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="59" />
-        <source>The core's ed3k node could not be reached</source>
+        <source>The core&apos;s ed3k node could not be reached</source>
         <translation>無法連線到核心的 ed3k 節點</translation>
     </message>
     <message>
@@ -3562,12 +3615,12 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="167" />
-        <source>Trying the core's address in this network...</source>
+        <source>Trying the core&apos;s address in this network...</source>
         <translation>正在嘗試核心在此網路中的位址...</translation>
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="179" />
-        <source>Trying the core's last known addresses...</source>
+        <source>Trying the core&apos;s last known addresses...</source>
         <translation>正在嘗試核心最近的已知位址...</translation>
     </message>
     <message>
@@ -3577,7 +3630,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/tunnel/TunnelLink.cpp" line="206" />
-        <source>The core's ed3k address is unknown</source>
+        <source>The core&apos;s ed3k address is unknown</source>
         <translation>核心的 ed3k 位址未知</translation>
     </message>
     <message>
@@ -3738,12 +3791,12 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/WebUiController.cpp" line="51" />
-        <source>The web interface answers on the core's computer only. In eMule Qt, open Options &gt; Web Interface and set the listen address to all addresses. Then open TCP port %1 in that computer's firewall; from outside your home also forward TCP port %1 on the router.</source>
+        <source>The web interface answers on the core&apos;s computer only. In eMule Qt, open Options &gt; Web Interface and set the listen address to all addresses. Then open TCP port %1 in that computer&apos;s firewall; from outside your home also forward TCP port %1 on the router.</source>
         <translation>網頁介面只在核心所在的電腦上回應。請在 eMule Qt 中開啟「選項 &gt; 網頁介面」，將監聽位址設為所有位址。然後在該電腦的防火牆中開放 TCP 連接埠 %1；若要從外部連線，也請在路由器上轉送 TCP 連接埠 %1。</translation>
     </message>
     <message>
         <location filename="../src/controllers/WebUiController.cpp" line="55" />
-        <source>The web interface cannot be reached from this network. Open TCP port %1 in the firewall of the core's computer; from outside your home also forward TCP port %1 on the router (or in the VPN), or use the core's Wi-Fi.</source>
+        <source>The web interface cannot be reached from this network. Open TCP port %1 in the firewall of the core&apos;s computer; from outside your home also forward TCP port %1 on the router (or in the VPN), or use the core&apos;s Wi-Fi.</source>
         <translation>無法從此網路連線至網頁介面。請在核心所在電腦的防火牆中開放 TCP 連接埠 %1；若要從外部連線，也請在路由器（或 VPN）上轉送 TCP 連接埠 %1，或使用核心所在的 Wi-Fi。</translation>
     </message>
     <message>

@@ -171,6 +171,24 @@ int RowModel::indexOf(const QString& key) const
     return m_index.value(key, -1);
 }
 
+QStringList RowModel::keysWithText(const QString& needle) const
+{
+    QStringList keys;
+    if (needle.isEmpty())
+        return keys;
+    const auto has = [&needle](const QVariant& v) { return v.toString().contains(needle, Qt::CaseInsensitive); };
+    for (const QVariantMap& row : m_rows) {
+        if (row.value(QStringLiteral("retracted")).toBool())
+            continue;
+        // an own message shows no nick
+        if (has(row.value(QStringLiteral("text")))
+            || has(row.value(QStringLiteral("media")).toMap().value(QStringLiteral("name")))
+            || (!row.value(QStringLiteral("mine")).toBool() && has(row.value(QStringLiteral("nick")))))
+            keys.append(keyOf(row));
+    }
+    return keys;
+}
+
 // ---------------------------------------------------------------------------
 // Private
 // ---------------------------------------------------------------------------

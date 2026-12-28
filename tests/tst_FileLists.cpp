@@ -2,6 +2,7 @@
 /// @brief The type filter (FileTypes) and the merge of search rows (core/utils/SearchMerge.h).
 
 #include "core/FileTypes.h"
+#include "core/Format.h"
 
 #include "models/RowModel.h"
 #include "utils/SearchMerge.h"
@@ -117,6 +118,32 @@ private slots:
             QStringEncoder e(enc, QStringConverter::Flag::WriteBom);
             QCOMPARE(FileTypes::decodeText(e.encode(want)), want);
         }
+    }
+
+    // find in a chat: which messages, and their text marked without ever being markup
+    void findInChat()
+    {
+        RowModel m(QStringLiteral("id"), {QStringLiteral("id"), QStringLiteral("text")});
+        const auto post = [&m](const char* id, const char* text, const char* nick, bool mine, bool retracted, const char* file) {
+            m.appendRow(QCborMap{{QStringLiteral("id"), QString::fromUtf8(id)}, {QStringLiteral("text"), QString::fromUtf8(text)},
+                                 {QStringLiteral("nick"), QString::fromUtf8(nick)}, {QStringLiteral("mine"), mine},
+                                 {QStringLiteral("retracted"), retracted},
+                                 {QStringLiteral("media"), QCborMap{{QStringLiteral("name"), QString::fromUtf8(file)}}}});
+        };
+        post("a", "Hello Bob", "ann", false, false, "");
+        post("b", "hi", "bob", false, false, "");
+        post("c", "hi", "bob", true, false, "");        // own: its nick isn't shown
+        post("d", "bob", "ann", false, true, "");       // deleted
+        post("e", "", "ann", false, false, "BOB.txt");
+        QCOMPARE(m.keysWithText(QStringLiteral("bob")), (QStringList{QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("e")}));
+        QVERIFY(m.keysWithText({}).isEmpty());
+
+        QVERIFY(Format::marked(QStringLiteral("abc"), QStringLiteral("x"), false).isEmpty());
+        QVERIFY(Format::marked(QStringLiteral("abc"), {}, false).isEmpty());
+        const QString html = Format::marked(QStringLiteral("<img src='http://x/a'> A&a"), QStringLiteral("a"), true);
+        QVERIFY(!html.contains(QStringLiteral("<img")));
+        QVERIFY(html.contains(QStringLiteral("&amp;")));
+        QCOMPARE(html.count(QStringLiteral("<span")), 3);
     }
 
     void merge()

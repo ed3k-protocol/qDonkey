@@ -18,6 +18,7 @@ Page {
                       : Friends.current.asking ? qsTr("Request sent") : qsTr("Friend")
         onBackClicked: page.StackView.view.pop()
         MoreButton {
+            MenuItem { text: qsTr("Find..."); onTriggered: finder.open() }
             MenuItem {
                 text: qsTr("Clear Chat...")
                 enabled: messages.count > 0
@@ -35,6 +36,15 @@ Page {
         anchors.fill: parent
         spacing: 0
 
+        FindBar {
+            id: finder
+            rows: Friends.messages
+            view: messages
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+        }
+
         ListView {
             id: messages
             clip: true
@@ -42,8 +52,10 @@ Page {
             spacing: 6
             Layout.fillWidth: true
             Layout.fillHeight: true
-            onCountChanged: Qt.callLater(() => messages.positionViewAtEnd())
-            ChatKeyboard { list: messages; field: input }
+            // not away from a message just found
+            onCountChanged: if (!finder.active) Qt.callLater(messages.scrollToEnd)
+            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
+            ChatKeyboard { list: messages; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: message
@@ -58,6 +70,8 @@ Page {
                     width: Math.min(message.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
                     radius: Theme.bubbleRadius
+                    border.width: finder.active && finder.currentKey === message.row.id ? 2 : 0
+                    border.color: "#ff9632"
                     color: message.row.mine ? Theme.myBubble : Theme.bubble
                     opacity: message.row.state === 1 ? 1 : 0.7
                     ColumnLayout {
@@ -66,7 +80,16 @@ Page {
                         y: 7
                         width: bubble.width - 24
                         spacing: 2
+                        FoundText {
+                            id: found
+                            find: finder
+                            key: message.row.id
+                            plain: message.row.retracted ? "" : message.row.text || ""
+                            color: message.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: message.width * 0.8 - 24
+                        }
                         Label {
+                            visible: text.length > 0 && found.text.length === 0
                             text: message.row.retracted ? qsTr("Message deleted") : message.row.text
                             font.italic: message.row.retracted === true
                             textFormat: Text.PlainText

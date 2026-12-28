@@ -221,6 +221,9 @@ Both windows are edge to edge: what must stay clear of the system's bars uses `S
 a window, so `Main.qml` pads it by the keyboard's height; iOS moves the window itself.
 Reopened with the keyboard up, iOS could leave a chat shifted off the screen: `ChatKeyboard.qml` (tap or scroll on the
 messages) closes the keyboard and `platform::hideKeyboard()` takes back a shift that stayed.
+Find in a chat: `FindBar.qml` (the ⋮ menu, or Ctrl/Cmd+F with a keyboard) over `RowModel::keysWithText`, in the three chat
+pages. Starts at the newest match, Return goes to older ones. `FoundText.qml` draws marked text as rich text of its own
+(`Fmt.marked` escapes it); never switch a plain label's `textFormat`, that reads a peer's text as markup for a moment.
 
 ## Qt Quick in 2026
 

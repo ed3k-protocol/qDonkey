@@ -21,6 +21,7 @@ Page {
                       + (Rooms.current.nick ? "  ·  " + qsTr("you: %1").arg(Rooms.current.nick) : "")
         onBackClicked: page.StackView.view.pop()
         MoreButton {
+            MenuItem { text: qsTr("Find..."); onTriggered: finder.open() }
             MenuItem { text: qsTr("Members"); onTriggered: members.open() }
             MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
             MenuItem {
@@ -40,6 +41,15 @@ Page {
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+
+        FindBar {
+            id: finder
+            rows: Rooms.posts
+            view: posts
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+        }
 
         Label {
             visible: Rooms.current.keyMissing === true || Rooms.current.notAdmitted === true
@@ -75,8 +85,10 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalLayoutDirection: ListView.TopToBottom
-            onCountChanged: Qt.callLater(posts.positionViewAtEnd)
-            ChatKeyboard { list: posts; field: input }
+            // not away from a message just found
+            onCountChanged: if (!finder.active) Qt.callLater(posts.scrollToEnd)
+            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
+            ChatKeyboard { list: posts; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: post
@@ -90,6 +102,8 @@ Page {
                     width: Math.min(post.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
                     radius: Theme.bubbleRadius
+                    border.width: finder.active && finder.currentKey === post.row.id ? 2 : 0
+                    border.color: "#ff9632"
                     color: post.row.mine ? Theme.myBubble : Theme.bubble
                     ColumnLayout {
                         id: content
@@ -125,8 +139,16 @@ Page {
                             onAskAdd: (root, name) => { addDialog.root = root; addDialog.name = name; addDialog.open() }
                             onAskFetch: (root, name) => { fetchDialog.root = root; fetchDialog.name = name; fetchDialog.open() }
                         }
+                        FoundText {
+                            id: found
+                            find: finder
+                            key: post.row.id
+                            plain: post.row.retracted ? "" : post.row.text || ""
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: post.width * 0.8 - 24
+                        }
                         Label {
-                            visible: text.length > 0
+                            visible: text.length > 0 && found.text.length === 0
                             text: post.row.retracted ? qsTr("Message deleted") : post.row.text
                             font.italic: post.row.retracted === true
                             textFormat: Text.PlainText

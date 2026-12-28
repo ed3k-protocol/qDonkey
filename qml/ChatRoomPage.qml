@@ -21,6 +21,7 @@ Page {
                       + "  ·  " + (Chat.current.sealed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
         onBackClicked: page.StackView.view.pop()
         MoreButton {
+            MenuItem { text: qsTr("Find..."); onTriggered: finder.open() }
             MenuItem { text: qsTr("Members"); onTriggered: members.open() }
             MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
             MenuItem { text: qsTr("Copy My Member Key"); onTriggered: page.copyKey() }
@@ -38,6 +39,15 @@ Page {
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+
+        FindBar {
+            id: finder
+            rows: Chat.posts
+            view: posts
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+        }
 
         Label {
             visible: Chat.state !== Chat.Ready
@@ -94,8 +104,10 @@ Page {
             spacing: 6
             Layout.fillWidth: true
             Layout.fillHeight: true
-            onCountChanged: Qt.callLater(() => posts.positionViewAtEnd())
-            ChatKeyboard { list: posts; field: input }
+            // not away from a message just found
+            onCountChanged: if (!finder.active) Qt.callLater(posts.scrollToEnd)
+            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
+            ChatKeyboard { list: posts; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: post
@@ -109,6 +121,8 @@ Page {
                     width: Math.min(post.width * 0.8, content.implicitWidth + 24)
                     height: content.implicitHeight + 14
                     radius: Theme.bubbleRadius
+                    border.width: finder.active && finder.currentKey === post.row.id ? 2 : 0
+                    border.color: "#ff9632"
                     color: post.row.mine ? Theme.myBubble : Theme.bubble
                     ColumnLayout {
                         id: content
@@ -133,7 +147,16 @@ Page {
                             font.pixelSize: 12
                             Layout.maximumWidth: post.width * 0.7
                         }
+                        FoundText {
+                            id: found
+                            find: finder
+                            key: post.row.id
+                            plain: post.row.retracted ? "" : post.row.text || ""
+                            color: post.row.mine ? Theme.myText : Theme.text
+                            Layout.maximumWidth: post.width * 0.8 - 24
+                        }
                         Label {
+                            visible: text.length > 0 && found.text.length === 0
                             text: post.row.retracted ? qsTr("Message deleted") : post.row.text
                             font.italic: post.row.retracted === true
                             textFormat: Text.PlainText

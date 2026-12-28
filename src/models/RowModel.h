@@ -57,6 +57,9 @@ public:
     Q_INVOKABLE QVariantMap get(int row) const;
     Q_INVOKABLE QVariantMap byKey(const QString& key) const;
     Q_INVOKABLE int indexOf(const QString& key) const;
+    /// Chat messages: the keys of those with @p needle in what they show (text, a file's name,
+    /// the sender's nick), any case, in the list's order. Deleted ones are out.
+    Q_INVOKABLE QStringList keysWithText(const QString& needle) const;
 
 signals:
     void countChanged();

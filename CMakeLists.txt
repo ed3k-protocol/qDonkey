@@ -172,6 +172,8 @@ qt_add_qml_module(qdonkey
         qml/components/SearchField.qml
         qml/components/MessageField.qml
         qml/components/ChatKeyboard.qml
+        qml/components/FindBar.qml
+        qml/components/FoundText.qml
         qml/components/RoundAction.qml
         qml/components/SwitchRow.qml
         qml/components/UnreadBadge.qml
@@ -335,6 +337,7 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     endif()
     # type filter and merged search rows (the core's rules)
     qt_add_executable(tst_FileLists tests/tst_FileLists.cpp src/core/FileTypes.cpp src/core/FileTypes.h
+        src/core/Format.cpp src/core/Format.h
         src/models/RowModel.cpp src/models/RowModel.h
         "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"
         "${QDONKEY_EMULEQT_DIR}/src/core/utils/CandidateName.cpp"
