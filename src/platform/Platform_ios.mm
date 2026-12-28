@@ -217,6 +217,10 @@ void clearMessages(const QString& chat)
     }];
 }
 
+void startLinkTaken()
+{
+}
+
 void setNotificationHandler(std::function<void(const QString&)> handler)
 {
     g_tapHandler = std::move(handler);

@@ -25,6 +25,7 @@
 #include <QNetworkInformation>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include <QThread>
 #include <QVersionNumber>
 
 #include <algorithm>
@@ -343,6 +344,11 @@ void CoreClient::holdForCheck(bool on)
 
 void CoreClient::openUrl(const QUrl& url)
 {
+    // Android hands a link to a running app on its UI thread: sockets made there hang or crash
+    if (!thread()->isCurrentThread()) {
+        QMetaObject::invokeMethod(this, [this, url] { openUrl(url); }, Qt::QueuedConnection);
+        return;
+    }
     if (const auto chat = ChatNotices::parse(url)) {
         emit chatRequested(chat->kind, chat->id);
         return;

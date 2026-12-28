@@ -8,6 +8,10 @@
 
 #include <QSettings>
 #include <QTest>
+#include <QThread>
+#include <QUrl>
+
+#include <memory>
 
 using namespace qdonkey;
 
@@ -33,6 +37,7 @@ private slots:
     void withoutAddress();
     void withoutAddressFindsSavedNode();
     void renamedCoreKeepsItsName();
+    void linkFromAnotherThread();
 };
 
 void tst_PairLink::fullLink()
@@ -408,6 +413,24 @@ void tst_PairLink::roomIdentities()
     QVERIFY(pair);
     QCOMPARE(pair->identities, codes);
     QVERIFY(PairLink::parse(QStringLiteral("qdonkey://pair?h=192.0.2.1&t=x"))->identities.isEmpty());
+}
+
+void tst_PairLink::linkFromAnotherThread()
+{
+    // Android's onNewIntent: the handler runs on the UI thread, not on Qt's
+    QSettings().clear();
+    CoreProfiles profiles{nullptr};
+    CoreClient client(&profiles);
+    QThread* handledOn = nullptr;
+    connect(&client, &CoreClient::stateChanged, &client, [&] { handledOn = QThread::currentThread(); }, Qt::DirectConnection);
+    const std::unique_ptr<QThread> ui(QThread::create([&client] {
+        client.openUrl(QUrl(QStringLiteral("qdonkey://pair?h=127.0.0.1&p=1&t=x")));
+    }));
+    ui->start();
+    QVERIFY(ui->wait());
+    QVERIFY(!handledOn);   // nothing done over there
+    QTRY_COMPARE(handledOn, QThread::currentThread());
+    QVERIFY(profiles.find(QStringLiteral("127.0.0.1"), 1));
 }
 
 QTEST_GUILESS_MAIN(tst_PairLink)

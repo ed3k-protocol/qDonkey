@@ -17,6 +17,9 @@ namespace qdonkey::platform {
 /// The phone's own power saving is on (Android battery saver, iOS Low Power Mode)
 [[nodiscard]] bool systemPowerSave();
 
+/// Android: the link that started the app was read, a restart must not open it again
+void startLinkTaken();
+
 /// Ask once for the right to post notifications (Android 13+, iOS); no-op where not needed
 void requestNotifications();
 

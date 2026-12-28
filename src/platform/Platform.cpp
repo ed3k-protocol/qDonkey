@@ -166,6 +166,13 @@ void clearMessages(const QString& chat)
         nm.callMethod<void>("cancel", "(I)V", messageId(chat));
 }
 
+void startLinkTaken()
+{
+    QJniObject::callStaticMethod<void>("org/emuleqt/qdonkey/App", "startLinkTaken", "()V");
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+}
+
 void setNotificationHandler(std::function<void(const QString&)>)
 {
 }
@@ -293,6 +300,10 @@ void notifyMessage(const QString&, const QString&, const QString&)
 }
 
 void clearMessages(const QString&)
+{
+}
+
+void startLinkTaken()
 {
 }
 

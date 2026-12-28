@@ -10,10 +10,12 @@ ApplicationWindow {
     visible: true
     title: "qDonkey"
     // lists run on under the home indicator; what must stay clear of it uses SafeArea
-    bottomPadding: keyboard
+    // was: keyboard alone; Qt keeps the footer's room in this padding too, so Android's bar covered the pages' end
+    bottomPadding: footerHeight + keyboard
+    readonly property real footerHeight: footer && footer.visible ? footer.height : 0
     // Android's keyboard lies over an edge-to-edge window (its rectangle is in real pixels); iOS moves the window itself
     readonly property real keyboard: Qt.platform.os === "android" && Qt.inputMethod.visible
-        ? Math.max(0, Qt.inputMethod.keyboardRectangle.height / Screen.devicePixelRatio - (footer && footer.visible ? footer.height : 0)) : 0
+        ? Math.max(0, Qt.inputMethod.keyboardRectangle.height / Screen.devicePixelRatio - footerHeight) : 0
     // back in front the pages stay up while the core link comes back
     readonly property bool inSession: Core.connected || Core.resuming
     // a video left alone: no bars of the app nor of the phone

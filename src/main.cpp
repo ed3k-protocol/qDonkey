@@ -178,6 +178,9 @@ int main(int argc, char* argv[])
     else
         client->connectLast();
 
+    // runs after Qt's own queued look at the start intent
+    QMetaObject::invokeMethod(&app, [] { platform::startLinkTaken(); }, Qt::QueuedConnection);
+
     logInfo(QStringLiteral("qDonkey %1 started").arg(QGuiApplication::applicationVersion()));
     return QGuiApplication::exec();
 }
