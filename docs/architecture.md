@@ -129,7 +129,8 @@ would add its library to the app.
   - `player` (number of the proxy's connection, rising) marks a media player's read:
     - the newest connection's bytes are fetched first, one left behind by a seek no longer steers;
     - while no source sends (3 s) missing parts are passed as in the desktop preview (core pref `previewSkipsGaps`):
-      the picture stands still for the length of the part, then goes on. Copies, text and pictures never get such filler.
+      the picture stands still for the length of the part, then goes on. Jumping over the gap is possible, but the place
+      would be approximate and not where the user wanted the download to continue. Copies, text and pictures never get such filler.
   - A source sends, or the pref is off: the read waits. FFmpeg takes a seek only between two reads, so `PlayerPage.seek`
     first calls `Streams.dropWaiting()`; when that closed a connection held up for 1 s, the player is opened again at the new place.
 - **StreamProxy:**

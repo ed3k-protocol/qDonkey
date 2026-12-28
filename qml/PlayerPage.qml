@@ -18,7 +18,9 @@ Page {
     property string fileId                // of the core; else `source` is a local file
     property string errorText
     readonly property bool failed: errorText.length > 0
-    // the clock stands still although it should play: loading, or out of data on the way
+    // the clock stands still although it should play: loading, or out of data on the way.
+    // A missing part nobody sends plays as a still picture for its length. We could jump over the
+    // gap, but the place would be approximate and not where the user wanted the download to continue
     property bool stuck: true
     property real seekTo: -1              // ms, once opened again
     property real length: 0               // ms, kept while opened again

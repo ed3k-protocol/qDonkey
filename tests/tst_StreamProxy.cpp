@@ -37,7 +37,7 @@ private slots:
         CoreProfiles profiles{nullptr};
         CoreClient client(&profiles);
         StreamProxy proxy(&client);
-        client.connectTo(QStringLiteral("127.0.0.1"), core.port(), QStringLiteral("t"));
+        client.connectTo(QStringLiteral("127.0.0.1"), core.port(), QString());
         QTRY_VERIFY(client.isConnected());
 
         QNetworkAccessManager net;
