@@ -5,6 +5,7 @@
 ///        second controller on a new engine.
 
 #include "utils/OfficialRooms.h"
+#include "utils/RoomIdentity.h"
 #include "app/ChatNotices.h"
 #include "chat/ChatController.h"
 #include "core/AppFront.h"
@@ -695,6 +696,10 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(gw.invites.size(), std::size_t(1), 10000);
         QVERIFY(gw.invites.front().link.starts_with("ed3k:room?key="));
         QCOMPARE(chat.rooms()->byKey(pm).value(QStringLiteral("privateChat")).toBool(), true);
+        // sealed at the gateway; the shared public room isn't
+        QCOMPARE(chat.rooms()->byKey(pm).value(QStringLiteral("sealed")).toBool(), true);
+        QCOMPARE(chat.rooms()->byKey(room).value(QStringLiteral("sealed")).toBool(), false);
+        QVERIFY(eMule::RoomIdentity::sealedFromGateway(QString::fromStdString(gw.invites.front().link)));
         QCOMPARE(chat.rooms()->byKey(pm).value(QStringLiteral("title")).toString(), QStringLiteral("owner (private)"));
         chat.open(pm);
         chat.send(QStringLiteral("psst"));
@@ -734,6 +739,7 @@ private slots:
         QCOMPARE(chat.invite().value(QStringLiteral("room")).toString(), room);
         QVERIFY(chat.invite().value(QStringLiteral("nick")).toString().startsWith(QStringLiteral("owner#")));
         QVERIFY(!chat.invite().contains(QStringLiteral("link")));
+        QCOMPARE(chat.invite().value(QStringLiteral("sealed")), QVariant(false));   // an older app's secret
         const int before = chat.rooms()->count();   // never joined by itself
         chat.acceptInvite(id);
         QTRY_COMPARE_WITH_TIMEOUT(chat.rooms()->count(), before + 1, 5000);

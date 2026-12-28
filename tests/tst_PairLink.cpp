@@ -1,6 +1,7 @@
 /// @file tst_PairLink.cpp
 /// @brief qdonkey://pair links as eMuleQt's PhonePairDialog writes them.
 
+#include "core/Base32.h"
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/PairLink.h"
@@ -398,6 +399,16 @@ void tst_PairLink::roomIdentities()
     QCOMPARE(back->nick, id.nick);
     QCOMPARE(back->title, id.title);
     QCOMPARE(back->admit, id.admit);
+    // a secret of the second form (0x02 + 32 bytes): the gateway can't read the room; another first byte: none
+    QVERIFY(!RoomIdentity::sealedFromGateway(id.link));
+    const QString second = base32('\x02' + QByteArray(32, 5));
+    const QString third = base32('\x03' + QByteArray(32, 5));
+    const QString room = QStringLiteral("ed3k:room?key=%1&id=h2id42fprwhvs&s=%2");
+    const RoomIdentity sealed{.link = room.arg(key, second), .seed = id.seed};
+    const auto sealedBack = RoomIdentity::fromCode(sealed.toCode());
+    QVERIFY(sealedBack && sealedBack->link == sealed.link && RoomIdentity::sealedFromGateway(sealedBack->link));
+    const RoomIdentity unknown{.link = room.arg(key, third), .seed = id.seed};
+    QVERIFY(!unknown.isValid());
     id.link = QStringLiteral("ed3k:room?key=%1&id=h2id42fprwhvs").arg(key);
     QVERIFY(!id.isPrivate());
     // refused: another version, cut off, no room, a short key

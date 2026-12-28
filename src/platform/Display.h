@@ -1,7 +1,7 @@
 #pragma once
 
 /// @file Display.h
-/// @brief QML singleton "Display": keeps the screen on while something plays.
+/// @brief QML singleton "Display": keeps the screen on while something plays, puts the keyboard away.
 
 #include "platform/Platform.h"
 
@@ -28,6 +28,8 @@ public:
         platform::keepScreenOn(on);
         emit keepOnChanged();
     }
+
+    Q_INVOKABLE void hideKeyboard() const { platform::hideKeyboard(); }
 
 signals:
     void keepOnChanged();

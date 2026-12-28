@@ -76,6 +76,7 @@ Page {
             Layout.fillHeight: true
             verticalLayoutDirection: ListView.TopToBottom
             onCountChanged: Qt.callLater(posts.positionViewAtEnd)
+            ChatKeyboard { list: posts; field: input }
 
             delegate: Item {
                 id: post

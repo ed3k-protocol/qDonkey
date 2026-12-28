@@ -40,8 +40,10 @@ Test vectors: `docs/ed3k-spec/tests/vectors-v1.md`, *Room gateway*.
 - **Room state** (`ED3K_STATE_GW_ROOMS`): every 5 min when changed, on background and at quit,
   in `chat-rooms.dat` sealed with ChaCha20 (`roomMediaCrypt`) and a fresh key per save kept in
   the secret store. Put back before the holds.
-- **What the gateway reads:** a closed room shows "sealed at the gateway", any other "the gateway
-  can read" (gateway.md intro: a private room's `k_data` follows from `k`).
+- **What the gateway reads:** closed rooms and private rooms made since 2026-12-28 show "sealed at the
+  gateway", public and older private rooms "the gateway can read". New private rooms have a 33-byte
+  `s` (`0x02 ‖ 32 random bytes`), their `k_data` doesn't follow from `k`
+  (`docs/ed3k/gateway-e2e-private-rooms.local.md`). Nicks, title, times and sizes the gateway still sees.
 - Text posts only, no room media. The phone's own nick shows on the next presence.
 - ToDo: UnifiedPush (`gwSetPush`, §5) once the app has a push distributor.
 - Test: `tst_ChatOnly` runs a gateway engine on loopback (a named network,

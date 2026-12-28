@@ -6,7 +6,7 @@ import QtQuick.Layouts
 Dialog {
     id: dialog
     required property var source
-    // the open invite, {} none: {id, nick, title, anon}
+    // the open invite, {} none: {id, nick, title, anon, sealed}
     readonly property var invite: source.invite
     property string shownId: ""
 
@@ -34,9 +34,10 @@ Dialog {
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
             text: qsTr("%1 of the room \"%2\" invites you to a private chat.").arg(dialog.invite.nick || "").arg(dialog.invite.title || "")
-                  + "\n\n" + (dialog.source.gatewayChat ? qsTr("The gateway can read a private chat.")
-                              : dialog.invite.anon ? qsTr("Your anonymous key is used, as in that room.")
-                              : qsTr("The other member then learns your node and IP address. Declining sends nothing."))
+                  // sealed: the gateway can't read it; an older app's invite isn't
+                  + (dialog.source.gatewayChat ? (dialog.invite.sealed ? "" : "\n\n" + qsTr("The gateway can read a private chat."))
+                              : "\n\n" + (dialog.invite.anon ? qsTr("Your anonymous key is used, as in that room.")
+                              : qsTr("The other member then learns your node and IP address. Declining sends nothing.")))
         }
     }
     footer: DialogButtonBox {

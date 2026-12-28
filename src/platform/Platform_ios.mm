@@ -8,7 +8,8 @@
 #import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
 
-#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QInputMethodQueryEvent>
 
 #include <atomic>
 #include <memory>
@@ -163,6 +164,17 @@ UIViewController* topController()
     return vc;
 }
 
+/// A text field has the focus: the keyboard is wanted
+bool isTyping()
+{
+    QObject* focus = QGuiApplication::focusObject();
+    if (!focus)
+        return false;
+    QInputMethodQueryEvent query(Qt::ImEnabled);
+    QCoreApplication::sendEvent(focus, &query);
+    return query.value(Qt::ImEnabled).toBool();
+}
+
 /// The system's share sheet for @p item (NSURL, NSString)
 bool showShareSheet(id item)
 {
@@ -231,6 +243,21 @@ void setNotificationHandler(std::function<void(const QString&)> handler)
 void keepScreenOn(bool on)
 {
     UIApplication.sharedApplication.idleTimerDisabled = on;
+}
+
+void hideKeyboard()
+{
+    [UIApplication.sharedApplication sendAction:@selector(resignFirstResponder) to:nil from:nil forEvent:nil];
+    // Qt shifts its view (sublayerTransform) to keep the cursor above the keyboard and follows the
+    // system's keyboard notifications; one missed in the background leaves the shift. After the slide out:
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        UIView* view = topController().view;
+        if (!view || isTyping() || CATransform3DIsIdentity(view.layer.sublayerTransform))
+            return;
+        logInfo(QStringLiteral("keyboard gone, the window was still shifted: put back"));
+        view.layer.sublayerTransform = CATransform3DIdentity;
+        [view setNeedsLayout];
+    });
 }
 
 void scheduleCheck(int minutes)

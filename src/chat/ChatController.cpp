@@ -184,7 +184,7 @@ ChatController::ChatController(QObject* parent)
     : QObject(parent)
     , m_roomRows(new RowModel(QStringLiteral("room"),
                               {QStringLiteral("room"), QStringLiteral("title"), QStringLiteral("about"),
-                               QStringLiteral("nick"), QStringLiteral("closed"), QStringLiteral("moderated"),
+                               QStringLiteral("nick"), QStringLiteral("closed"), QStringLiteral("sealed"), QStringLiteral("moderated"),
                                QStringLiteral("moderator"), QStringLiteral("joined"), QStringLiteral("unread"),
                                QStringLiteral("notAdmitted"), QStringLiteral("keyMissing"), QStringLiteral("banned"),
                                QStringLiteral("memberCount"), QStringLiteral("memberKey"),
@@ -327,7 +327,8 @@ QVariantMap ChatController::invite() const
         return {{QStringLiteral("id"), i.id},
                 {QStringLiteral("room"), i.room},
                 {QStringLiteral("title"), it == m_rooms.cend() || it->title.isEmpty() ? tr("Unnamed room") : it->title},
-                {QStringLiteral("nick"), i.nick}};
+                {QStringLiteral("nick"), i.nick},
+                {QStringLiteral("sealed"), eMule::RoomIdentity::sealedFromGateway(i.link)}};
     }
     return {};
 }
@@ -605,10 +606,10 @@ void ChatController::startPrivateChat(const QString& memberKey)
     const QByteArray peer = *raw;
     const QString nick = shared->nick;
     const QString other = shared->members.value(peer).nick;
-    // a chat with this member exists: no second room
+    // a chat with this member exists: no second room, unless the gateway could read the old one
     QString chat;
     for (auto it = m_rooms.cbegin(); it != m_rooms.cend() && chat.isEmpty(); ++it)
-        if (it->chatPeer == peer && it->chatFrom == from)
+        if (it->chatPeer == peer && it->chatFrom == from && eMule::RoomIdentity::sealedFromGateway(it->link))
             chat = it.key();
     LeafNode::instance().post([this, from, peer, nick, other, chat](ffi::Engine& e, ffi::Now now) {
         const auto invite = [&](const QString& room) {
@@ -629,8 +630,9 @@ void ChatController::startPrivateChat(const QString& memberKey)
         const auto key = ffi::roomMemberKey(key32(rnd.first(32)));
         if (!key)
             return;
+        // was: s = the 32 bytes alone; with 0x02 in front the gateway can't read the posts
         const QString link = QStringLiteral("ed3k:room?key=%1&id=%2&s=%3")
-                                 .arg(base32(bytesOf(*key)), base32(rnd.mid(32, 8)), base32(rnd.last(32)));
+                                 .arg(base32(bytesOf(*key)), base32(rnd.mid(32, 8)), base32('\x02' + rnd.last(32)));
         rnd.fill(0);
         QString why;
         const QString room = holdNew(e, now, link, nick, &why);
@@ -1623,6 +1625,7 @@ QCborMap ChatController::roomRow(const QString& room, const Held& h) const
     row.insert(QStringLiteral("link"), QString(QStringLiteral("ed3k:room?") + RoomFinder::keyOf(h.link)));
     row.insert(QStringLiteral("nick"), h.nick);
     row.insert(QStringLiteral("closed"), h.closed);
+    row.insert(QStringLiteral("sealed"), h.closed || eMule::RoomIdentity::sealedFromGateway(h.link));   // at the gateway
     row.insert(QStringLiteral("moderated"), h.moderated);
     row.insert(QStringLiteral("moderator"), h.mods.contains(h.key));
     QCborArray mods;

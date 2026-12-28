@@ -43,6 +43,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             onCountChanged: Qt.callLater(() => messages.positionViewAtEnd())
+            ChatKeyboard { list: messages; field: input }
 
             delegate: Item {
                 id: message

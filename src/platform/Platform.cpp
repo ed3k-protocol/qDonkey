@@ -166,6 +166,10 @@ void clearMessages(const QString& chat)
         nm.callMethod<void>("cancel", "(I)V", messageId(chat));
 }
 
+void hideKeyboard()
+{
+}
+
 void startLinkTaken()
 {
     QJniObject::callStaticMethod<void>("org/emuleqt/qdonkey/App", "startLinkTaken", "()V");
@@ -300,6 +304,10 @@ void notifyMessage(const QString&, const QString&, const QString&)
 }
 
 void clearMessages(const QString&)
+{
+}
+
+void hideKeyboard()
 {
 }
 

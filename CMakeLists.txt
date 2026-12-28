@@ -171,6 +171,7 @@ qt_add_qml_module(qdonkey
         qml/components/MoreButton.qml
         qml/components/SearchField.qml
         qml/components/MessageField.qml
+        qml/components/ChatKeyboard.qml
         qml/components/RoundAction.qml
         qml/components/SwitchRow.qml
         qml/components/UnreadBadge.qml

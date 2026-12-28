@@ -219,6 +219,8 @@ Traps: a QML property named `onSomething` is taken for a signal handler and stay
 Text in a dialog gets its width from the page, not from the dialog (binding loop).
 Both windows are edge to edge: what must stay clear of the system's bars uses `SafeArea`. Android's keyboard lies over such
 a window, so `Main.qml` pads it by the keyboard's height; iOS moves the window itself.
+Reopened with the keyboard up, iOS could leave a chat shifted off the screen: `ChatKeyboard.qml` (tap or scroll on the
+messages) closes the keyboard and `platform::hideKeyboard()` takes back a shift that stayed.
 
 ## Qt Quick in 2026
 

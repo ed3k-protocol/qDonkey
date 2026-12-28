@@ -23,9 +23,10 @@ Dialog {
         textFormat: Text.PlainText
         text: qsTr("Invite %1 to a private chat? Nobody else in this room can read the invitation.")
                   .arg(dialog.member.nick || (dialog.member.key || "").substring(0, 8))
-              + "\n\n" + (dialog.source.gatewayChat ? qsTr("The gateway can read a private chat.")
-                          : dialog.source.current.key === "Anonymous" ? qsTr("Your anonymous key is used, as in that room.")
-                          : qsTr("When the other member accepts, both of you learn each other's node and IP address."))
+              // was: "The gateway can read a private chat."; a new one it can't
+              + (dialog.source.gatewayChat ? ""
+                          : "\n\n" + (dialog.source.current.key === "Anonymous" ? qsTr("Your anonymous key is used, as in that room.")
+                          : qsTr("When the other member accepts, both of you learn each other's node and IP address.")))
     }
     onAccepted: source.startPrivateChat(member.key)
 }

@@ -38,6 +38,10 @@ void setNotificationHandler(std::function<void(const QString& chat)> handler);
 /// The screen stays on and unlocked (a video plays)
 void keepScreenOn(bool on);
 
+/// iOS: the keyboard goes, whatever Qt thinks of it, and a window left shifted for it comes back.
+/// Elsewhere nothing.
+void hideKeyboard();
+
 /// Closed-app finish check (FinishCheck) about every @p minutes; 0 = off. Android: a
 /// JobScheduler job (any network, kept over reboots), iOS: background app refresh (the system
 /// picks the time), desktop: nothing

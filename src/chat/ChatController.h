@@ -94,9 +94,9 @@ public:
     /// Room members may invite us to a private chat (room.md §2.7); default off
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
     void setPrivateMessages(bool on);
-    /// The invite to ask about: {id, room, title, nick}, {} none
+    /// The invite to ask about: {id, room, title, nick, sealed}, {} none
     [[nodiscard]] QVariantMap invite() const;
-    /// A gateway reads private rooms: the dialogs say so
+    /// Chats go through a gateway: the dialogs say what it reads
     [[nodiscard]] static bool gatewayChat() { return true; }
 
     /// "<node ID hex>@host:port" of a room gateway, host an IP or a DNS name (looked up at every dial); false when malformed. Connects at once.

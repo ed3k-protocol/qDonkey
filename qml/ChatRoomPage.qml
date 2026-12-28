@@ -16,9 +16,9 @@ Page {
     header: PageHeader {
         back: true
         title: Chat.current.title || ""
-        // gateway.md: a closed room's posts stay sealed at the gateway; others it reads
+        // gateway.md: posts of closed and new private rooms stay sealed at the gateway; others it reads
         subtitle: (Chat.current.loading ? qsTr("Loading room data...") : qsTr("%n member(s)", "", Chat.current.memberCount || 0))
-                      + "  ·  " + (Chat.current.closed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
+                      + "  ·  " + (Chat.current.sealed ? qsTr("sealed at the gateway") : qsTr("the gateway can read"))
         onBackClicked: page.StackView.view.pop()
         MoreButton {
             MenuItem { text: qsTr("Members"); onTriggered: members.open() }
@@ -95,6 +95,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             onCountChanged: Qt.callLater(() => posts.positionViewAtEnd())
+            ChatKeyboard { list: posts; field: input }
 
             delegate: Item {
                 id: post
