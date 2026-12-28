@@ -285,7 +285,11 @@ if(IOS)
     qt_add_ios_ffmpeg_libraries(qdonkey)
 endif()
 if(ANDROID)
+    # must grow with every release: 0.1.1 -> 101, 1.2.3 -> 10203
+    math(EXPR _versionCode "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
     set_target_properties(qdonkey PROPERTIES
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE ${_versionCode}
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/platform/android"
         QT_ANDROID_TARGET_SDK_VERSION 36
         QT_ANDROID_COMPILE_SDK_VERSION 36
