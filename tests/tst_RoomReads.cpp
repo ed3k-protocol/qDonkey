@@ -7,6 +7,7 @@
 #include "core/AppFront.h"
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
+#include "core/OwnKeys.h"
 #include "core/RoomReads.h"
 #include "models/RowModel.h"
 
@@ -76,6 +77,7 @@ private slots:
     {
         QSettings().clear();
         RoomReads::instance().reload();
+        OwnKeys::instance().reload();
         AppFront::instance().force(true);
         m_client = std::make_unique<CoreClient>(&m_profiles);
         m_rooms = std::make_unique<RoomsController>(m_client.get());
@@ -133,6 +135,34 @@ private slots:
         QTRY_COMPARE(unread(kTalk), 2);
         QTRY_COMPARE(unread(kClub), 1);
         QCOMPARE(m_rooms->totalUnread(), 3);
+    }
+
+    // own posts written elsewhere under another own identity: no news, also after an app start
+    void otherOwnIdentity()
+    {
+        FakeCore home, away;
+        home.setRooms({room(kTalk, QStringLiteral("me"))});
+        away.setRooms({room(kTalk, QStringLiteral("me2"))});
+        go(home);
+        QTRY_VERIFY(RoomReads::instance().knows(kTalk));
+        go(away);
+        QTRY_VERIFY(OwnKeys::instance().contains(QStringLiteral("me2")));
+        OwnKeys::instance().reload();
+        QSignalSpy arrived(m_rooms.get(), &RoomsController::arrived);
+        QSignalSpy elsewhere(m_rooms.get(), &RoomsController::postElsewhere);
+        AppFront::instance().force(false);
+        away.push(pushOf(kTalk, post(1, 5, QStringLiteral("me"))));
+        away.push(pushOf(kTalk, post(2, 4, QStringLiteral("me2"))));
+        away.push(pushOf(kTalk, post(3, 3)));
+        QTRY_COMPARE(arrived.count(), 1);
+        QCOMPARE(arrived.at(0).at(3).toString(), QStringLiteral("text 3"));
+        QCOMPARE(elsewhere.count(), 1);
+        QCOMPARE(unread(kTalk), 1);
+        // back: the history counts the same
+        away.setPosts(kTalk, {post(1, 5, QStringLiteral("me")), post(2, 4, QStringLiteral("me2")), post(3, 3)});
+        go(home);
+        go(away);
+        QTRY_COMPARE(unread(kTalk), 1);
     }
 
     // an app start in between

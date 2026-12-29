@@ -87,6 +87,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/core/Format.cpp src/core/Format.h
     src/core/Base32.h
     src/core/RoomReads.cpp src/core/RoomReads.h
+    src/core/OwnKeys.cpp src/core/OwnKeys.h
     src/core/FileTypes.cpp src/core/FileTypes.h
     # the core's own rules, Qt Core only: file types, merged search rows
     "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"

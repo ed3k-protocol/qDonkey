@@ -108,7 +108,7 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
 core's rooms, posts in chat-only mode. In front the pages and toasts tell.
 
 - Settings `app/notifyMessages`, `app/notifyText` (both default on). Without the text: "New message", no name.
-- Not told: own messages, edits, muted members, room history (older posts that arrive on a join).
+- Not told: own messages (rooms: by any own member key the phone has seen, `OwnKeys`: every core's and chat-only mode's), edits, muted members, room history (older posts that arrive on a join).
 - A chat's link is its notification id: `qdonkey://chat/<friend|room|gwroom|requests>/<id>`. iOS groups by it
   (`threadIdentifier`), Android shows the last message per chat (channel "Messages", high importance). A tap opens
   the chat, after the login if needed (`Core.chatRequested`). Read = its notifications go.

@@ -4,6 +4,7 @@
 #include "core/AppFront.h"
 #include "core/CoreClient.h"
 #include "core/Format.h"
+#include "core/OwnKeys.h"
 #include "models/RowModel.h"
 
 #include "IpcProtocol.h"
@@ -328,7 +329,8 @@ void RoomsController::onPush(const IpcMessage& msg)
         // §2.8: an own or another's post, edited or taken back: in its place, no news
         const bool changed = post.value(QStringLiteral("edited")).toBool() || post.value(QStringLiteral("retracted")).toBool();
         const QVariantMap r = m_rooms->byKey(room);
-        const bool mine = post.value(QStringLiteral("author")).toString() == r.value(QStringLiteral("memberKey")).toString();
+        // was: this core's key only; own posts from another core or chat-only mode were news
+        const bool mine = OwnKeys::instance().contains(post.value(QStringLiteral("author")).toString());
         const auto tell = [&] {
             if (late || mine || isMuted(r, post))
                 return;
@@ -475,7 +477,7 @@ void RoomsController::countUnread()
             for (const QCborValue& v : r.fieldArray(1)) {
                 const QCborMap m = v.toMap();
                 all.append({m.value(QStringLiteral("id")).toString(), m.value(QStringLiteral("sent")).toInteger()});
-                if (m.value(QStringLiteral("author")).toString() != row.value(QStringLiteral("memberKey")).toString()
+                if (!OwnKeys::instance().contains(m.value(QStringLiteral("author")).toString())
                     && !m.value(QStringLiteral("retracted")).toBool() && !isMuted(row, m))
                     others.append(all.last());
             }
@@ -536,7 +538,10 @@ void RoomsController::applyRooms(const QCborValue& v)
     const QCborMap m = v.toMap();
     m_running = m.value(QStringLiteral("running")).toBool();
     m_starting = m.value(QStringLiteral("starting")).toBool();
-    m_rooms->setRows(m.value(QStringLiteral("rooms")).toArray());
+    const QCborArray rooms = m.value(QStringLiteral("rooms")).toArray();
+    for (const QCborValue& r : rooms)
+        OwnKeys::instance().add(r.toMap().value(QStringLiteral("memberKey")).toString());
+    m_rooms->setRows(rooms);
     m_privateMessages = m.value(QStringLiteral("privateMessages")).toBool();
     applyMembers();
     applyInvites(m.value(QStringLiteral("invites")).toArray());

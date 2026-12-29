@@ -4,6 +4,7 @@
 #include "core/Base32.h"
 #include "core/Format.h"
 #include "core/Log.h"
+#include "core/OwnKeys.h"
 #include "platform/Platform.h"
 #include "utils/RoomIdentity.h"
 
@@ -968,7 +969,9 @@ void ChatController::onGatewayEvent(const void* raw)
                     if (c.value(QStringLiteral("edits")).toString() == id && !changeCounts(*h, c, row))
                         m_postRows->appendRow(c);
             }
-            if (row.value(QStringLiteral("mine")).toBool())
+            // also as another own identity: a core's, or one replaced by an import
+            if (row.value(QStringLiteral("mine")).toBool()
+                || OwnKeys::instance().contains(row.value(QStringLiteral("author")).toString()))
                 return;
             if (!isSeen(hex) && m_unread.add(hex, read))   // not what the gateway sends again
                 updateRoomRow(hex);
@@ -1577,6 +1580,8 @@ void ChatController::updateRoomRow(const QString& room)
     const auto it = m_rooms.constFind(room);
     if (it == m_rooms.cend())
         return;
+    if (!it->key.isEmpty())
+        OwnKeys::instance().add(base32(it->key));
     m_roomRows->mergeRows(QCborArray{roomRow(room, *it)});
     if (room == m_current)
         emit currentChanged();
