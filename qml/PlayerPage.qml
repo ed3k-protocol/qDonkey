@@ -89,6 +89,8 @@ Page {
     }
 
     // the screen stays on and unlocked while it plays
+    // (released at the end, on pause and on error: the phone may lock and suspend the app).
+    // Discarded: release it after ~2 min of buffering too. A stall at a missing part keeps it on
     Binding { target: Display; property: "keepOn"; value: page.playing && !page.failed }
     Component.onDestruction: Display.keepOn = false
 
