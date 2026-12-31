@@ -75,6 +75,7 @@ Page {
         model: Rooms.rooms
         bottomMargin: Theme.barSpace
         delegate: ItemDelegate {
+            id: roomItem
             required property var row
             width: list.width
             contentItem: RowLayout {
@@ -111,7 +112,7 @@ Page {
                 Rooms.open(row.room)
                 page.roomOpened()
             }
-            onPressAndHold: { rowMenu.row = row; rowMenu.popup() }
+            onPressAndHold: { rowMenu.row = row; rowMenu.popup(roomItem, 24, roomItem.height / 2) }
         }
         Menu {
             id: rowMenu

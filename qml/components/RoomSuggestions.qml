@@ -61,7 +61,7 @@ ColumnLayout {
                 Label { text: qsTr("Join"); color: Theme.accent; font.bold: true }
             }
             onClicked: view.joinRequested(entry.modelData.link)
-            onPressAndHold: joinMenu.show(entry.modelData)
+            onPressAndHold: joinMenu.show(entry.modelData, entry)
         }
     }
     RoomJoinMenu {

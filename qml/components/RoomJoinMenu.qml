@@ -9,9 +9,9 @@ Menu {
     signal joinRequested(string link)
     signal joinAsRequested(string link, string title)
 
-    function show(row) {
+    function show(row, item) {
         menu.row = row
-        menu.popup()
+        menu.popup(item, 24, item.height / 2)   // a touch has no cursor to open at
     }
 
     MenuItem { text: qsTr("Join"); onTriggered: menu.joinRequested(menu.row.link) }

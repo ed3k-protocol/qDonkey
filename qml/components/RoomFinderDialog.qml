@@ -129,7 +129,7 @@ Dialog {
                     else
                         dialog.joinRequested(entry.row.link)
                 }
-                onPressAndHold: if (!entry.row.member) joinMenu.show(entry.row)
+                onPressAndHold: if (!entry.row.member) joinMenu.show(entry.row, entry)
             }
             RoomJoinMenu {
                 id: joinMenu
