@@ -26,7 +26,7 @@ const QString kRequests = QStringLiteral("requests");
 /// "nick: text"
 QString lineOf(const QString& nick, const QString& text)
 {
-    return nick.isEmpty() ? text : nick + QStringLiteral(": ") + text;
+    return nick.isEmpty() ? Format::smiled(text) : nick + QStringLiteral(": ") + Format::smiled(text);
 }
 
 } // namespace
@@ -41,7 +41,7 @@ ChatNotices::ChatNotices(FriendsController* friends, RoomsController* rooms, Cha
 {
     if (m_friends) {
         connect(m_friends, &FriendsController::arrived, this,
-                [this](const QString& node, const QString& who, const QString& text) { arrived(kFriend, node, who, text); });
+                [this](const QString& node, const QString& who, const QString& text) { arrived(kFriend, node, who, Format::smiled(text)); });
         connect(m_friends, &FriendsController::requested, this, [this](const QString& who) {
             arrived(kRequests, {}, tr("Friend request"), tr("%1 asks to become your friend").arg(who));
         });

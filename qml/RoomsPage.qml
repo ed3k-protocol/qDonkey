@@ -111,12 +111,19 @@ Page {
                 Rooms.open(row.room)
                 page.roomOpened()
             }
+            onPressAndHold: { rowMenu.row = row; rowMenu.popup() }
+        }
+        Menu {
+            id: rowMenu
+            property var row: ({})
+            MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.ask(rowMenu.row.room, rowMenu.row.title, rowMenu.row.nick || "") }
         }
         footer: RoomSuggestions {
             width: list.width
             visible: Rooms.running
             finder: Rooms.finder
             onJoinRequested: (link) => page.askJoin(link)
+            onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, "")
             onSearchRequested: finderDialog.open()
         }
         ListLoading {
@@ -136,8 +143,16 @@ Page {
         id: finderDialog
         finder: Rooms.finder
         onJoinRequested: (link) => page.askJoin(link)
+        onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, "")
         onOpenRequested: (room) => page.showChat("room", room)
     }
+
+    NickDialog {
+        id: joinAsDialog
+        title: qsTr("Join Room")
+        onChosen: (link, nick) => Rooms.join(link, nick)
+    }
+    NickDialog { id: nickDialog; onChosen: (room, nick) => Rooms.setNick(room, nick) }
 
     Dialog {
         id: joinDialog

@@ -9,6 +9,7 @@ Dialog {
     id: dialog
     required property var finder           // Rooms.finder or Chat.finder
     signal joinRequested(string link)
+    signal joinAsRequested(string link, string title)
     signal openRequested(string room)
 
     parent: Overlay.overlay
@@ -128,6 +129,12 @@ Dialog {
                     else
                         dialog.joinRequested(entry.row.link)
                 }
+                onPressAndHold: if (!entry.row.member) joinMenu.show(entry.row)
+            }
+            RoomJoinMenu {
+                id: joinMenu
+                onJoinRequested: (link) => { dialog.close(); dialog.joinRequested(link) }
+                onJoinAsRequested: (link, title) => { dialog.close(); dialog.joinAsRequested(link, title) }
             }
             ScrollIndicator.vertical: ScrollIndicator {}
         }

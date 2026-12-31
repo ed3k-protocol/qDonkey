@@ -30,6 +30,8 @@ namespace {
 constexpr int kDebounceMs = 400;
 /// one post (room.md §2.5)
 constexpr qsizetype kPostBytes = 4096;
+/// newest posts kept of a closed room
+constexpr int kKeptPosts = 200;
 
 /// @p post is of a member the user muted in @p room
 bool isMuted(const QVariantMap& room, const QCborMap& post)
@@ -82,8 +84,10 @@ RoomsController::RoomsController(CoreClient* client, QObject* parent)
     connect(client, &CoreClient::sessionStarted, this, [this] {
         m_counted.clear();
         const QString core = this->client()->host() + u':' + QString::number(this->client()->port());
-        if (core != std::exchange(m_countedAt, core))
+        if (core != std::exchange(m_countedAt, core)) {
             m_unread.clear();
+            m_kept.clear();
+        }
     });
     connect(client, &CoreClient::resumed, this, [this] {
         m_counted.clear();
@@ -131,9 +135,11 @@ void RoomsController::setReading(bool on)
 
 void RoomsController::open(const QString& room)
 {
+    keepPosts();
     m_current = room;
-    m_posts->clear();
+    // was: cleared, an empty page until the core answered
     m_posts->setLoaded(false);
+    m_posts->setRows(m_kept.value(room));
     applyMembers();
     emit currentChanged();
     emit roomsChanged();
@@ -210,6 +216,7 @@ void RoomsController::leave(const QString& room)
     call(std::move(msg), [this, room](const QCborValue&) {
         if (room == m_current)
             open({});
+        m_kept.remove(room);
         refresh();
     });
 }
@@ -306,7 +313,8 @@ void RoomsController::reload()
 {
     call(IpcMessage(IpcMsgType::GetEd3kRooms), [this](const QCborValue& v) { applyRooms(v); },
          [this] { m_rooms->setLoaded(!m_starting); });
-    if (!m_current.isEmpty() && m_posts->count() == 0)
+    // was: only an empty page; posts shown before a reconnect stayed without what came meanwhile
+    if (!m_current.isEmpty() && (m_posts->count() == 0 || !m_posts->isLoaded()))
         loadPosts();
 }
 
@@ -360,6 +368,7 @@ void RoomsController::onPush(const IpcMessage& msg)
             m_posts->mergeRows(QCborArray{post});
         } else if (room != m_current && changed) {
             m_removedIn.clear();   // the change itself may have been folded
+            m_kept.remove(room);
         } else if (room == m_current) {
             const int n = m_posts->count();
             if (n > 0 && m_posts->get(n - 1).value(QStringLiteral("sent")).toLongLong() > post.value(QStringLiteral("sent")).toInteger())
@@ -386,6 +395,7 @@ void RoomsController::onPush(const IpcMessage& msg)
     }
     case IpcMsgType::PushEd3kRoomPostsRemoved:
         m_removedIn = msg.fieldString(0);
+        m_kept.remove(m_removedIn);
         for (const QCborValue& id : msg.fieldArray(1))
             if (m_unread.remove(msg.fieldString(0), id.toString()))
                 showUnread(msg.fieldString(0));
@@ -457,6 +467,16 @@ void RoomsController::loadPosts()
         if (room == m_current)
             m_posts->setLoaded(true);
     });
+}
+
+void RoomsController::keepPosts()
+{
+    if (m_current.isEmpty())
+        return;
+    QCborArray posts;
+    for (int i = std::max(0, m_posts->count() - kKeptPosts); i < m_posts->count(); ++i)
+        posts.append(QCborMap::fromVariantMap(m_posts->get(i)));
+    m_kept.insert(m_current, posts);
 }
 
 void RoomsController::countUnread()

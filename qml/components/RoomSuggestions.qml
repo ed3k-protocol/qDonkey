@@ -9,6 +9,7 @@ ColumnLayout {
     id: view
     required property var finder           // Rooms.finder or Chat.finder
     signal joinRequested(string link)
+    signal joinAsRequested(string link, string title)
     signal searchRequested()
 
     // the built-in ones come first in the list
@@ -60,7 +61,13 @@ ColumnLayout {
                 Label { text: qsTr("Join"); color: Theme.accent; font.bold: true }
             }
             onClicked: view.joinRequested(entry.modelData.link)
+            onPressAndHold: joinMenu.show(entry.modelData)
         }
+    }
+    RoomJoinMenu {
+        id: joinMenu
+        onJoinRequested: (link) => view.joinRequested(link)
+        onJoinAsRequested: (link, title) => view.joinAsRequested(link, title)
     }
     Button {
         text: qsTr("Search Rooms...")

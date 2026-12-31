@@ -95,6 +95,8 @@ set(QDONKEY_BACKEND_SOURCES
     "${QDONKEY_EMULEQT_DIR}/src/core/utils/SearchMerge.cpp"
     # a member key as link and code
     "${QDONKEY_EMULEQT_DIR}/src/core/utils/RoomIdentity.cpp"
+    # smiley codes, as the desktop reads them
+    "${QDONKEY_EMULEQT_DIR}/src/core/utils/SmileyCodes.cpp"
     # listed and built-in ed3k rooms
     "${QDONKEY_EMULEQT_DIR}/src/ed3k/Ed3kRoomList.cpp"
     src/models/RowModel.cpp src/models/RowModel.h
@@ -215,6 +217,8 @@ qt_add_qml_module(qdonkey
         qml/components/OpenElsewhere.qml
         qml/components/RoomFinderDialog.qml
         qml/components/RoomSuggestions.qml
+        qml/components/RoomJoinMenu.qml
+        qml/components/NickDialog.qml
 )
 # network icons: eMuleQt resources/icons (ClientCompatible, ClientEd3k, Kad, Torrent, Usenet, Hoster, Web) as PNG
 qt_add_resources(qdonkey "qdonkey_nets" PREFIX "/nets" BASE "resources/nets"
@@ -339,6 +343,7 @@ if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     # type filter and merged search rows (the core's rules)
     qt_add_executable(tst_FileLists tests/tst_FileLists.cpp src/core/FileTypes.cpp src/core/FileTypes.h
         src/core/Format.cpp src/core/Format.h
+        "${QDONKEY_EMULEQT_DIR}/src/core/utils/SmileyCodes.cpp"
         src/models/RowModel.cpp src/models/RowModel.h
         "${QDONKEY_EMULEQT_DIR}/src/core/utils/FileTypeNames.cpp"
         "${QDONKEY_EMULEQT_DIR}/src/core/utils/CandidateName.cpp"

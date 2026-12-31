@@ -1,5 +1,7 @@
 #include "core/Format.h"
 
+#include "utils/SmileyCodes.h"
+
 #include <QDateTime>
 #include <QFontDatabase>
 #include <QLocale>
@@ -70,8 +72,15 @@ QString Format::cut(QString text, qsizetype maxBytes)
     return text;
 }
 
-QString Format::marked(const QString& text, const QString& needle, bool current)
+QString Format::smiled(const QString& text)
 {
+    return eMule::SmileyCodes::toEmoji(text);
+}
+
+QString Format::marked(const QString& typed, const QString& needle, bool current)
+{
+    const QString shown = smiled(typed);
+    const QString& text = shown.contains(needle, Qt::CaseInsensitive) ? shown : typed;
     if (needle.isEmpty() || !text.contains(needle, Qt::CaseInsensitive))
         return {};
     // black on both reads in light and dark, own bubbles too

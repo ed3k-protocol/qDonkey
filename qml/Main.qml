@@ -41,6 +41,26 @@ ApplicationWindow {
     // a tapped message notification whose core is not there yet
     property var pendingChat: null
     property string lastCore: ""
+    // the chat open when the app ended, until its core is there: {core, kind, id}
+    property var savedChat: ({})
+    property bool viewRestored: false
+
+    // the system ends the app in the background: the next start shows the same tab and chat
+    Component.onCompleted: {
+        savedChat = Settings.lastChat()
+        bar.currentIndex = Math.max(0, Math.min(Settings.lastTab(), bar.tabs.length - 1))
+        viewRestored = true
+    }
+    function saveView() {
+        if (!viewRestored)
+            return
+        let chat = savedChat
+        if (roomsStack.depth > 1) {
+            const id = Rooms.currentRoom || Friends.currentNode || ""
+            chat = id === "" ? {} : { core: lastCore, kind: Rooms.currentRoom ? "room" : "friend", id: id }
+        }
+        Settings.saveView(bar.currentIndex, chat)
+    }
 
     // a page asks the window to open a file: player, viewer or hand-off
     function openFile(id, name, size, identified) {
@@ -115,6 +135,10 @@ ApplicationWindow {
             window.lastCore = core
             const chat = window.pendingChat
             window.pendingChat = null
+            const saved = window.savedChat
+            window.savedChat = {}
+            if (!chat && saved.id && saved.core === core)
+                Qt.callLater(() => { if (roomsStack.depth === 1) roomsPage.showChat(saved.kind, saved.id) })   // under its tab
             if (chat)
                 Qt.callLater(() => window.openChat(chat.kind, chat.id))   // the lists were asked for first
         }
@@ -147,7 +171,7 @@ ApplicationWindow {
         target: Rooms
         function onPostElsewhere(roomTitle, nick, text) {
             // one-pass fill: chained .arg would eat "%2"/"%3" typed in nick or title
-            const vals = [nick, roomTitle, text]
+            const vals = [nick, roomTitle, Fmt.smiled(text)]
             if (tabs.currentIndex !== 2)
                 toast.show(qsTr("%1 in %2: %3").replace(/%([1-3])/g, (m, n) => vals[n - 1]))
         }
@@ -157,7 +181,7 @@ ApplicationWindow {
     Connections {
         target: Friends
         function onMessageElsewhere(who, text) {
-            const vals = [who, text]
+            const vals = [who, Fmt.smiled(text)]
             toast.show(qsTr("%1: %2").replace(/%([12])/g, (m, n) => vals[n - 1]))
         }
         function onNotice(text) { toast.show(text) }
@@ -267,7 +291,7 @@ ApplicationWindow {
         target: Chat
         function onNotice(text) { toast.show(text) }
         function onArrived(room, title, nick, text) {
-            const vals = [nick, title, text]
+            const vals = [nick, title, Fmt.smiled(text)]
             if (room !== Chat.currentRoom)
                 toast.show(qsTr("%1 in %2: %3").replace(/%([1-3])/g, (m, n) => vals[n - 1]))
         }
@@ -291,6 +315,7 @@ ApplicationWindow {
         }
         StackView {
             id: roomsStack
+            onDepthChanged: window.saveView()
             initialItem: RoomsPage {
                 id: roomsPage
                 onRoomOpened: roomsStack.push(Qt.resolvedUrl("RoomPage.qml"))
@@ -335,6 +360,7 @@ ApplicationWindow {
     QtObject {
         id: bar
         property int currentIndex: 0
+        onCurrentIndexChanged: window.saveView()
         readonly property bool shown: window.inSession && !window.immersive && window.atRoot
         readonly property var tabs: [
             { icon: "transfers", text: qsTr("Transfers"), badge: 0 },

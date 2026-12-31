@@ -147,6 +147,8 @@ private slots:
         QTRY_VERIFY(RoomReads::instance().knows(kTalk));
         go(away);
         QTRY_VERIFY(OwnKeys::instance().contains(QStringLiteral("me2")));
+        // a push before this answer: the fake's history lacks the post, a core's has it
+        QTRY_COMPARE(away.postsAsked(), 1);
         OwnKeys::instance().reload();
         QSignalSpy arrived(m_rooms.get(), &RoomsController::arrived);
         QSignalSpy elsewhere(m_rooms.get(), &RoomsController::postElsewhere);
@@ -212,6 +214,39 @@ private slots:
         QTRY_COMPARE(m_rooms->totalUnread(), 1);
         AppFront::instance().force(true);
         QCOMPARE(m_rooms->totalUnread(), 0);
+    }
+
+    // the posts of the last look are there at once, and again after a reconnect
+    void reopenedRoomShowsItsPosts()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me")), room(kClub, QStringLiteral("me"))});
+        core.setPosts(kTalk, {post(1, 50), post(2, 40)});
+        go(core);
+        QTRY_COMPARE(m_rooms->rooms()->count(), 2);
+        m_rooms->open(kTalk);
+        QCOMPARE(m_rooms->posts()->count(), 0);
+        QTRY_VERIFY(m_rooms->posts()->isLoaded());
+        QCOMPARE(m_rooms->posts()->count(), 2);
+        m_rooms->open({});
+        QCOMPARE(m_rooms->posts()->count(), 0);
+        core.setPosts(kTalk, {post(1, 50), post(2, 40), post(3, 30)});
+        m_rooms->open(kTalk);
+        QCOMPARE(m_rooms->posts()->count(), 2);
+        QVERIFY(!m_rooms->posts()->isLoaded());
+        QTRY_COMPARE(m_rooms->posts()->count(), 3);
+        QVERIFY(m_rooms->posts()->isLoaded());
+
+        core.setPosts(kTalk, {post(1, 50), post(2, 40), post(3, 30), post(4, 20)});
+        m_client->connectTo(QStringLiteral("127.0.0.1"), core.port(), QString());
+        QCOMPARE(m_rooms->posts()->count(), 3);
+        QTRY_COMPARE_WITH_TIMEOUT(m_rooms->posts()->count(), 4, 5000);
+        m_rooms->open(kClub);
+        QCOMPARE(m_rooms->posts()->count(), 0);
+        m_rooms->leave(kTalk);
+        QTest::qWait(200);
+        m_rooms->open(kTalk);
+        QCOMPARE(m_rooms->posts()->count(), 0);
     }
 
     // many posts, a wrong clock: bounded, and the clock hides nothing

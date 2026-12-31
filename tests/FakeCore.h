@@ -49,6 +49,8 @@ public:
         m_posts.insert(room, posts);
         m_oldPosts = old;
     }
+    /// GetEd3kRoomPosts answered so far
+    [[nodiscard]] int postsAsked() const { return m_postsAsked; }
     /// StatStream / ReadStream: @p held bytes of it are there
     void setFile(const QByteArray& bytes, qint64 held)
     {
@@ -97,6 +99,7 @@ private:
                             {QStringLiteral("data"), m_file.first(m_held).mid(at, msg.fieldInt(2))}};
         }
         else if (msg.type() == eMule::Ipc::IpcMsgType::GetEd3kRoomPosts) {
+            ++m_postsAsked;
             QCborArray posts;
             for (const QCborValue& p : m_posts.value(msg.fieldString(0)))
                 if (m_oldPosts || p.toMap().value(QStringLiteral("sent")).toInteger() >= msg.fieldInt(1))
@@ -112,6 +115,7 @@ private:
     QCborMap m_web;
     QHash<QString, QCborArray> m_posts;
     bool m_oldPosts = false;
+    int m_postsAsked = 0;
     QByteArray m_file;
     qint64 m_held = 0;
     qint64 m_player = 0;

@@ -90,7 +90,7 @@ Page {
                         }
                         Label {
                             visible: text.length > 0 && found.text.length === 0
-                            text: message.row.retracted ? qsTr("Message deleted") : message.row.text
+                            text: message.row.retracted ? qsTr("Message deleted") : Fmt.smiled(message.row.text || "")
                             font.italic: message.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap

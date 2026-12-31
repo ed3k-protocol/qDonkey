@@ -114,6 +114,8 @@ protected:
 
 private:
     void loadPosts();
+    /// Remembers the open room's posts: shown at once when it is opened again
+    void keepPosts();
     /// Asks for the posts of rooms not counted yet in this session: what came while the phone was away
     void countUnread();
     /// The open room's posts are read, if the user sees them
@@ -143,6 +145,7 @@ private:
     UnreadPosts m_unread;
     QSet<QString> m_counted;   ///< rooms countUnread() has asked for
     QString m_countedAt;       ///< the core m_unread is of
+    QHash<QString, QCborArray> m_kept;   ///< keepPosts(), by room; memory only
     bool m_reading = true;
     QTimer m_reloadDebounce;
     QTimer m_reloadPosts;   ///< a post that sorts in: the open room's posts again

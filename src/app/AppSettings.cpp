@@ -23,6 +23,8 @@ const QString kRoomMedia = QStringLiteral("app/roomMedia");
 const QString kNotifyClosed = QStringLiteral("app/notifyClosed");
 const QString kNotifyMessages = QStringLiteral("app/notifyMessages");
 const QString kNotifyText = QStringLiteral("app/notifyText");
+const QString kLastTab = QStringLiteral("view/tab");
+const QString kLastChat = QStringLiteral("view/chat");
 constexpr int kCheckMinutes = 30;      ///< closed-app look; Android runs a job at most every 15
 
 } // namespace
@@ -110,6 +112,23 @@ void AppSettings::setRoomMedia(bool on)
     save();
     emit changed();
     emit savingChanged();   // roomMediaAuto
+}
+
+int AppSettings::lastTab() const
+{
+    return QSettings().value(kLastTab, 0).toInt();
+}
+
+QVariantMap AppSettings::lastChat() const
+{
+    return QSettings().value(kLastChat).toMap();
+}
+
+void AppSettings::saveView(int tab, const QVariantMap& chat)
+{
+    QSettings s;
+    s.setValue(kLastTab, tab);
+    s.setValue(kLastChat, chat);
 }
 
 int AppSettings::pollMs(int baseMs) const

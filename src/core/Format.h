@@ -29,8 +29,11 @@ public:
     Q_INVOKABLE static QString time(double unixTime);
     /// @p text cut at a character to @p maxBytes of UTF-8
     [[nodiscard]] static QString cut(QString text, qsizetype maxBytes);
+    /// @p text with the desktop's smiley codes (":-D") as emoji; plain text stays plain text
+    Q_INVOKABLE static QString smiled(const QString& text);
     /// @p text as rich text with every @p needle marked, for Text.RichText: the text itself is
     /// escaped, so a peer's words are never markup. "" when it is not in there.
+    /// Smileys as in smiled(), unless @p needle is only in the text as typed.
     Q_INVOKABLE static QString marked(const QString& text, const QString& needle, bool current);
     /// The system's fixed-width font family (logs, .nfo)
     Q_INVOKABLE static QString monoFont();

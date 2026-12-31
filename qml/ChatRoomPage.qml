@@ -23,7 +23,7 @@ Page {
         MoreButton {
             MenuItem { text: qsTr("Find..."); onTriggered: finder.open() }
             MenuItem { text: qsTr("Members"); onTriggered: members.open() }
-            MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.open() }
+            MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.ask(Chat.currentRoom, Chat.current.title || "", Chat.current.nick || "") }
             MenuItem { text: qsTr("Copy My Member Key"); onTriggered: page.copyKey() }
             MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(Chat.currentRoom, Chat.current.title || "") }
             MenuItem { text: qsTr("Paste Admit Code..."); onTriggered: admitDialog.open() }
@@ -90,13 +90,6 @@ Page {
             background: Rectangle { color: "#40ffa500" }
         }
 
-        RoomLoading {
-            large: false
-            visible: Chat.current.loading === true && posts.count > 0
-            Layout.fillWidth: true
-            Layout.margins: 8
-        }
-
         ListView {
             id: posts
             clip: true
@@ -106,6 +99,10 @@ Page {
             Layout.fillHeight: true
             // not away from a message just found
             onCountChanged: if (!finder.active) Qt.callLater(posts.scrollToEnd)
+            // the loading line comes and goes below: the last post stays in view
+            property bool following: true
+            onMovementEnded: following = atYEnd
+            onHeightChanged: if (following) Qt.callLater(posts.scrollToEnd)
             function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
             ChatKeyboard { list: posts; field: finder.active ? finder.field : input }
 
@@ -140,7 +137,7 @@ Page {
                         Label {
                             visible: (post.row.replyTo || "").length > 0
                             readonly property var target: Chat.posts.revision >= 0 ? Chat.posts.byKey(post.row.replyTo || "") : ({})
-                            text: "↩ " + (target.retracted ? qsTr("Message deleted") : target.text || qsTr("earlier post"))
+                            text: "↩ " + (target.retracted ? qsTr("Message deleted") : Fmt.smiled(target.text || "") || qsTr("earlier post"))
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             opacity: 0.6
@@ -157,7 +154,7 @@ Page {
                         }
                         Label {
                             visible: text.length > 0 && found.text.length === 0
-                            text: post.row.retracted ? qsTr("Message deleted") : post.row.text
+                            text: post.row.retracted ? qsTr("Message deleted") : Fmt.smiled(post.row.text || "")
                             font.italic: post.row.retracted === true
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
@@ -188,6 +185,13 @@ Page {
                 hint: qsTr("Long-press a post to reply, or to edit or delete your own.")
             }
             ScrollIndicator.vertical: ScrollIndicator {}
+        }
+
+        RoomLoading {
+            large: false
+            visible: Chat.current.loading === true && posts.count > 0
+            Layout.fillWidth: true
+            Layout.margins: 8
         }
 
         RowLayout {
@@ -298,15 +302,7 @@ Page {
         onAccepted: Chat.importAdmit(admitField.text)
     }
 
-    Dialog {
-        id: nickDialog
-        anchors.centerIn: parent
-        title: qsTr("Nick in This Room")
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        onAboutToShow: nickField.text = Chat.current.nick || ""
-        TextField { id: nickField; width: Math.min(290, page.width - 100) }
-        onAccepted: Chat.setRoomNick(Chat.currentRoom, nickField.text)
-    }
+    NickDialog { id: nickDialog; onChosen: (room, nick) => Chat.setRoomNick(room, nick) }
 
     Dialog {
         id: leaveDialog

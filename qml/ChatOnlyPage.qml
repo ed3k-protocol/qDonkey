@@ -28,6 +28,7 @@ Page {
         id: finderDialog
         finder: Chat.finder
         onJoinRequested: (link) => page.askJoin(link)
+        onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, Chat.nick)
         onOpenRequested: (room) => page.showRoom(room)
     }
 
@@ -274,11 +275,13 @@ Page {
                         id: rowMenu
                         property var row: ({})
                         MenuItem { text: qsTr("Export Identity..."); onTriggered: exportDialog.ask(rowMenu.row.room, rowMenu.row.title) }
+                        MenuItem { text: qsTr("Change Nick..."); onTriggered: roomNickDialog.ask(rowMenu.row.room, rowMenu.row.title, rowMenu.row.nick || "") }
                     }
                     footer: RoomSuggestions {
                         width: list.width
                         finder: Chat.finder
                         onJoinRequested: (link) => page.askJoin(link)
+                        onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, Chat.nick)
                         onSearchRequested: finderDialog.open()
                     }
                     ScrollIndicator.vertical: ScrollIndicator {}
@@ -286,6 +289,13 @@ Page {
             }
         }
     }
+
+    NickDialog {
+        id: joinAsDialog
+        title: qsTr("Join Room")
+        onChosen: (link, nick) => Chat.join(link, nick)
+    }
+    NickDialog { id: roomNickDialog; onChosen: (room, nick) => Chat.setRoomNick(room, nick) }
 
     Dialog {
         id: joinDialog

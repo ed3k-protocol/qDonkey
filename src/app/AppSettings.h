@@ -9,6 +9,7 @@
 
 #include <QObject>
 #include <QTimer>
+#include <QVariantMap>
 #include <QtQmlIntegration/qqmlintegration.h>
 
 namespace qdonkey {
@@ -58,6 +59,12 @@ public:
     [[nodiscard]] bool roomMedia() const { return m_roomMedia; }
     void setRoomMedia(bool on);
     [[nodiscard]] bool roomMediaAuto() const { return m_roomMedia && !saving(); }
+
+    /// Where the user was, for the next start: the system ends the app in the background.
+    /// @p chat of saveView: {core, kind, id}, {} none
+    Q_INVOKABLE int lastTab() const;
+    Q_INVOKABLE QVariantMap lastChat() const;
+    Q_INVOKABLE void saveView(int tab, const QVariantMap& chat);
 
     /// Polling interval for @p baseMs under the current mode
     [[nodiscard]] int pollMs(int baseMs) const;

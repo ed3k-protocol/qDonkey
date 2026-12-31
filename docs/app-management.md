@@ -42,6 +42,16 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
   `ed3kJoined` + `ed3kNets` of eD2K files, torrents and other jobs. Same on the desktop.
 - **Room loading:** a room without its info (row `loading`, `RoomFinder::fillRoom`) shows the name from
   the link or the built-in list, a spinner and "Loading room data...".
+- **Reopened room:** the posts of the last look show at once (`RoomsController::keepPosts`, newest 200 a
+  room, memory only: posts of private rooms are not written to the phone), a loading line below them until
+  the core answered. The same after a reconnect.
+- **Nick per room:** long press on a room not joined yet (Rooms to join, room search) > Join with Name...; on a joined
+  room > Change Nick..., also in the room's own menu (`NickDialog.qml`). Desktop: right click in "Find rooms (ed3k)" and
+  "Rooms (ed3k)" > Join with name...; Change nick... there, on the room's tab and on the own name in the member list.
+- **Smileys:** eMuleQt `src/core/utils/SmileyCodes` holds the codes and where they count, for both apps. The desktop
+  draws its icons, the phone the nearest emoji (`Fmt.smiled`). The text is sent and kept as typed.
+- **Same view after a restart:** the system ends the app in the background; tab and open chat are saved
+  (`AppSettings::saveView`, `view/*`) and shown again; the chat once the same core is connected.
 - **Search order** (2026-12-26): by sources, most first; size, name, order found, either way
   (`SearchController::sortRows`), kept. A merged row counts the sources of all its networks. `RowModel::setRows`
   moves the fewest rows, so a list that reorders while results come stays cheap; at the top it stays at the top.

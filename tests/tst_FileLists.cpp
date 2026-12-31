@@ -6,6 +6,7 @@
 
 #include "models/RowModel.h"
 #include "utils/SearchMerge.h"
+#include "utils/SmileyCodes.h"
 
 #include <QStringEncoder>
 #include <QSignalSpy>
@@ -144,6 +145,23 @@ private slots:
         QVERIFY(!html.contains(QStringLiteral("<img")));
         QVERIFY(html.contains(QStringLiteral("&amp;")));
         QCOMPARE(html.count(QStringLiteral("<span")), 3);
+    }
+
+    // the desktop's smiley codes as emoji, by the same rules
+    void smileys()
+    {
+        QCOMPARE(Format::smiled(QStringLiteral("hi :-D")), QStringLiteral("hi 😄"));
+        QCOMPARE(Format::smiled(QStringLiteral("LOL\n:\u2019( >_>")), QStringLiteral("😄\n😢 😒"));
+        for (const char* same : {"a:/b", "hi:)", ":)x", "http://x/a", "<b>&</b>", ""})
+            QCOMPARE(Format::smiled(QString::fromUtf8(same)), QString::fromUtf8(same));
+        // every code the desktop draws has its emoji
+        for (const auto& c : eMule::SmileyCodes::all()) {
+            const QString code = QString::fromLatin1(c.code);
+            QVERIFY2(Format::smiled(code) != code, c.code);
+        }
+        // found next to a smiley, and the code itself as typed
+        QVERIFY(Format::marked(QStringLiteral("hello :-D"), QStringLiteral("hello"), false).contains(QStringLiteral("😄")));
+        QVERIFY(Format::marked(QStringLiteral("hello :-D"), QStringLiteral(":-D"), false).contains(QStringLiteral(":-D</span>")));
     }
 
     void merge()

@@ -41,7 +41,7 @@ Item {
                         }
                         Label {
                             visible: text.length > 0
-                            text: request.row.text || ""
+                            text: Fmt.smiled(request.row.text || "")
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap
                             opacity: 0.7
