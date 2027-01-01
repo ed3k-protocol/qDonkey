@@ -8,6 +8,7 @@
 #include "utils/RoomIdentity.h"
 #include "app/ChatNotices.h"
 #include "chat/ChatController.h"
+#include "core/RoomHistory.h"
 #include "core/AppFront.h"
 #include "core/Base32.h"
 #include "core/Log.h"
@@ -542,6 +543,19 @@ private slots:
         QVERIFY(again.posts()->get(0).value(QStringLiteral("mine")).toBool());
         QTRY_COMPARE_WITH_TIMEOUT(again.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("hello again"), 5000);
         QCOMPARE(again.posts()->count(), 1);
+        // one seen at a core meanwhile shows here too, in its place
+        again.setReading(false);
+        RoomHistory::instance().merge(room, {QCborMap{{QStringLiteral("id"), QString(32, u'c')},
+                                                      {QStringLiteral("author"), QStringLiteral("other")},
+                                                      {QStringLiteral("text"), QStringLiteral("at home")},
+                                                      {QStringLiteral("sent"), QDateTime::currentSecsSinceEpoch() - 3600}}});
+        again.setReading(true);
+        QCOMPARE(again.posts()->count(), 2);
+        QCOMPARE(again.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("at home"));
+        RoomHistory::instance().remove(room, {QString(32, u'c')});
+        again.open(room);
+        // the gateway's posts are kept for a core
+        QTRY_COMPARE_WITH_TIMEOUT(RoomHistory::instance().posts(room).size(), 1, 5000);
         // taken back: for good
         const QString id = again.posts()->get(0).value(QStringLiteral("id")).toString();
         again.retract(id);

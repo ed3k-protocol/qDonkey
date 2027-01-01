@@ -8,16 +8,19 @@
 #include "core/CoreClient.h"
 #include "core/CoreProfiles.h"
 #include "core/OwnKeys.h"
+#include "core/RoomHistory.h"
 #include "core/RoomReads.h"
 #include "models/RowModel.h"
 
 #include <QDateTime>
+#include <QFile>
 #include <QScopeGuard>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 
+#include <algorithm>
 #include <memory>
 
 using namespace qdonkey;
@@ -78,6 +81,7 @@ private slots:
         QSettings().clear();
         RoomReads::instance().reload();
         OwnKeys::instance().reload();
+        RoomHistory::instance().reload(true);
         AppFront::instance().force(true);
         m_client = std::make_unique<CoreClient>(&m_profiles);
         m_rooms = std::make_unique<RoomsController>(m_client.get());
@@ -225,7 +229,6 @@ private slots:
         go(core);
         QTRY_COMPARE(m_rooms->rooms()->count(), 2);
         m_rooms->open(kTalk);
-        QCOMPARE(m_rooms->posts()->count(), 0);
         QTRY_VERIFY(m_rooms->posts()->isLoaded());
         QCOMPARE(m_rooms->posts()->count(), 2);
         m_rooms->open({});
@@ -247,6 +250,82 @@ private slots:
         QTest::qWait(200);
         m_rooms->open(kTalk);
         QCOMPARE(m_rooms->posts()->count(), 0);
+    }
+
+    // another core that lacks them, an app restart: the posts stay, what is new comes on top
+    void postsStayOverCoresAndRestarts()
+    {
+        FakeCore home, away;
+        QCborMap file = post(1, 60);
+        file.insert(QStringLiteral("media"), QCborMap{{QStringLiteral("name"), QStringLiteral("a.png")}});
+        home.setRooms({room(kTalk, QStringLiteral("me"))});
+        home.setPosts(kTalk, {file, post(2, 50, QStringLiteral("me"))});
+        away.setRooms({room(kTalk, QStringLiteral("me"))});
+        away.setPosts(kTalk, {post(3, 40)});
+        go(away);
+        m_rooms->open(kTalk);
+        QTRY_COMPARE(order(), QStringLiteral("3"));
+        // the room stays open, never empty in between
+        int fewest = 1;
+        const auto watch = connect(m_rooms->posts(), &RowModel::countChanged, this,
+                                   [&] { fewest = std::min(fewest, m_rooms->posts()->count()); });
+        m_client->connectTo(QStringLiteral("127.0.0.1"), home.port(), QString());
+        QCOMPARE(order(), QStringLiteral("3"));
+        QTRY_COMPARE_WITH_TIMEOUT(order(), QStringLiteral("1 2 3"), 5000);
+        QCOMPARE(fewest, 1);
+        disconnect(watch);
+        // a gateway has the post without its file
+        RoomHistory::instance().merge(kTalk, {post(1, 60), post(4, 30)});
+        // gone at home: older than the room's history here
+        RoomHistory::instance().merge(kTalk, {post(5, 25 * 3600)});
+
+        cleanup();
+        RoomHistory::instance().reload();
+        m_client = std::make_unique<CoreClient>(&m_profiles);
+        m_rooms = std::make_unique<RoomsController>(m_client.get());
+        m_rooms->open(kTalk);
+        QCOMPARE(order(), QStringLiteral("1 2 3 4"));   // no core yet
+        QVERIFY(!m_rooms->posts()->isLoaded());
+        QCOMPARE(m_rooms->posts()->get(0).value(QStringLiteral("media")).toMap().value(QStringLiteral("name")).toString(),
+                 QStringLiteral("a.png"));
+        // its node waits: the rooms of last time
+        home.set(false, true);
+        go(home);
+        QTRY_VERIFY(m_rooms->isStarting());
+        QCOMPARE(m_rooms->rooms()->count(), 1);
+        QCOMPARE(m_rooms->current().value(QStringLiteral("memberKey")).toString(), QStringLiteral("me"));
+        QVERIFY(!m_rooms->rooms()->isLoaded());
+        QCOMPARE(order(), QStringLiteral("1 2 3 4"));
+        // banned: gone for good
+        IpcMessage gone(IpcMsgType::PushEd3kRoomPostsRemoved, 0);
+        gone.append(kTalk);
+        gone.append(QCborArray{idOf(3)});
+        home.push(gone);
+        QTRY_COMPARE(order(), QStringLiteral("1 2 4"));
+        m_rooms->open({});
+        RoomHistory::instance().reload();
+        m_rooms->open(kTalk);
+        QCOMPARE(order(), QStringLiteral("1 2 4"));
+    }
+
+    // on disk: no plain text, and a damaged file is none
+    void historyIsSealed()
+    {
+        RoomHistory& history = RoomHistory::instance();
+        history.merge(kTalk, {post(1, 60)});
+        history.reload();
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/rooms/") + kTalk
+                + QStringLiteral(".dat"));
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        QByteArray all = f.readAll();
+        QVERIFY(!all.contains("text 1"));
+        QCOMPARE(history.posts(kTalk).size(), 1);
+        all.back() = char(all.back() ^ 1);
+        f.seek(0);
+        f.write(all);
+        f.close();
+        history.reload();
+        QCOMPARE(history.posts(kTalk).size(), 0);
     }
 
     // the core lists posts as they came: shown in the order of sent, also one that comes late

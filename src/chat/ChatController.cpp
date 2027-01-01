@@ -5,6 +5,7 @@
 #include "core/Format.h"
 #include "core/Log.h"
 #include "core/OwnKeys.h"
+#include "core/RoomHistory.h"
 #include "models/PostOrder.h"
 #include "platform/Platform.h"
 #include "utils/RoomIdentity.h"
@@ -58,6 +59,8 @@ constexpr int kSlowSendMs = 4000;
 /// a frozen app's socket is dead (as CoreClient)
 constexpr qint64 kFrozenMs = 25'000;
 constexpr int kSortInMs = 150;
+/// edits come after their posts at a start: kept once both are in
+constexpr int kKeepMs = 1500;
 /// puzzle tries per call: progress and cancel between them (64 MiB Argon2id each)
 constexpr std::uint64_t kPuzzleChunk = 4;
 
@@ -226,10 +229,10 @@ ChatController::ChatController(QObject* parent)
     connect(&m_slowSend, &QTimer::timeout, this, &ChatController::onSlowSend);
     m_sortIn.setSingleShot(true);
     m_sortIn.setInterval(kSortInMs);
-    connect(&m_sortIn, &QTimer::timeout, this, [this] {
-        if (const auto it = m_rooms.constFind(m_current); it != m_rooms.cend())
-            m_postRows->setRows(shownPosts(*it));
-    });
+    connect(&m_sortIn, &QTimer::timeout, this, &ChatController::showPosts);
+    m_keep.setSingleShot(true);
+    m_keep.setInterval(kKeepMs);
+    connect(&m_keep, &QTimer::timeout, this, &ChatController::keepPosts);
 #ifdef QDONKEY_HAVE_PACKMULE
     loadRooms();
     LeafNode& leaf = LeafNode::instance();
@@ -240,8 +243,12 @@ ChatController::ChatController(QObject* parent)
         connect(app, &QGuiApplication::applicationStateChanged, this, &ChatController::onAppStateChanged);
     // the open room is read when the user sees it again
     connect(&AppFront::instance(), &AppFront::changed, this, [this](bool front) {
-        if (front)
+        if (front) {
             readShown();
+        } else {
+            keepPosts();
+            RoomHistory::instance().save();
+        }
     });
     // read here, or in the same room at a core
     connect(&RoomReads::instance(), &RoomReads::changed, this, [this](const QString& room) {
@@ -251,6 +258,8 @@ ChatController::ChatController(QObject* parent)
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this] {
         if (m_started)
             saveState();
+        keepPosts();
+        RoomHistory::instance().save();
     });
 #endif
 }
@@ -312,6 +321,8 @@ void ChatController::setReading(bool on)
         return;
     m_reading = on;
     emit readingChanged();
+    if (on)
+        showPosts();   // what came through a core meanwhile
     if (on)
         readShown();
 }
@@ -531,6 +542,8 @@ void ChatController::leave(const QString& room)
     LeafNode::instance().post([r](ffi::Engine& e, ffi::Now now) { (void)e.gwRelease(now, ffi::Room{r}); });
 #endif
     m_rooms.remove(room);
+    m_toKeep.remove(room);
+    RoomHistory::instance().forget(room);
     m_unsent.remove(room);   // the engine drops them with the room
     if (m_invites.removeIf([&](const Invite& i) { return i.room == room; }) > 0)
         emit inviteChanged();
@@ -556,11 +569,7 @@ void ChatController::open(const QString& room)
 {
     m_current = m_rooms.contains(room) ? room : QString();
     m_sortIn.stop();
-    QCborArray rows;
-    if (auto it = m_rooms.find(m_current); it != m_rooms.end()) {
-        rows = shownPosts(*it);
-    }
-    m_postRows->setRows(rows);
+    showPosts();
     readShown();
     applyMembers();
     emit currentChanged();
@@ -1004,6 +1013,8 @@ void ChatController::onGatewayEvent(const void* raw)
             if (!h->postIds.contains(id))
                 return;   // older than all that is kept
             m_stateDirty = true;
+            m_toKeep.insert(hex);
+            m_keep.start();
             const RoomReads::Post read{id, qint64(p.sent)};
             if (isSeen(hex))
                 RoomReads::instance().markRead(hex, {read});
@@ -1016,7 +1027,11 @@ void ChatController::onGatewayEvent(const void* raw)
             }
             if (hiddenChange(*h, row))
                 return;   // its target isn't held
-            if (hex == m_current && late) {
+            // also older than one a core had
+            const int shown = hex == m_current ? m_postRows->count() : 0;
+            const bool known = shown > 0 && m_postRows->indexOf(id) >= 0;
+            if (hex == m_current && !known
+                && (late || (shown > 0 && postOrder(QCborMap::fromVariantMap(m_postRows->get(shown - 1))) > postOrder(row)))) {
                 m_sortIn.start();
             } else if (hex == m_current) {
                 m_postRows->appendRow(shownPost(*h, row));
@@ -1039,15 +1054,18 @@ void ChatController::onGatewayEvent(const void* raw)
             auto [hex, h] = held(r.room);
             if (!h)
                 return;
+            QSet<QString> gone;
             for (const auto& pid : r.ids) {
                 const QString id = hexOf(pid);
+                gone.insert(id);
                 h->postIds.remove(id);
                 if (m_unread.remove(hex, id))
                     updateRoomRow(hex);
                 h->posts.removeIf([&id](const QCborMap& m) { return m.value(QStringLiteral("id")).toString() == id; });
             }
+            RoomHistory::instance().remove(hex, gone);
             if (hex == m_current)
-                m_postRows->setRows(shownPosts(*h));
+                showPosts();
             m_stateDirty = true;
         },
         [&](const ffi::event::RoomPresence& p) {
@@ -1104,7 +1122,7 @@ void ChatController::onGatewayEvent(const void* raw)
             readEditLimits(hex);
             if (hex == m_current) {
                 applyMembers();
-                m_postRows->setRows(shownPosts(*h));   // a moderator's retractions count by `mods` (§2.8)
+                showPosts();   // a moderator's retractions count by `mods` (§2.8)
             }
         },
         [&](const ffi::event::RoomGeneration& g) {
@@ -1572,6 +1590,11 @@ void ChatController::changePost(const QString& post, const std::optional<QString
             && (p.value(QStringLiteral("mine")).toBool()
                 || (!text && mayRetract(h, base32(h.key), p.value(QStringLiteral("author")).toString()))))
             sent = quint64(p.value(QStringLiteral("sent")).toInteger());
+    // one shown from RoomHistory
+    if (const QVariantMap row = m_postRows->byKey(post); sent == 0 && !h.postIds.contains(post)
+        && (row.value(QStringLiteral("mine")).toBool()
+            || (!text && mayRetract(h, base32(h.key), row.value(QStringLiteral("author")).toString()))))
+        sent = row.value(QStringLiteral("sent")).toULongLong();
     // the change comes back as RoomPost (gateway key)
     LeafNode::instance().post([this, r = bytes16(m_current), target = bytes16(post), text, sent](ffi::Engine& e, ffi::Now now) {
         const QByteArray utf8 = text.value_or(QString()).toUtf8();
@@ -1598,7 +1621,7 @@ void ChatController::readEditLimits(const QString& room)
         it->retractSecs = l->retractSecs;
         updateRoomRow(room);
         if (room == m_current)
-            m_postRows->setRows(shownPosts(*it));
+            showPosts();
     });
 #else
     Q_UNUSED(room)
@@ -1690,6 +1713,46 @@ QCborArray ChatController::shownPosts(const Held& h)
         }
     }
     return rows;
+}
+
+void ChatController::showPosts()
+{
+    const auto it = m_rooms.constFind(m_current);
+    if (it == m_rooms.cend()) {
+        m_postRows->setRows({});
+        return;
+    }
+    QList<QCborMap> rows;
+    const QString me = base32(it->key);
+    for (const QCborValue& v : RoomHistory::instance().posts(m_current)) {
+        QCborMap p = v.toMap();
+        if (it->postIds.contains(p.value(QStringLiteral("id")).toString()))
+            continue;
+        p.insert(QStringLiteral("mine"), p.value(QStringLiteral("author")).toString() == me);
+        rows.append(p);
+    }
+    for (const QCborValue& v : shownPosts(*it))
+        rows.append(v.toMap());
+    std::ranges::stable_sort(rows, {}, postOrder);
+    QCborArray sorted;
+    for (const QCborMap& p : std::as_const(rows))
+        sorted.append(p);
+    m_postRows->setRows(sorted);
+}
+
+void ChatController::keepPosts()
+{
+    m_keep.stop();
+    for (const QString& room : std::exchange(m_toKeep, {})) {
+        const auto it = m_rooms.constFind(room);
+        if (it == m_rooms.cend())
+            continue;
+        QCborArray posts;
+        for (const QCborValue& v : shownPosts(*it))
+            if (!v.toMap().contains(QStringLiteral("edits")))   // one that doesn't count may yet
+                posts.append(v);
+        RoomHistory::instance().merge(room, posts);
+    }
 }
 
 void ChatController::updateRoomRow(const QString& room)

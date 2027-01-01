@@ -171,8 +171,12 @@ Page {
                 anchors.centerIn: parent
                 width: Math.min(290, page.width - 100) - 48
             }
+            ListLoading {
+                visible: posts.count === 0 && Chat.current.loading !== true && Chat.state !== Chat.Ready
+                text: Chat.stateText
+            }
             EmptyState {
-                visible: posts.count === 0 && Chat.current.loading !== true
+                visible: posts.count === 0 && Chat.current.loading !== true && Chat.state === Chat.Ready
                 title: qsTr("No posts yet")
                 hint: qsTr("Long-press a post to reply, or to edit or delete your own.")
             }
@@ -181,7 +185,9 @@ Page {
 
         RoomLoading {
             large: false
-            visible: Chat.current.loading === true && posts.count > 0
+            // kept posts stay up; the news is on its way
+            visible: posts.count > 0 && (Chat.current.loading === true || Chat.state !== Chat.Ready)
+            text: Chat.state !== Chat.Ready ? Chat.stateText : qsTr("Loading room data...")
             Layout.fillWidth: true
             Layout.margins: 8
         }

@@ -44,6 +44,8 @@ ApplicationWindow {
     // the chat open when the app ended, until its core is there: {core, kind, id}
     property var savedChat: ({})
     property bool viewRestored: false
+    // the room on screen in chat-only mode or at the last core: open again once this core lists it
+    property string carriedRoom: ""
 
     // the system ends the app in the background: the next start shows the same tab and chat
     Component.onCompleted: {
@@ -128,19 +130,48 @@ ApplicationWindow {
         function onSessionStarted() {
             // another core: a page over a list shows something of the last one
             const core = Core.host + ":" + Core.port
-            if (window.lastCore !== "" && window.lastCore !== core)
+            if (window.lastCore !== "" && window.lastCore !== core) {
+                // was: a room closed too; it is the same at every core that lists it
+                window.carriedRoom = roomsStack.depth > 1 ? Rooms.currentRoom : ""
                 for (const stack of tabs.children)
                     if (stack instanceof StackView && stack.depth > 1)
-                        stack.pop(null, StackView.Immediate)
+                        stack.pop(stack === roomsStack && window.carriedRoom !== "" ? stack.get(1) : null, StackView.Immediate)
+            }
             window.lastCore = core
+            if (chatOnly.roomOnScreen !== "") {
+                window.carriedRoom = chatOnly.roomOnScreen
+                window.savedChat = {}   // the newer one
+            }
+            chatOnly.roomOnScreen = ""
             const chat = window.pendingChat
             window.pendingChat = null
             const saved = window.savedChat
             window.savedChat = {}
             if (!chat && saved.id && saved.core === core)
                 Qt.callLater(() => { if (roomsStack.depth === 1) roomsPage.showChat(saved.kind, saved.id) })   // under its tab
-            if (chat)
+            if (chat) {
+                window.carriedRoom = ""
                 Qt.callLater(() => window.openChat(chat.kind, chat.id))   // the lists were asked for first
+            }
+        }
+    }
+    Connections {
+        target: Rooms.rooms
+        function onLoadedChanged() {
+            if (!Rooms.rooms.loaded || window.carriedRoom === "")
+                return
+            const room = window.carriedRoom
+            window.carriedRoom = ""
+            const listed = Rooms.rooms.indexOf(room) >= 0
+            const open = roomsStack.depth > 1 && Rooms.currentRoom === room
+            if (listed === open)
+                return
+            if (listed || open)
+                roomsStack.pop(null, StackView.Immediate)
+            if (listed) {
+                bar.currentIndex = 2
+                roomsPage.showChat("room", room)
+            }
         }
     }
     Connections {
@@ -244,6 +275,9 @@ ApplicationWindow {
         z: 3
         // chat-only mode used last (started in main) and no core: straight to the rooms
         visible: Chat.state !== Chat.Off && !window.inSession
+        // the room shown there when a core took over
+        property string roomOnScreen: ""
+        onVisibleChanged: roomOnScreen = visible ? "" : Chat.currentRoom
         onCloseRequested: visible = false
         onImportRequested: identities.ask()
     }

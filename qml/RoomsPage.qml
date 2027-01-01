@@ -119,13 +119,25 @@ Page {
             property var row: ({})
             MenuItem { text: qsTr("Change Nick..."); onTriggered: nickDialog.ask(rowMenu.row.room, rowMenu.row.title, rowMenu.row.nick || "") }
         }
-        footer: RoomSuggestions {
+        footer: ColumnLayout {
             width: list.width
-            visible: Rooms.running
-            finder: Rooms.finder
-            onJoinRequested: (link) => page.askJoin(link)
-            onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, "")
-            onSearchRequested: finderDialog.open()
+            spacing: 0
+            // the rooms of the last look, until the core answers
+            RoomLoading {
+                large: false
+                visible: list.count > 0 && !Rooms.rooms.loaded
+                text: Rooms.starting ? qsTr("The ed3k node is starting...") : qsTr("Loading rooms...")
+                Layout.fillWidth: true
+                Layout.margins: 16
+            }
+            RoomSuggestions {
+                visible: Rooms.running
+                finder: Rooms.finder
+                onJoinRequested: (link) => page.askJoin(link)
+                onJoinAsRequested: (link, title) => joinAsDialog.ask(link, title, "")
+                onSearchRequested: finderDialog.open()
+                Layout.fillWidth: true
+            }
         }
         ListLoading {
             visible: list.count === 0 && !Rooms.rooms.loaded

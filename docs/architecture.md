@@ -210,6 +210,11 @@ picks the style, `main.cpp` imports its plugin). A phone build holds only its ow
 - Unread posts of rooms (`core/RoomReads`): what was read is kept on the phone by room and post id, the same at every core
   and at a chat-only gateway. On login each room's posts since the mark are asked for (`GetEd3kRoomPosts` `since`) and
   counted; a room new to the phone starts read. Only a room on screen is read (`reading`).
+- Posts of rooms (`core/RoomHistory`): kept on the phone by room and post id, one history for every core and the chat-only
+  gateway, over app restarts. A chat shows them at once and loads what is new below them. Nothing is dropped because a core
+  lacks it; a ban, leaving the room, or the room's own history window (room.md §4.3, 24 h to 30 days) drops posts. Files
+  `rooms/<room>.dat` and each core's room list, sealed with a key from the secret store; builds without packmule keep them in
+  memory only. A room on screen stays open when the app changes from the gateway to a core that lists it (`carriedRoom`).
   The name shows in the status strip too; empty = the default name.
 - Icons: `image://icons/<name>` (`IconProvider`): SF Symbols on iOS, else Material Symbols from `resources/icons`
   (Apache 2.0). New icon: a line in `kIcons` + the SVG.

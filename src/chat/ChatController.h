@@ -238,6 +238,10 @@ private:
     /// @p post with its changes
     [[nodiscard]] static QCborMap shownPost(const Held& h, const QCborMap& post);
     [[nodiscard]] static QCborArray shownPosts(const Held& h);
+    /// The open room's list: its posts, and those a core or an earlier run had (RoomHistory)
+    void showPosts();
+    /// Posts of m_toKeep into RoomHistory
+    void keepPosts();
     void updateRoomRow(const QString& room);
     /// The open room is on screen, the user sees it
     [[nodiscard]] bool isSeen(const QString& room) const;
@@ -275,6 +279,8 @@ private:
     QTimer m_slowSend;
     bool m_wasAway = false;         ///< the app was suspended since it was last active
     bool m_slowTwice = false;       ///< no answer, but the socket is alive
+    QSet<QString> m_toKeep;         ///< rooms with posts RoomHistory lacks
+    QTimer m_keep;
     QTimer m_sortIn;                ///< late posts of the open room, shown in one go
     int m_lookup = -1;   ///< running QHostInfo lookup of the gateway's name
     QTimer m_saveTimer;
