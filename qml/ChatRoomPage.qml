@@ -90,21 +90,13 @@ Page {
             background: Rectangle { color: "#40ffa500" }
         }
 
-        ListView {
+        ChatList {
             id: posts
-            clip: true
             model: Chat.posts
-            spacing: 6
+            finding: finder.active
+            field: finder.active ? finder.field : input
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // not away from a message just found
-            onCountChanged: if (!finder.active) Qt.callLater(posts.scrollToEnd)
-            // the loading line comes and goes below: the last post stays in view
-            property bool following: true
-            onMovementEnded: following = atYEnd
-            onHeightChanged: if (following) Qt.callLater(posts.scrollToEnd)
-            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
-            ChatKeyboard { list: posts; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: post
@@ -194,6 +186,11 @@ Page {
             Layout.margins: 8
         }
 
+        SendingLine {
+            sending: Chat.sending
+            what: Chat.state === Chat.Ready ? qsTr("Sending message...") : qsTr("Waiting for the gateway to send...")
+        }
+
         RowLayout {
             visible: page.replyTo.length > 0
             Layout.fillWidth: true
@@ -213,7 +210,8 @@ Page {
                 Layout.maximumHeight: 120
                 onSubmitted: send()
                 function send() {
-                    if (text.trim().length === 0)
+                    // the return key too: refused, the text was gone
+                    if (!sendButton.enabled)
                         return
                     Chat.send(text, page.replyTo)
                     text = ""
@@ -221,11 +219,13 @@ Page {
                 }
             }
             RoundAction {
+                id: sendButton
                 text: qsTr("Send")
                 icon.source: Theme.icon("send")
                 filled: true
                 Layout.alignment: Qt.AlignBottom
-                enabled: input.text.trim().length > 0 && Chat.state === Chat.Ready
+                // was: only while connected; it waits for the gateway now
+                enabled: input.text.trim().length > 0 && Chat.state !== Chat.Off
                          && Chat.current.notAdmitted !== true && Chat.current.banned !== true
                 onClicked: input.send()
             }
@@ -239,6 +239,13 @@ Page {
             page.replyTo = row.id
             page.replyNick = row.nick || ""
             input.forceActiveFocus()
+        }
+    }
+    Connections {
+        target: Chat
+        function onSendRefused(room, text, replyTo) {
+            if (room === Chat.currentRoom && input.text.length === 0)
+                input.text = text
         }
     }
     PrivateChatDialog { id: privateChatDialog; source: Chat }
@@ -291,7 +298,7 @@ Page {
         onAboutToShow: admitField.clear()
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: admitField
                 placeholderText: "ed3k-admit:..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText

@@ -5,6 +5,7 @@
 #include "core/Format.h"
 #include "core/Log.h"
 #include "core/OwnKeys.h"
+#include "models/PostOrder.h"
 #include "platform/Platform.h"
 #include "utils/RoomIdentity.h"
 
@@ -53,6 +54,10 @@ constexpr qsizetype kMaxDeclined = 256;
 constexpr int kSaveEveryMs = 5 * 60 * 1000;
 constexpr int kBackoffFirstMs = 5'000;
 constexpr int kBackoffMaxMs = 5 * 60 * 1000;
+constexpr int kSlowSendMs = 4000;
+/// a frozen app's socket is dead (as CoreClient)
+constexpr qint64 kFrozenMs = 25'000;
+constexpr int kSortInMs = 150;
 /// puzzle tries per call: progress and cancel between them (64 MiB Argon2id each)
 constexpr std::uint64_t kPuzzleChunk = 4;
 
@@ -215,6 +220,15 @@ ChatController::ChatController(QObject* parent)
     connect(&m_saveTimer, &QTimer::timeout, this, [this] {
         if (m_stateDirty)
             saveState();
+    });
+    m_slowSend.setSingleShot(true);
+    m_slowSend.setInterval(kSlowSendMs);
+    connect(&m_slowSend, &QTimer::timeout, this, &ChatController::onSlowSend);
+    m_sortIn.setSingleShot(true);
+    m_sortIn.setInterval(kSortInMs);
+    connect(&m_sortIn, &QTimer::timeout, this, [this] {
+        if (const auto it = m_rooms.constFind(m_current); it != m_rooms.cend())
+            m_postRows->setRows(shownPosts(*it));
     });
 #ifdef QDONKEY_HAVE_PACKMULE
     loadRooms();
@@ -517,6 +531,7 @@ void ChatController::leave(const QString& room)
     LeafNode::instance().post([r](ffi::Engine& e, ffi::Now now) { (void)e.gwRelease(now, ffi::Room{r}); });
 #endif
     m_rooms.remove(room);
+    m_unsent.remove(room);   // the engine drops them with the room
     if (m_invites.removeIf([&](const Invite& i) { return i.room == room; }) > 0)
         emit inviteChanged();
     m_roomRows->removeKey(room);
@@ -540,6 +555,7 @@ void ChatController::setRoomNick(const QString& room, const QString& nick)
 void ChatController::open(const QString& room)
 {
     m_current = m_rooms.contains(room) ? room : QString();
+    m_sortIn.stop();
     QCborArray rows;
     if (auto it = m_rooms.find(m_current); it != m_rooms.end()) {
         rows = shownPosts(*it);
@@ -548,6 +564,9 @@ void ChatController::open(const QString& room)
     readShown();
     applyMembers();
     emit currentChanged();
+    emit sendingChanged();
+    if (!m_current.isEmpty())
+        readUnsent(m_current);
 }
 
 void ChatController::send(const QString& text, const QString& replyTo, bool withoutInfo)
@@ -557,6 +576,11 @@ void ChatController::send(const QString& text, const QString& replyTo, bool with
     auto it = m_rooms.find(m_current);
     if (t.isEmpty() || it == m_rooms.end())
         return;
+    if (!LeafNode::instance().isRunning() && !LeafNode::instance().start()) {
+        emit sendRefused(m_current, t, replyTo);
+        emit notice(tr("Not sent: %1").arg(tr("no ed3k node on this phone")));
+        return;
+    }
     std::optional<ffi::PostId> reply;
     if (const QByteArray raw = QByteArray::fromHex(replyTo.toLatin1()); raw.size() == 16) {
         ffi::PostId id{};
@@ -566,16 +590,20 @@ void ChatController::send(const QString& text, const QString& replyTo, bool with
     std::array<std::uint8_t, 16> r{};
     const QByteArray raw = QByteArray::fromHex(m_current.toLatin1());
     std::copy_n(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::min<qsizetype>(raw.size(), 16), r.begin());
-    // the post comes back as RoomPost (gateway key)
+    // the post comes back as RoomPost (gateway key) at once, GwPosted when the gateway took it
     LeafNode::instance().post([this, r, hex = m_current, t, utf8 = t.toUtf8(), reply, replyTo, withoutInfo](ffi::Engine& e, ffi::Now now) {
         if (withoutInfo && e.gwPostWithoutInfo(now, ffi::Room{r}))
             m_stateDirty = true;
-        if (auto ok = e.gwPost(now, ffi::Room{r}, viewOf(utf8), reply); ok)
-            return;
-        else if (m_state == State::Ready && e.gwWaitsInfo(now, ffi::Room{r}).value_or(false))
+        if (auto ok = e.gwPost(now, ffi::Room{r}, viewOf(utf8), reply); ok) {
+            m_stateDirty = true;
+            readUnsent(hex);
+        } else if (e.gwWaitsInfo(now, ffi::Room{r}).value_or(false)) {
             emit askWithoutInfo(hex, t, replyTo);
-        else
+        } else {
+            // was: the text was gone
+            emit sendRefused(hex, t, replyTo);
             emit notice(tr("Not sent: %1").arg(errorText(ok.error())));
+        }
     });
 #else
     Q_UNUSED(text)
@@ -861,6 +889,14 @@ void ChatController::onEvent(const void* raw)
             m_roomsMax = int(r.roomsMax);
             logInfo(QStringLiteral("chat: gateway ready, %1 rooms, %2 posts/min").arg(r.roomsMax).arg(r.rate));
             setState(State::Ready);
+            // what waited goes out now
+            for (auto it = m_rooms.cbegin(); it != m_rooms.cend(); ++it)
+                readUnsent(it.key());
+        },
+        [this](const ffi::event::GwPosted& p) {
+            m_stateDirty = true;
+            m_slowTwice = false;
+            readUnsent(hexOf(p.room.bytes));
         },
         [this](const ffi::event::GwPuzzle& p) { solvePuzzle(bytesOf(p.gateway.bytes), p.epoch, p.bits); },
         [this](const ffi::event::GwRefused& r) {
@@ -870,6 +906,16 @@ void ChatController::onEvent(const void* raw)
                 if (auto it = m_rooms.find(room); it != m_rooms.end()) {
                     if (r.code == ED3K_GW_DENIED)
                         it->notAdmitted = true;
+                    if (r.post) {
+                        // the engine takes it out of the room; its text back
+                        const auto p = std::ranges::find(it->posts, hexOf(*r.post), [](const QCborMap& m) {
+                            return m.value(QStringLiteral("id")).toString();
+                        });
+                        if (p != it->posts.end() && !p->contains(QStringLiteral("edits")))
+                            emit sendRefused(room, p->value(QStringLiteral("text")).toString(),
+                                             p->value(QStringLiteral("replyTo")).toString());
+                        readUnsent(room);
+                    }
                     updateRoomRow(room);
                     emit notice(tr("%1: %2").arg(it->title.isEmpty() ? tr("Room") : it->title, gwCodeText(r.code)));
                     return;
@@ -941,7 +987,13 @@ void ChatController::onGatewayEvent(const void* raw)
                 row.insert(QStringLiteral("edits"), hexOf(*p.edits));
                 row.insert(QStringLiteral("retract"), p.retract);
             }
-            h->posts.append(row);
+            // was: appended as it came; one that came late stood below newer ones
+            auto at = h->posts.end();
+            while (at != h->posts.begin()
+                   && postOrder(*std::prev(at)) > postOrder(row))
+                --at;
+            const bool late = at != h->posts.end();
+            h->posts.insert(at, row);
             h->postIds.insert(id);
             while (h->posts.size() > kPostsKept) {
                 const QCborMap gone = h->posts.takeFirst();
@@ -949,6 +1001,8 @@ void ChatController::onGatewayEvent(const void* raw)
                 // its changes go with it, they would show as posts
                 h->posts.removeIf([&](const QCborMap& c) { return changeCounts(*h, c, gone); });
             }
+            if (!h->postIds.contains(id))
+                return;   // older than all that is kept
             m_stateDirty = true;
             const RoomReads::Post read{id, qint64(p.sent)};
             if (isSeen(hex))
@@ -962,7 +1016,9 @@ void ChatController::onGatewayEvent(const void* raw)
             }
             if (hiddenChange(*h, row))
                 return;   // its target isn't held
-            if (hex == m_current) {
+            if (hex == m_current && late) {
+                m_sortIn.start();
+            } else if (hex == m_current) {
                 m_postRows->appendRow(shownPost(*h, row));
                 // changes that came before it: those that don't count show now
                 for (const QCborMap& c : std::as_const(h->posts))
@@ -1156,10 +1212,22 @@ void ChatController::answeredInvite(const Invite& inv, bool declined)
 
 void ChatController::onAppStateChanged(Qt::ApplicationState state)
 {
+    if (state == Qt::ApplicationSuspended)
+        m_wasAway = true;
     if (!m_started || m_state == State::Off)
         return;
     if (state == Qt::ApplicationActive) {
+        const bool away = std::exchange(m_wasAway, false);
+        // the link died while the app was frozen, its socket with it
+        // was: "connected" and silent until QUIC gave up
+#ifdef QDONKEY_HAVE_PACKMULE
+        if (away && m_state == State::Ready && LeafNode::instance().quietMs() > kFrozenMs) {
+            renewLink();
+            return;
+        }
+#endif
         // the leaf slept with the app: up again, then the gateway (holds renewed, since follows)
+        Q_UNUSED(away)
         start();
     } else if (m_stateDirty) {
         saveState();   // before the system may end the app
@@ -1188,6 +1256,7 @@ bool ChatController::hold(const QString& room, Held& h)
             logWarning(QStringLiteral("chat: room %1 not held (error %2)").arg(room.left(8)).arg(int(r.error())));
             emit notice(tr("A room was not held: %1").arg(errorText(r.error())));
         }
+        readUnsent(room);   // of before an app restart
     });
     return true;
 #else
@@ -1268,6 +1337,54 @@ void ChatController::scheduleReconnect()
         return;   // the next foreground connects
     m_backoffMs = std::clamp(m_backoffMs * 2, kBackoffFirstMs, kBackoffMaxMs);
     m_reconnect.start(m_backoffMs);
+}
+
+void ChatController::renewLink()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    logInfo(QStringLiteral("chat: nothing heard from the gateway, connecting anew"));
+    LeafNode::instance().suspend();
+    m_reconnect.stop();
+    connectGateway();   // starts the leaf
+#endif
+}
+
+void ChatController::readUnsent(const QString& room)
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    LeafNode::instance().post([this, room](ffi::Engine& e, ffi::Now now) {
+        const int n = int(e.gwUnsent(now, ffi::Room{bytes16(room)}).value_or(0));
+        if (n > 0 && !m_slowSend.isActive())
+            m_slowSend.start();
+        if (n == m_unsent.value(room))
+            return;
+        if (n > 0)
+            m_unsent.insert(room, n);
+        else
+            m_unsent.remove(room);
+        if (room == m_current)
+            emit sendingChanged();
+    });
+#else
+    Q_UNUSED(room)
+#endif
+}
+
+void ChatController::onSlowSend()
+{
+#ifdef QDONKEY_HAVE_PACKMULE
+    if (m_unsent.isEmpty() || m_state != State::Ready) {   // else the next GwReady sends them
+        m_slowTwice = false;
+        return;
+    }
+    if (LeafNode::instance().quietMs() >= kSlowSendMs - 500) {
+        m_slowTwice = false;
+        renewLink();
+    } else if (std::exchange(m_slowTwice, !m_slowTwice)) {
+        connectGateway();   // the socket is alive, the exchange isn't
+    }
+    m_slowSend.start();
+#endif
 }
 
 void ChatController::solvePuzzle(const QByteArray& gateway, quint32 epoch, quint32 bits)

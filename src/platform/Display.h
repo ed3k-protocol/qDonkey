@@ -30,6 +30,7 @@ public:
     }
 
     Q_INVOKABLE void hideKeyboard() const { platform::hideKeyboard(); }
+    Q_INVOKABLE void reopenEditMenu() const { platform::reopenEditMenu(); }
 
 signals:
     void keepOnChanged();

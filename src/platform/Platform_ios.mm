@@ -9,7 +9,9 @@
 #import <UserNotifications/UserNotifications.h>
 
 #include <QGuiApplication>
+#include <QInputMethod>
 #include <QInputMethodQueryEvent>
+#include <QWindow>
 
 #include <atomic>
 #include <memory>
@@ -258,6 +260,26 @@ void hideKeyboard()
         view.layer.sublayerTransform = CATransform3DIdentity;
         [view setNeedsLayout];
     });
+}
+
+void reopenEditMenu()
+{
+    // deprecated, but what Qt 6.12 shows its menu with
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    [UIMenuController.sharedMenuController hideMenu];
+    // Qt reopens it only when it catches the menu closing; after the fade out:
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        UIMenuController* menu = UIMenuController.sharedMenuController;
+        QWindow* window = QGuiApplication::focusWindow();
+        if (menu.menuVisible || !window
+            || QInputMethod::queryFocusObject(Qt::ImCurrentSelection, QVariant()).toString().isEmpty())
+            return;
+        const QInputMethod* im = QGuiApplication::inputMethod();
+        [menu showMenuFromView:(__bridge UIView*)reinterpret_cast<void*>(window->winId())
+                          rect:im->cursorRectangle().united(im->anchorRectangle()).toCGRect()];
+    });
+#pragma clang diagnostic pop
 }
 
 void scheduleCheck(int minutes)

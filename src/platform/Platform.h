@@ -41,6 +41,9 @@ void keepScreenOn(bool on);
 /// iOS: the keyboard goes, whatever Qt thinks of it, and a window left shifted for it comes back.
 /// Elsewhere nothing.
 void hideKeyboard();
+/// iOS: closes the Paste/Select menu over a text field and opens the Cut/Copy one for the text selected
+/// right after this call. Elsewhere nothing.
+void reopenEditMenu();
 
 /// Closed-app finish check (FinishCheck) about every @p minutes; 0 = off. Android: a
 /// JobScheduler job (any network, kept over reboots), iOS: background app refresh (the system

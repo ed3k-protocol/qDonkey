@@ -45,6 +45,16 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
 - **Reopened room:** the posts of the last look show at once (`RoomsController::keepPosts`, newest 200 a
   room, memory only: posts of private rooms are not written to the phone), a loading line below them until
   the core answered. The same after a reconnect.
+  `loadPosts`: first those since the newest shown one (or 6 h), then all, once per login however many ask;
+  sorted by `postOrder` (arrival; one that came late by `sent`, which lies up to 5 min behind). `CoreClient::probe` waits on while data comes in: the
+  ping's answer queues behind a long list.
+- **Sending:** a room post stays in `RoomOutbox` (memory only) until the core took it. After a dropped link it goes
+  out again, unless the room shows it already. "Sending message..." below the chat after 0.3 s (`SendingLine.qml`,
+  friends too); a refused one puts its text back. No answer in 4 s: the link is checked.
+  Chat-only: packmule keeps the signed post until the gateway answered (`GwPosted`, `GwRefused`), also in
+  `chat-rooms.dat`, and sends the same item again at each connect (`gwUnsent` drives the line). It can be written while
+  the gateway is away. Refused: out of the room again, its text back. No answer in 4 s: a new socket when nothing came in, else
+  the exchange anew. The kept posts of a room show at its hold, before the gateway answers.
 - **Nick per room:** long press on a room not joined yet (Rooms to join, room search) > Join with Name...; on a joined
   room > Change Nick..., also in the room's own menu (`NickDialog.qml`). Desktop: right click in "Find rooms (ed3k)" and
   "Rooms (ed3k)" > Join with name...; Change nick... there, on the room's tab and on the own name in the member list.

@@ -164,14 +164,14 @@ Page {
         width: Math.min(page.width - 32, 420)
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: linkField
                 placeholderText: "ed3k:room?..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
                 Layout.fillWidth: true
             }
             Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
-            TextField { id: joinNick; placeholderText: qsTr("Your nick in this room"); Layout.fillWidth: true }
+            InputField { id: joinNick; placeholderText: qsTr("Your nick in this room"); Layout.fillWidth: true }
         }
         onAccepted: Rooms.join(linkField.text, joinNick.text)
     }
@@ -184,9 +184,9 @@ Page {
         width: Math.min(page.width - 32, 420)
         ColumnLayout {
             anchors.fill: parent
-            TextField { id: titleField; placeholderText: qsTr("Title"); Layout.fillWidth: true }
-            TextField { id: aboutField; placeholderText: qsTr("About (optional)"); Layout.fillWidth: true }
-            TextField { id: nickField; placeholderText: qsTr("Your nick"); Layout.fillWidth: true }
+            InputField { id: titleField; placeholderText: qsTr("Title"); Layout.fillWidth: true }
+            InputField { id: aboutField; placeholderText: qsTr("About (optional)"); Layout.fillWidth: true }
+            InputField { id: nickField; placeholderText: qsTr("Your nick"); Layout.fillWidth: true }
             ComboBox {
                 id: kind
                 Layout.fillWidth: true

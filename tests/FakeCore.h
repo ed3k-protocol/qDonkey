@@ -51,6 +51,12 @@ public:
     }
     /// GetEd3kRoomPosts answered so far
     [[nodiscard]] int postsAsked() const { return m_postsAsked; }
+    /// PostEd3kRoom requests; muted: taken without an answer
+    [[nodiscard]] QStringList sent() const { return m_sent; }
+    void muteSends(bool on) { m_muteSends = on; }
+    /// PostEd3kRoom fails with this, "" not
+    void refuseSends(const QString& why) { m_refuse = why; }
+    void dropLink() { m_conn->abort(); }
     /// StatStream / ReadStream: @p held bytes of it are there
     void setFile(const QByteArray& bytes, qint64 held)
     {
@@ -81,6 +87,13 @@ private:
             ok.append(false);
             ok.append(m_version);
             m_conn->sendMessage(ok);
+            return;
+        }
+        if (msg.type() == eMule::Ipc::IpcMsgType::PostEd3kRoom) {
+            m_sent.append(msg.fieldString(1));
+            if (!m_muteSends)
+                m_conn->sendMessage(eMule::Ipc::IpcMessage::makeResult(msg.seqId(), m_refuse.isEmpty(),
+                    m_refuse.isEmpty() ? QCborValue(QCborArray{}) : QCborValue(m_refuse)));
             return;
         }
         QCborValue data = m_state;   // the ed3k lists: no rows
@@ -116,6 +129,9 @@ private:
     QHash<QString, QCborArray> m_posts;
     bool m_oldPosts = false;
     int m_postsAsked = 0;
+    QStringList m_sent;
+    QString m_refuse;
+    bool m_muteSends = false;
     QByteArray m_file;
     qint64 m_held = 0;
     qint64 m_player = 0;

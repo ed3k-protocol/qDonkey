@@ -385,7 +385,7 @@ Page {
         width: Math.min(page.width - 32, 420)
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: linkField
                 placeholderText: "ed3k:file?..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly

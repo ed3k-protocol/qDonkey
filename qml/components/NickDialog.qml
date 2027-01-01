@@ -35,7 +35,7 @@ Dialog {
             opacity: 0.7
             Layout.fillWidth: true
         }
-        TextField {
+        InputField {
             id: nickField
             placeholderText: qsTr("Your nick in this room")
             maximumLength: 64

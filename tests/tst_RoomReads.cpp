@@ -249,6 +249,109 @@ private slots:
         QCOMPARE(m_rooms->posts()->count(), 0);
     }
 
+    // the core lists posts as they came: shown in the order of sent, also one that comes late
+    void postsInOrder()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        core.setPosts(kTalk, {post(3, 30), post(1, 50), post(4, 20), post(2, 40)});
+        go(core);
+        m_rooms->open(kTalk);
+        QTRY_VERIFY(m_rooms->posts()->isLoaded());
+        QCOMPARE(order(), QStringLiteral("1 2 3 4"));
+        core.push(pushOf(kTalk, post(6, 5)));
+        core.push(pushOf(kTalk, post(5, 10)));
+        QTRY_COMPARE(order(), QStringLiteral("1 2 3 4 5 6"));
+        // `sent` lies up to 299 s behind: one taken now is the newest
+        QCborMap own = post(7, 290);
+        own.insert(QStringLiteral("at"), QDateTime::currentSecsSinceEpoch());
+        core.push(pushOf(kTalk, own));
+        QTRY_COMPARE(order(), QStringLiteral("1 2 3 4 5 6 7"));
+    }
+
+    // one whole list per login, however many ask
+    void postsAskedOnce()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        core.setPosts(kTalk, {post(1, 50)});
+        go(core);
+        QTRY_VERIFY(RoomReads::instance().knows(kTalk));
+        const int before = core.postsAsked();
+        m_rooms->open(kTalk);
+        m_rooms->refresh();
+        m_rooms->refresh();
+        QTRY_VERIFY(m_rooms->posts()->isLoaded());
+        QTest::qWait(100);
+        QCOMPARE(core.postsAsked() - before, 2);   // the recent ones, then all
+    }
+
+    // the link drops before the answer: sent again, but not what the core has
+    void sendsSurviveADrop()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        const QCborMap old{{QStringLiteral("id"), idOf(1)}, {QStringLiteral("author"), QStringLiteral("me")},
+                           {QStringLiteral("text"), QStringLiteral("taken")},
+                           {QStringLiteral("sent"), QDateTime::currentSecsSinceEpoch() - 5}};
+        core.setPosts(kTalk, {old});
+        go(core);
+        m_rooms->open(kTalk);
+        QTRY_VERIFY(m_rooms->posts()->isLoaded());
+        core.muteSends(true);
+        m_rooms->send(QStringLiteral("taken"));   // same words as an older post: not that one
+        m_rooms->send(QStringLiteral("lost"));
+        QCOMPARE(m_rooms->sending(), 2);
+        QTRY_COMPARE(core.sent().size(), 2);
+        QCborMap taken = old;
+        taken.insert(QStringLiteral("id"), idOf(2));
+        taken.insert(QStringLiteral("sent"), QDateTime::currentSecsSinceEpoch() - 299);   // as a member key signs
+        core.setPosts(kTalk, {old, taken});
+        core.muteSends(false);
+        core.dropLink();
+        QTRY_VERIFY(!m_client->isConnected());
+        m_rooms->send(QStringLiteral("written offline"));
+        QCOMPARE(m_rooms->sending(), 3);
+        QTRY_COMPARE_WITH_TIMEOUT(m_rooms->sending(), 0, 8000);
+        QCOMPARE(core.sent().mid(2), (QStringList{QStringLiteral("lost"), QStringLiteral("written offline")}));
+    }
+
+    // the older of two posts with the same words does not stand for a lost one
+    void sameWordsAreNotTaken()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        core.setPosts(kTalk, {QCborMap{{QStringLiteral("id"), idOf(1)}, {QStringLiteral("author"), QStringLiteral("me")},
+                                       {QStringLiteral("text"), QStringLiteral("ok")},
+                                       {QStringLiteral("sent"), QDateTime::currentSecsSinceEpoch() - 5}}});
+        go(core);
+        m_rooms->open(kTalk);
+        QTRY_VERIFY(m_rooms->posts()->isLoaded());
+        core.muteSends(true);
+        m_rooms->send(QStringLiteral("ok"));
+        QTRY_COMPARE(core.sent().size(), 1);
+        core.muteSends(false);
+        core.dropLink();
+        QTRY_COMPARE_WITH_TIMEOUT(core.sent().size(), 2, 8000);
+        QTRY_COMPARE(m_rooms->sending(), 0);
+    }
+
+    void refusedSendComesBack()
+    {
+        FakeCore core;
+        core.setRooms({room(kTalk, QStringLiteral("me"))});
+        go(core);
+        m_rooms->open(kTalk);
+        core.refuseSends(QStringLiteral("no"));
+        QSignalSpy refused(m_rooms.get(), &RoomsController::sendRefused);
+        QSignalSpy notice(m_rooms.get(), &RoomsController::notice);
+        m_rooms->send(QStringLiteral("hello"));
+        QTRY_COMPARE(refused.count(), 1);
+        QCOMPARE(refused.first().at(1).toString(), QStringLiteral("hello"));
+        QCOMPARE(notice.count(), 1);
+        QCOMPARE(m_rooms->sending(), 0);
+    }
+
     // many posts, a wrong clock: bounded, and the clock hides nothing
     void marksStaySmall()
     {
@@ -272,6 +375,13 @@ private:
     {
         m_client->connectTo(QStringLiteral("127.0.0.1"), core.port(), QString());
         QTRY_VERIFY_WITH_TIMEOUT(m_client->isConnected() && m_client->port() == core.port(), 5000);
+    }
+    [[nodiscard]] QString order() const
+    {
+        QStringList ids;
+        for (int i = 0; i < m_rooms->posts()->count(); ++i)
+            ids.append(QString::number(m_rooms->posts()->get(i).value(QStringLiteral("id")).toString().toInt(nullptr, 16)));
+        return ids.join(u' ');
     }
     [[nodiscard]] int unread(const QString& room) const
     {

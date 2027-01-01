@@ -70,22 +70,13 @@ Page {
             background: Rectangle { color: "#40ffa500" }
         }
 
-        ListView {
+        ChatList {
             id: posts
-            clip: true
             model: Rooms.posts
-            spacing: 6
+            finding: finder.active
+            field: finder.active ? finder.field : input
             Layout.fillWidth: true
             Layout.fillHeight: true
-            verticalLayoutDirection: ListView.TopToBottom
-            // not away from a message just found
-            onCountChanged: if (!finder.active) Qt.callLater(posts.scrollToEnd)
-            // the loading line comes and goes below: the last post stays in view
-            property bool following: true
-            onMovementEnded: following = atYEnd
-            onHeightChanged: if (following) Qt.callLater(posts.scrollToEnd)
-            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
-            ChatKeyboard { list: posts; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: post
@@ -191,6 +182,8 @@ Page {
             Layout.fillWidth: true
             Layout.margins: 8
         }
+
+        SendingLine { sending: Rooms.sending > 0 }
 
         RowLayout {
             visible: page.replyTo.length > 0
@@ -306,6 +299,13 @@ Page {
         onAccepted: {
             RoomMedia.send(Rooms.currentRoom, selectedFile, input.text, page.replyTo,
                            Rooms.current.mediaMax || 0, Rooms.current.files === true)
+        }
+    }
+    Connections {
+        target: Rooms
+        function onSendRefused(room, text, replyTo) {
+            if (room === Rooms.currentRoom && input.text.length === 0)
+                input.text = text
         }
     }
     Connections {

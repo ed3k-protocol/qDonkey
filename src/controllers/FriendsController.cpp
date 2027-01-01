@@ -61,6 +61,8 @@ FriendsController::FriendsController(CoreClient* client, QObject* parent)
         rebuild();
     });
     unloadOnDisconnect({m_chats, m_messages});
+    connect(m_messages, &RowModel::countChanged, this, &FriendsController::sendingChanged);
+    connect(this, &FriendsController::currentChanged, this, &FriendsController::sendingChanged);
     m_requests->setDecorator([](QVariantMap& row) {
         row.insert(QStringLiteral("title"), titleOf({}, row.value(QStringLiteral("node")).toString()));
     });
@@ -85,6 +87,17 @@ QVariantMap FriendsController::current() const
     row.insert(QStringLiteral("editSecs"), m_editSecs);
     row.insert(QStringLiteral("retractSecs"), m_retractSecs);
     return row;
+}
+
+bool FriendsController::isSending() const
+{
+    if (m_asked.value(m_current) > 0)
+        return true;
+    for (int i = 0; i < m_messages->count(); ++i)
+        if (const QVariantMap row = m_messages->get(i); row.value(QStringLiteral("mine")).toBool()
+            && !row.value(QStringLiteral("retracted")).toBool() && row.value(QStringLiteral("state")).toInt() == 0)
+            return true;
+    return false;
 }
 
 int FriendsController::totalUnread() const
@@ -122,7 +135,17 @@ void FriendsController::send(const QString& text)
     msg.append(t);
     // shown by PushEd3kChatLog
     const QString node = m_current;
-    ask(std::move(msg), nullptr, [this, node, t] { emit sendRefused(node, t); });
+    const auto answered = [this, node] {
+        if (--m_asked[node] <= 0)
+            m_asked.remove(node);
+        emit sendingChanged();
+    };
+    ++m_asked[node];
+    emit sendingChanged();
+    ask(std::move(msg), [answered](const QCborValue&) { answered(); }, [this, node, t, answered] {
+        answered();
+        emit sendRefused(node, t);
+    });
 }
 
 void FriendsController::edit(const QString& message, const QString& text)

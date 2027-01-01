@@ -139,7 +139,7 @@ Page {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                TextField {
+                InputField {
                     id: pairField
                     placeholderText: "qdonkey://pair?..."
                     inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
@@ -178,14 +178,14 @@ Page {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 Label { text: qsTr("Address") }
-                TextField {
+                InputField {
                     id: hostField
                     placeholderText: qsTr("IP address or name")
                     inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
                     Layout.fillWidth: true
                 }
                 Label { text: qsTr("Port") }
-                TextField {
+                InputField {
                     id: portField
                     text: "4712"
                     inputMethodHints: Qt.ImhDigitsOnly
@@ -193,7 +193,7 @@ Page {
                     Layout.fillWidth: true
                 }
                 Label { text: qsTr("Token") }
-                TextField {
+                InputField {
                     id: tokenField
                     echoMode: TextInput.Password
                     placeholderText: qsTr("core token")
@@ -254,7 +254,7 @@ Page {
         onOpened: { nameField.forceActiveFocus(); nameField.selectAll() }
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: nameField
                 placeholderText: qsTr("Name")
                 maximumLength: 64

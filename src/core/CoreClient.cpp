@@ -320,6 +320,12 @@ QString CoreClient::errorText(const IpcMessage& reply)
     return d.toString();
 }
 
+void CoreClient::checkLink()
+{
+    if (m_state == State::Connected && !m_suspended && !m_heldSince.isValid() && !m_probeTimer.isActive())
+        probe(kNetworkProbeMs, {});
+}
+
 void CoreClient::holdForCheck(bool on)
 {
     if (!m_suspended)
@@ -640,6 +646,10 @@ void CoreClient::startSession(QSslSocket* socket)
     connect(m_conn.get(), &IpcConnection::activity, this, [this] {
         if (m_state == State::Connected && !m_heldSince.isValid())
             m_silenceTimer.start();
+        // the ping's answer waits behind a long list still coming in
+        // was: taken for dead, and the new login asked for the same list again
+        if (m_probeTimer.isActive())
+            m_probeTimer.start();
     });
     m_conn->setCoalesceIncoming(true);
 

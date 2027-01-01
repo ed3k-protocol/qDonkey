@@ -72,7 +72,11 @@ Item {
         ScrollView {
             width: editDialog.availableWidth
             height: Math.min(editField.implicitHeight, 200)
-            TextArea { id: editField; wrapMode: TextEdit.Wrap }
+            TextArea {
+                id: editField
+                wrapMode: TextEdit.Wrap
+                TouchSelection { editor: editField }
+            }
         }
         onAccepted: menu.source.edit(menu.row.id, editField.text)
     }

@@ -130,7 +130,7 @@ Item {
         width: Math.min((parent ? parent.width : 320) - 32, 420)
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: linkField
                 placeholderText: "ed3k:friend?..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
@@ -140,7 +140,7 @@ Item {
                 Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
                 Button { text: qsTr("Scan QR Code"); onClicked: scan.open() }
             }
-            TextField {
+            InputField {
                 id: textField
                 placeholderText: qsTr("Request text (optional)")
                 maximumLength: 96

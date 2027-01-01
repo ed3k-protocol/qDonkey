@@ -9,6 +9,7 @@
 #include "controllers/PollingController.h"
 #include "chat/RoomFinder.h"
 #include "core/RoomReads.h"
+#include "controllers/RoomOutbox.h"
 #include "models/RowModel.h"
 
 #include <QCborArray>
@@ -35,6 +36,8 @@ class RoomsController : public PollingController, public QmlInstance<RoomsContro
     Q_PROPERTY(int totalUnread READ totalUnread NOTIFY roomsChanged)
     /// the open room is on screen: its posts are read (another tab shown: not)
     Q_PROPERTY(bool reading READ isReading WRITE setReading NOTIFY readingChanged)
+    /// posts of the open room the core has not taken yet
+    Q_PROPERTY(int sending READ sending NOTIFY sendingChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages NOTIFY roomsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
     /// Rooms to join: the built-in ones, a Kad search, friends' rooms
@@ -59,6 +62,7 @@ public:
     [[nodiscard]] int totalUnread() const;
     [[nodiscard]] bool isReading() const { return m_reading; }
     void setReading(bool on);
+    [[nodiscard]] int sending() const { return m_outbox->count(m_current); }
     /// The core's option: room members may invite it to a private chat (room.md §2.7)
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
     /// The invite to ask about: {id, room, title, nick, anon}, {} none
@@ -96,6 +100,9 @@ signals:
     void roomsChanged();
     void inviteChanged();
     void readingChanged();
+    void sendingChanged();
+    /// not sent: the text back to the input
+    void sendRefused(const QString& room, const QString& text, const QString& replyTo);
     void currentChanged();
     /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
     void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
@@ -113,7 +120,12 @@ protected:
     void onDisconnected() override;
 
 private:
+    /// The open room's posts: the newest first, so they show at once, then all
     void loadPosts();
+    /// Those after the newest shown one
+    void loadRecent();
+    /// @p posts into the open room's list, in the order of sent (room.md §6)
+    void showPosts(const QCborArray& posts, bool all);
     /// Remembers the open room's posts: shown at once when it is opened again
     void keepPosts();
     /// Asks for the posts of rooms not counted yet in this session: what came while the phone was away
@@ -136,6 +148,7 @@ private:
     RowModel* m_posts = nullptr;
     RowModel* m_members = nullptr;
     RoomFinder* m_finder = nullptr;
+    RoomOutbox* m_outbox = nullptr;
     QString m_current;
     bool m_running = false;
     bool m_starting = false;
@@ -148,7 +161,9 @@ private:
     QHash<QString, QCborArray> m_kept;   ///< keepPosts(), by room; memory only
     bool m_reading = true;
     QTimer m_reloadDebounce;
-    QTimer m_reloadPosts;   ///< a post that sorts in: the open room's posts again
+    QTimer m_sortIn;           ///< m_latePosts come in bursts (history of other members)
+    QCborArray m_latePosts;    ///< of the open room, older than its newest
+    QSet<QString> m_loading;   ///< rooms whose whole list is on its way
     QString m_removedIn;    ///< room of the last posts removed, until its next post
 };
 

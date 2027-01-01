@@ -44,7 +44,7 @@ Item {
                 wrapMode: Text.Wrap
                 text: qsTr("Scan or paste the identity exported on the computer (IRC, Rooms, Export identity) or on another phone.")
             }
-            TextField {
+            InputField {
                 id: field
                 placeholderText: "ed3k:member?..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText

@@ -39,7 +39,7 @@ Test vectors: `docs/ed3k-spec/tests/vectors-v1.md`, *Room gateway*.
   moderator's `ed3k-admit:` code: the room is held again with `admit` (gateway.md §2).
 - **Room state** (`ED3K_STATE_GW_ROOMS`): every 5 min when changed, on background and at quit,
   in `chat-rooms.dat` sealed with ChaCha20 (`roomMediaCrypt`) and a fresh key per save kept in
-  the secret store. Put back before the holds.
+  the secret store. Put back before the holds. Posts the gateway has not answered yet are in it too (docs/app-management.md, Sending).
 - **What the gateway reads:** closed rooms and private rooms made since 2026-12-28 show "sealed at the
   gateway", public and older private rooms "the gateway can read". New private rooms have a 33-byte
   `s` (`0x02 ‖ 32 random bytes`), their `k_data` doesn't follow from `k`

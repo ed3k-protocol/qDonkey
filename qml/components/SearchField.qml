@@ -19,6 +19,12 @@ T.TextField {
     verticalAlignment: TextInput.AlignVCenter
     inputMethodHints: Qt.ImhNoPredictiveText
 
+    TouchSelection { editor: field }
+
+    // iOS opens its Paste/Select menu on a tap only if there is a native one here; empty adds nothing to it
+    ContextMenu.menu: Qt.platform.os === "ios" ? editMenu : null
+    Menu { id: editMenu; popupType: Popup.Native }
+
     PlaceholderText {
         x: field.leftPadding
         width: field.width - field.leftPadding - field.rightPadding

@@ -114,6 +114,8 @@ public:
     int request(eMule::Ipc::IpcMessage msg, Callback cb = nullptr);
     /// PushGroup bits (IpcProtocol.h); sent now and after every reconnect
     void setSubscription(int mask);
+    /// An answer is late: is the link alive? If not, a new one at once
+    void checkLink();
     /// Background check (iOS app refresh) while suspended: link up for it; off drops it again
     /// unless the app came to the front meanwhile
     void holdForCheck(bool on);

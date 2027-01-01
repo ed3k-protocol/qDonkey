@@ -170,6 +170,10 @@ void hideKeyboard()
 {
 }
 
+void reopenEditMenu()
+{
+}
+
 void startLinkTaken()
 {
     QJniObject::callStaticMethod<void>("org/emuleqt/qdonkey/App", "startLinkTaken", "()V");
@@ -308,6 +312,10 @@ void clearMessages(const QString&)
 }
 
 void hideKeyboard()
+{
+}
+
+void reopenEditMenu()
 {
 }
 

@@ -45,17 +45,13 @@ Page {
             Layout.bottomMargin: 4
         }
 
-        ListView {
+        ChatList {
             id: messages
-            clip: true
             model: Friends.messages
-            spacing: 6
+            finding: finder.active
+            field: finder.active ? finder.field : input
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // not away from a message just found
-            onCountChanged: if (!finder.active) Qt.callLater(messages.scrollToEnd)
-            function scrollToEnd() { if (!finder.active) positionViewAtEnd() }
-            ChatKeyboard { list: messages; field: finder.active ? finder.field : input }
 
             delegate: Item {
                 id: message
@@ -133,12 +129,9 @@ Page {
             ScrollIndicator.vertical: ScrollIndicator {}
         }
 
-        Label {
-            visible: text.length > 0
-            text: Friends.progress
-            opacity: 0.7
-            leftPadding: 10
-            Layout.fillWidth: true
+        SendingLine {
+            sending: Friends.sending || Friends.progress.length > 0
+            what: Friends.progress
         }
 
         RowLayout {

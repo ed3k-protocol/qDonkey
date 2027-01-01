@@ -49,7 +49,8 @@ ffi::Key32 randomKey()
 class Gateway : public QObject {
 public:
     /// @p puzzleBits of a new account; ED3K_GW_NO_PUZZLE: none
-    bool start(std::uint32_t puzzleBits = ED3K_GW_NO_PUZZLE)
+    /// @p rate posts a minute; 0: the default
+    bool start(std::uint32_t puzzleBits = ED3K_GW_NO_PUZZLE, std::uint32_t rate = 0)
     {
         m_clock.start();
         if (!m_socket.bind(QHostAddress::LocalHost, 0))
@@ -68,6 +69,7 @@ public:
         m_engine = std::make_unique<ffi::Engine>(std::move(*e));
         ed3k_gw_config gw{};
         gw.puzzle_bits = puzzleBits;
+        gw.rate = rate;
         if (qEnvironmentVariableIsSet("TST_LOG"))
             (void)m_engine->logLevel(ffi::LogLevel::Verbose);
         if (!m_engine->gwServe(now(), &gw))
@@ -181,6 +183,7 @@ public:
     ffi::Key32 member{};   ///< the owner's member key
     std::vector<ffi::event::RoomInvite> invites;
     std::vector<ffi::event::RoomPresence> presences;
+    QStringList texts;   ///< posts of others the own room took
 
     [[nodiscard]] QString address() const
     {
@@ -223,6 +226,8 @@ private:
                 }
                 if (auto* i = std::get_if<ffi::event::RoomInvite>(&**ev))
                     invites.push_back(*i);
+                if (auto* p = std::get_if<ffi::event::RoomPost>(&**ev); p && p->author != member)
+                    texts << QString::fromStdString(p->text);
                 if (auto* p = std::get_if<ffi::event::RoomPresence>(&**ev))
                     presences.push_back(*p);
                 if (auto* l = std::get_if<ffi::event::Log>(&**ev); l && qEnvironmentVariableIsSet("TST_LOG"))
@@ -549,6 +554,88 @@ private slots:
         again.leave(room);
         QCOMPARE(again.rooms()->count(), 0);
         again.stop();
+    }
+
+    // written while the gateway is away: it goes out with the next connect, also after an app restart
+    void sendsSurviveADrop()
+    {
+        LeafNode::instance().stop();
+        QSettings().clear();
+        QFile::remove(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/chat-rooms.dat"));
+        Gateway gw;
+        QVERIFY(gw.start());
+        const QString link = gw.ownRoom();
+        QString room;
+        const auto texts = [](const ChatController& chat) {
+            QStringList out;
+            for (int i = 0; i < chat.posts()->count(); ++i)
+                out << chat.posts()->get(i).value(QStringLiteral("text")).toString();
+            return out;
+        };
+        {
+            ChatController chat{nullptr};
+            QVERIFY(chat.setGateway(gw.address()));
+            QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+            QSignalSpy joined(&chat, &ChatController::joined);
+            chat.join(link, QStringLiteral("phone"));
+            QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 5000);
+            room = joined.at(0).at(0).toString();
+            chat.open(room);
+            QTRY_VERIFY_WITH_TIMEOUT(chat.current().value(QStringLiteral("joined")).toBool(), 10000);
+            chat.send(QStringLiteral("one"));
+            QTRY_COMPARE_WITH_TIMEOUT(gw.texts, QStringList{QStringLiteral("one")}, 5000);
+            QTRY_VERIFY_WITH_TIMEOUT(!chat.isSending(), 5000);
+            // the link is gone, the room still open
+            LeafNode::instance().post([](ffi::Engine& e, ffi::Now now) { (void)e.gwClose(now); });
+            chat.send(QStringLiteral("two"));
+            QVERIFY(chat.isSending());
+            QTest::qWait(500);
+            QCOMPARE(gw.texts.size(), 1);
+            chat.stop();   // saves the state
+        }
+        LeafNode::instance().stop();
+        ChatController again{nullptr};
+        again.open(room);
+        // no gateway needed to see them
+        QVERIFY(again.setGateway(QString(32, u'a') + QStringLiteral("@127.0.0.1:9")));
+        QTRY_COMPARE_WITH_TIMEOUT(texts(again), (QStringList{QStringLiteral("one"), QStringLiteral("two")}), 5000);
+        QVERIFY(again.isSending());
+        QVERIFY(again.setGateway(gw.address()));
+        QTRY_VERIFY_WITH_TIMEOUT(!again.isSending(), 20000);
+        QTRY_COMPARE_WITH_TIMEOUT(gw.texts, (QStringList{QStringLiteral("one"), QStringLiteral("two")}), 5000);
+        QTest::qWait(1000);
+        QCOMPARE(gw.texts.size(), 2);   // once each
+        QCOMPARE(again.posts()->count(), 2);
+        again.leave(room);
+        again.stop();
+    }
+
+    // over the gateway's rate: named, out of the room, its text back
+    void refusedSendComesBack()
+    {
+        LeafNode::instance().stop();
+        Gateway gw;
+        QVERIFY(gw.start(ED3K_GW_NO_PUZZLE, 1));
+        ChatController chat{nullptr};
+        QVERIFY(chat.setGateway(gw.address()));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.state(), ChatController::State::Ready, 20000);
+        QSignalSpy joined(&chat, &ChatController::joined);
+        chat.join(gw.ownRoom(), QStringLiteral("phone"));
+        QTRY_COMPARE_WITH_TIMEOUT(joined.count(), 1, 5000);
+        const QString room = joined.at(0).at(0).toString();
+        chat.open(room);
+        QTRY_VERIFY_WITH_TIMEOUT(chat.current().value(QStringLiteral("joined")).toBool(), 10000);
+        QSignalSpy refused(&chat, &ChatController::sendRefused);
+        chat.send(QStringLiteral("taken"));
+        chat.send(QStringLiteral("too many"));
+        QTRY_COMPARE_WITH_TIMEOUT(refused.count(), 1, 10000);
+        QCOMPARE(refused.at(0).at(0).toString(), room);
+        QCOMPARE(refused.at(0).at(1).toString(), QStringLiteral("too many"));
+        QTRY_COMPARE_WITH_TIMEOUT(chat.posts()->count(), 1, 5000);
+        QCOMPARE(chat.posts()->get(0).value(QStringLiteral("text")).toString(), QStringLiteral("taken"));
+        QTRY_VERIFY_WITH_TIMEOUT(!chat.isSending(), 5000);
+        chat.leave(room);
+        chat.stop();
     }
 
     // room.md §2.8: another member's post changes, no news

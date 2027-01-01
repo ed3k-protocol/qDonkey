@@ -32,6 +32,8 @@ class FriendsController : public PollingController, public QmlInstance<FriendsCo
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
     /// What a send waits for, "" nothing
     Q_PROPERTY(QString progress READ progress NOTIFY progressChanged)
+    /// an own message of the open chat is on its way
+    Q_PROPERTY(bool sending READ isSending NOTIFY sendingChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY chatsChanged)
     /// the core's node waits for the core to load
     Q_PROPERTY(bool starting READ isStarting NOTIFY chatsChanged)
@@ -46,6 +48,7 @@ public:
     [[nodiscard]] QString currentNode() const { return m_current; }
     [[nodiscard]] QVariantMap current() const;
     [[nodiscard]] QString progress() const { return m_progress; }
+    [[nodiscard]] bool isSending() const;
     [[nodiscard]] bool isRunning() const { return m_running; }
     [[nodiscard]] bool isStarting() const { return m_starting; }
     [[nodiscard]] int totalUnread() const;
@@ -75,6 +78,7 @@ signals:
     void chatsChanged();
     void currentChanged();
     void progressChanged();
+    void sendingChanged();
     /// a message in a chat not on screen
     void messageElsewhere(const QString& who, const QString& text);
     /// a new message of a peer, whatever is on screen; once per message
@@ -122,6 +126,7 @@ private:
     RowModel* m_requests = nullptr;
     RowModel* m_messages = nullptr;
     QString m_current;
+    QHash<QString, int> m_asked;   ///< messages the core has not answered yet, by node
     bool m_friendsIn = false;
     bool m_logsIn = false;
     QString m_progress;

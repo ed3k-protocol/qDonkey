@@ -30,6 +30,8 @@ T.TextArea {
         else
             submitted()
     }
+    TouchSelection { editor: field }
+
     PlaceholderText {
         x: field.leftPadding
         y: field.topPadding

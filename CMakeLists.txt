@@ -106,6 +106,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/controllers/SearchController.cpp src/controllers/SearchController.h
     src/controllers/FriendsController.cpp src/controllers/FriendsController.h
     src/controllers/RoomsController.cpp src/controllers/RoomsController.h
+    src/controllers/RoomOutbox.cpp src/controllers/RoomOutbox.h
     src/controllers/CoreRoomFinder.cpp src/controllers/CoreRoomFinder.h
     src/controllers/RoomMediaController.cpp src/controllers/RoomMediaController.h
     src/controllers/SharedController.cpp src/controllers/SharedController.h
@@ -174,6 +175,8 @@ qt_add_qml_module(qdonkey
         qml/components/MoreButton.qml
         qml/components/SearchField.qml
         qml/components/MessageField.qml
+        qml/components/TouchSelection.qml
+        qml/components/InputField.qml
         qml/components/ChatKeyboard.qml
         qml/components/FindBar.qml
         qml/components/FoundText.qml
@@ -214,6 +217,8 @@ qt_add_qml_module(qdonkey
         qml/components/Spinner.qml
         qml/components/NetworkIcons.qml
         qml/components/RoomLoading.qml
+        qml/components/SendingLine.qml
+        qml/components/ChatList.qml
         qml/components/OpenElsewhere.qml
         qml/components/RoomFinderDialog.qml
         qml/components/RoomSuggestions.qml

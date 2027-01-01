@@ -162,7 +162,7 @@ Page {
                         text: qsTr("Room gateway (node ID@address:port):")
                         Layout.fillWidth: true
                     }
-                    TextField {
+                    InputField {
                         id: setupGateway
                         visible: Chat.available
                         text: Chat.defaultGateway
@@ -177,7 +177,7 @@ Page {
                         enabled: setupGateway.text.trim() !== Chat.defaultGateway
                         onClicked: setupGateway.text = Chat.defaultGateway
                     }
-                    TextField {
+                    InputField {
                         id: setupNick
                         visible: Chat.available
                         placeholderText: qsTr("Your nick")
@@ -307,7 +307,7 @@ Page {
         onAboutToShow: { linkField.text = link; joinNick.text = Chat.nick; joinAdmit.clear() }
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: linkField
                 placeholderText: "ed3k:room?..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
@@ -322,8 +322,8 @@ Page {
                 font.pixelSize: 12
                 Layout.fillWidth: true
             }
-            TextField { id: joinNick; placeholderText: qsTr("Your nick in this room"); Layout.fillWidth: true }
-            TextField {
+            InputField { id: joinNick; placeholderText: qsTr("Your nick in this room"); Layout.fillWidth: true }
+            InputField {
                 id: joinAdmit
                 placeholderText: qsTr("Admit code (closed room, optional)")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
@@ -347,7 +347,7 @@ Page {
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
-            TextField {
+            InputField {
                 id: admitField
                 placeholderText: "ed3k-admit:..."
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
@@ -367,7 +367,7 @@ Page {
         onAboutToShow: { gatewayField.text = Chat.gateway; gatewayError.text = "" }
         ColumnLayout {
             anchors.fill: parent
-            TextField {
+            InputField {
                 id: gatewayField
                 placeholderText: qsTr("node ID@address:port")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
@@ -402,7 +402,7 @@ Page {
         title: qsTr("Nick for New Rooms")
         standardButtons: Dialog.Ok | Dialog.Cancel
         onAboutToShow: nickField.text = Chat.nick
-        TextField { id: nickField; width: Math.min(290, page.width - 100) }
+        InputField { id: nickField; width: Math.min(290, page.width - 100) }
         onAccepted: Chat.nick = nickField.text
     }
 }

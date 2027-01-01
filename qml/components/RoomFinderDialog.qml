@@ -25,7 +25,7 @@ Dialog {
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
-            TextField {
+            InputField {
                 id: words
                 placeholderText: qsTr("Words of the room title")
                 inputMethodHints: Qt.ImhNoPredictiveText

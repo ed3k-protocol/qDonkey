@@ -58,6 +58,8 @@ class ChatController : public QObject, public QmlInstance<ChatController> {
     Q_PROPERTY(QVariantMap current READ current NOTIFY currentChanged)
     /// the open room is on screen: its posts are read
     Q_PROPERTY(bool reading READ isReading WRITE setReading NOTIFY readingChanged)
+    /// a post of the open room the gateway has not taken yet
+    Q_PROPERTY(bool sending READ isSending NOTIFY sendingChanged)
     Q_PROPERTY(bool privateMessages READ privateMessages WRITE setPrivateMessages NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap invite READ invite NOTIFY inviteChanged)
     /// Rooms to join: the built-in ones and a Kad search by the phone's own node
@@ -91,6 +93,7 @@ public:
     [[nodiscard]] QVariantMap current() const;
     [[nodiscard]] bool isReading() const { return m_reading; }
     void setReading(bool on);
+    [[nodiscard]] bool isSending() const { return m_unsent.value(m_current) > 0; }
     /// Room members may invite us to a private chat (room.md §2.7); default off
     [[nodiscard]] bool privateMessages() const { return m_privateMessages; }
     void setPrivateMessages(bool on);
@@ -114,6 +117,7 @@ public:
     Q_INVOKABLE void setRoomNick(const QString& room, const QString& nick);
     /// Show @p room's posts ("" closes)
     Q_INVOKABLE void open(const QString& room);
+    /// Not connected: it goes out once the gateway is there, also after an app restart (packmule keeps it).
     /// @p withoutInfo: the user's yes to askWithoutInfo
     Q_INVOKABLE void send(const QString& text, const QString& replyTo = {}, bool withoutInfo = false);
     /// Changes the text of an own post of the open room (room.md §2.8)
@@ -142,6 +146,9 @@ signals:
     void stateChanged();
     void currentChanged();
     void readingChanged();
+    void sendingChanged();
+    /// not sent, the reason comes as notice(): the text back to the input
+    void sendRefused(const QString& room, const QString& text, const QString& replyTo);
     /// not sent: the room info of a room with a secret isn't here yet (room.md §2.1); post anyway?
     void askWithoutInfo(const QString& room, const QString& text, const QString& replyTo);
     void inviteChanged();
@@ -181,7 +188,7 @@ private:
         bool banned = false;
         QSet<QByteArray> mods;
         QHash<QByteArray, Member> members;   ///< by member key
-        QList<QCborMap> posts;               ///< oldest first, capped; with the changes (§2.8) as they came
+        QList<QCborMap> posts;               ///< by postOrder(), oldest first, capped; with the changes (§2.8) as they came
         QSet<QString> postIds;
         quint32 editSecs = 900, retractSecs = 3600;   ///< room.md §2.8; the suggested ones
         QByteArray chatPeer;   ///< a private chat: the other's member key in `chatFrom`
@@ -205,6 +212,12 @@ private:
     /// Dials it at the addresses found
     void dialGateway(const QByteArray& id, quint16 port, const QList<QHostAddress>& ips);
     void scheduleReconnect();
+    /// Nothing heard over the leaf's socket: a new one, then the gateway again
+    void renewLink();
+    /// Asks how many posts of @p room the gateway has not taken yet
+    void readUnsent(const QString& room);
+    /// Posts wait too long for their answer: is the link dead?
+    void onSlowSend();
     void solvePuzzle(const QByteArray& gateway, quint32 epoch, quint32 bits);
     void loadRooms();
     void saveRooms() const;
@@ -258,6 +271,11 @@ private:
     bool m_stateDirty = false;
     int m_backoffMs = 0;
     QTimer m_reconnect;
+    QHash<QString, int> m_unsent;   ///< by room: posts not taken yet, none 0
+    QTimer m_slowSend;
+    bool m_wasAway = false;         ///< the app was suspended since it was last active
+    bool m_slowTwice = false;       ///< no answer, but the socket is alive
+    QTimer m_sortIn;                ///< late posts of the open room, shown in one go
     int m_lookup = -1;   ///< running QHostInfo lookup of the gateway's name
     QTimer m_saveTimer;
     std::shared_ptr<std::atomic<bool>> m_puzzleCancel;
