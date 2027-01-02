@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import qDonkey
 
@@ -33,7 +34,7 @@ Page {
         title: qsTr("Transfers")
         ToolButton {
             icon.source: Theme.icon("add")
-            Accessible.name: qsTr("Add ed3k Link...")
+            Accessible.name: qsTr("Add Download...")
             onClicked: addDialog.open()
         }
         MoreButton {
@@ -380,14 +381,14 @@ Page {
     Dialog {
         id: addDialog
         anchors.centerIn: parent
-        title: qsTr("Add ed3k Link")
+        title: qsTr("Add Download")
         standardButtons: Dialog.Ok | Dialog.Cancel
         width: Math.min(page.width - 32, 420)
         ColumnLayout {
             anchors.fill: parent
             InputField {
                 id: linkField
-                placeholderText: "ed3k:file?..."
+                placeholderText: qsTr("magnet, ed2k or ed3k link")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
                 Layout.fillWidth: true
             }
@@ -395,13 +396,25 @@ Page {
                 Button { text: qsTr("Paste"); onClicked: { linkField.clear(); linkField.paste() } }
                 Button { text: qsTr("Scan QR Code"); onClicked: scan.open() }
             }
+            Button {
+                text: qsTr("Open File (.torrent, .dlc, .nzb)...")
+                Layout.fillWidth: true
+                onClicked: { addDialog.close(); filePicker.open() }
+            }
         }
         onAccepted: { Transfers.addLink(linkField.text); linkField.clear() }
     }
 
+    // no name filters: phones know no type for .dlc and would grey it out
+    FileDialog {
+        id: filePicker
+        title: qsTr("Add Download")
+        onAccepted: Transfers.addFile(selectedFile)
+    }
+
     ScanPopup {
         id: scan
-        hint: qsTr("Point the camera at the ed3k link's QR code")
+        hint: qsTr("Point the camera at the link's QR code")
         onScanned: (text) => { linkField.text = text; addDialog.open() }
     }
 

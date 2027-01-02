@@ -103,6 +103,7 @@ set(QDONKEY_BACKEND_SOURCES
     src/models/RowModel.cpp src/models/RowModel.h
     src/controllers/PollingController.cpp src/controllers/PollingController.h
     src/controllers/StatusController.cpp src/controllers/StatusController.h
+    src/controllers/DownloadAdder.cpp src/controllers/DownloadAdder.h
     src/controllers/TransfersController.cpp src/controllers/TransfersController.h
     src/controllers/SearchController.cpp src/controllers/SearchController.h
     src/controllers/FriendsController.cpp src/controllers/FriendsController.h
@@ -314,12 +315,12 @@ if(ANDROID)
     add_android_openssl_libraries(qdonkey)
 endif()
 
-# Tests: tst_PairLink, tst_Archive, tst_Friends, tst_NodeStarting, tst_RoomReads, tst_WebUi, tst_StreamProxy always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
+# Tests: tst_PairLink, tst_AddDownload, tst_Archive, tst_Friends, tst_NodeStarting, tst_RoomReads, tst_WebUi, tst_StreamProxy always; tst_Live against a running core (QDONKEY_TEST_CORE=host:port:token)
 option(QDONKEY_TESTS "Build qDonkey tests" ON)
 if(QDONKEY_TESTS AND NOT ANDROID AND NOT IOS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(_t tst_PairLink tst_Archive tst_Friends tst_NodeStarting tst_RoomReads tst_WebUi tst_StreamProxy tst_Live)
+    foreach(_t tst_PairLink tst_AddDownload tst_Archive tst_Friends tst_NodeStarting tst_RoomReads tst_WebUi tst_StreamProxy tst_Live)
         qt_add_executable(${_t} tests/${_t}.cpp ${QDONKEY_BACKEND_SOURCES})
         target_include_directories(${_t} PRIVATE src src/app src/core src/models src/controllers src/stream src/tunnel src/scan src/chat "${QDONKEY_EMULEQT_DIR}/src/core" "${QDONKEY_EMULEQT_DIR}/src/ed3k")
         target_link_libraries(${_t} PRIVATE eMule::Ipc Qt6::Gui Qt6::Qml Qt6::Network Qt6::Multimedia Qt6::Test ${QDONKEY_BACKEND_LIBS})

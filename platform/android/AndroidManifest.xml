@@ -52,6 +52,34 @@
             <meta-data android:name="android.app.arguments" android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
         </activity>
 
+        <!-- links QUrl cannot hold (ed2k://|file|...) and files: handed on to the activity above.
+             Files mostly come as content: URLs without a name in them, so by type; Android knows no
+             type for .dlc and gives application/octet-stream -->
+        <activity
+            android:name="org.emuleqt.qdonkey.LinkActivity"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="qDonkey">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ed2k" />
+                <data android:scheme="magnet" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-bittorrent" />
+                <data android:mimeType="application/x-nzb" />
+                <data android:mimeType="application/x-dlc" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
         <!-- finish notifications while the app is closed (docs/app-management.md): the job
              binds the Qt service; both in their own process, main() runs with -check -->
         <service

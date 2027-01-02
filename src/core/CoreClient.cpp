@@ -25,7 +25,9 @@
 #include <QNetworkInformation>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include <QRegularExpression>
 #include <QThread>
+#include <QUrlQuery>
 #include <QVersionNumber>
 
 #include <algorithm>
@@ -359,12 +361,25 @@ void CoreClient::openUrl(const QUrl& url)
         emit chatRequested(chat->kind, chat->id);
         return;
     }
+    // .torrent, .dlc, .nzb: iOS hands a copy, Android a content: URL
+    if (url.isLocalFile() || url.scheme() == u"content") {
+        emit externalFile(url);
+        return;
+    }
+    // a link QUrl cannot hold (ed2k://|file|...), wrapped by LinkActivity.java / Platform_ios.mm
+    if (url.scheme() == u"qdonkey" && url.host() == u"add") {
+        const QString link = QUrlQuery(url).queryItemValue(QStringLiteral("link"), QUrl::FullyDecoded);
+        static const QRegularExpression known(QStringLiteral("^(ed2k://|ed3k:|magnet:\\?)"), QRegularExpression::CaseInsensitiveOption);
+        if (known.match(link).hasMatch())
+            emit externalLink(link);
+        return;
+    }
     if (url.scheme() == u"qdonkey") {
         if (!connectPairLink(url.toString(QUrl::FullyEncoded)))
             logWarning(QStringLiteral("Not a pair link"));
         return;
     }
-    if (url.scheme() == u"ed3k")
+    if (url.scheme() == u"ed3k" || url.scheme() == u"magnet")
         emit externalLink(url.toString(QUrl::FullyEncoded));
 }
 

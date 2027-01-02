@@ -15,6 +15,7 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QTimer>
+#include <QUrl>
 
 #include <functional>
 
@@ -75,8 +76,12 @@ public:
     Q_INVOKABLE void pauseAll();
     Q_INVOKABLE void resumeAll();
     Q_INVOKABLE void clearCompleted();
-    /// ed3k:file link (paste, QR, share sheet)
-    Q_INVOKABLE void addLink(const QString& link);
+    /// Download links (paste, QR, another app): ed3k:file, ed2k://, magnet, one or more. An ed3k
+    /// room, friend or member link goes to otherLink()
+    /// No core yet (the app was just started by the link): added once it is there
+    Q_INVOKABLE void addLink(const QString& text);
+    /// A .torrent, .dlc or .nzb file, picked or opened from another app; waits for the core too
+    Q_INVOKABLE void addFile(const QUrl& file);
     /// Category title for a row; "" for none
     Q_INVOKABLE QString categoryTitle(int index) const;
 
@@ -91,7 +96,10 @@ signals:
     void typeFilterChanged();
     void allNetworksChanged();
     void hasCompletedChanged();
-    void linkAdded(const QString& root);
+    /// how adding went
+    void notice(const QString& text);
+    /// ed3k:room, :friend or :member, no download
+    void otherLink(const QString& link);
     /// a download finished (any network); also one seen finished after the app was away
     void downloadFinished(const QString& name);
     /// the core paused a download for want of disk space
@@ -123,6 +131,14 @@ private:
     /// @p action on every download shown in @p state
     void controlAll(int state, Action action);
     void updateHasCompleted();
+    void sendFile(const QString& name, const QByteArray& data);
+    /// What waited for the core
+    void addWaiting();
+    /// The core takes requests: connected and done loading
+    [[nodiscard]] bool coreReady() const;
+    [[nodiscard]] static QString waitingText();
+    /// The list shows what was added: another network's job needs "Show all downloads"
+    void showAdded(bool otherNetwork);
 
     RowModel* m_downloads = nullptr;
     RowModel* m_uploads = nullptr;
@@ -139,6 +155,13 @@ private:
     QString m_typeFilter;
     bool m_allNetworks = false;
     bool m_hasCompleted = false;
+    /// links and files given while no core was there (memory only)
+    struct WaitingFile {
+        QString name;
+        QByteArray data;
+    };
+    QStringList m_waitingLinks;
+    QList<WaitingFile> m_waitingFiles;
     /// eD2K finishes from the list (closed-app check); the app has PushNotifierEvent
     bool m_ed2kFromList = false;
     QTimer m_background;

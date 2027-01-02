@@ -56,6 +56,10 @@ public:
     void muteSends(bool on) { m_muteSends = on; }
     /// PostEd3kRoom fails with this, "" not
     void refuseSends(const QString& why) { m_refuse = why; }
+    /// @p type is answered with this
+    void setAnswer(eMule::Ipc::IpcMsgType type, bool ok, const QCborValue& data) { m_answers.insert(int(type), {ok, data}); }
+    /// requests of @p type so far
+    [[nodiscard]] QList<eMule::Ipc::IpcMessage> requests(eMule::Ipc::IpcMsgType type) const { return m_requests.value(int(type)); }
     void dropLink() { m_conn->abort(); }
     /// StatStream / ReadStream: @p held bytes of it are there
     void setFile(const QByteArray& bytes, qint64 held)
@@ -96,6 +100,11 @@ private:
                     m_refuse.isEmpty() ? QCborValue(QCborArray{}) : QCborValue(m_refuse)));
             return;
         }
+        m_requests[int(msg.type())].append(msg);
+        if (const auto it = m_answers.constFind(int(msg.type())); it != m_answers.constEnd()) {
+            m_conn->sendMessage(eMule::Ipc::IpcMessage::makeResult(msg.seqId(), it->first, it->second));
+            return;
+        }
         QCborValue data = m_state;   // the ed3k lists: no rows
         if (msg.type() == eMule::Ipc::IpcMsgType::GetDownloads)
             data = QCborArray{};
@@ -126,6 +135,8 @@ private:
     QPointer<eMule::Ipc::IpcConnection> m_conn;
     QCborMap m_state;
     QCborMap m_web;
+    QHash<int, std::pair<bool, QCborValue>> m_answers;
+    QHash<int, QList<eMule::Ipc::IpcMessage>> m_requests;
     QHash<QString, QCborArray> m_posts;
     bool m_oldPosts = false;
     int m_postsAsked = 0;

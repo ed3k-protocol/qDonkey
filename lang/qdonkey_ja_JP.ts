@@ -221,6 +221,7 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="20"/>
+        <location filename="../qml/ChatRoomPage.qml" line="190"/>
         <source>Loading room data...</source>
         <translation>ルームのデータを読み込み中...</translation>
     </message>
@@ -241,7 +242,7 @@
     </message>
     <message>
         <location filename="../qml/ChatRoomPage.qml" line="25"/>
-        <location filename="../qml/ChatRoomPage.qml" line="263"/>
+        <location filename="../qml/ChatRoomPage.qml" line="269"/>
         <source>Members</source>
         <translation>メンバー</translation>
     </message>
@@ -314,62 +315,62 @@
         <translation>(編集済み)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="176"/>
+        <location filename="../qml/ChatRoomPage.qml" line="180"/>
         <source>No posts yet</source>
         <translation>まだ投稿はありません</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="177"/>
+        <location filename="../qml/ChatRoomPage.qml" line="181"/>
         <source>Long-press a post to reply, or to edit or delete your own.</source>
         <translation>投稿を長押しすると返信、自分の投稿なら編集や削除ができます。</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="191"/>
+        <location filename="../qml/ChatRoomPage.qml" line="197"/>
         <source>Sending message...</source>
         <translation>メッセージを送信中...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="191"/>
+        <location filename="../qml/ChatRoomPage.qml" line="197"/>
         <source>Waiting for the gateway to send...</source>
         <translation>送信のためゲートウェイを待っています...</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="198"/>
+        <location filename="../qml/ChatRoomPage.qml" line="204"/>
         <source>Reply to %1</source>
         <translation>%1 に返信</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="199"/>
+        <location filename="../qml/ChatRoomPage.qml" line="205"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="223"/>
+        <location filename="../qml/ChatRoomPage.qml" line="229"/>
         <source>Send</source>
         <translation>送信</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="285"/>
+        <location filename="../qml/ChatRoomPage.qml" line="291"/>
         <source>Start Private Chat</source>
         <translation>プライベートチャットを開始</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="295"/>
+        <location filename="../qml/ChatRoomPage.qml" line="301"/>
         <source>Admit Code</source>
         <translation>参加許可コード</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="307"/>
+        <location filename="../qml/ChatRoomPage.qml" line="313"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="317"/>
+        <location filename="../qml/ChatRoomPage.qml" line="323"/>
         <source>Leave this room?</source>
         <translation>このルームを退出しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/ChatRoomPage.qml" line="319"/>
+        <location filename="../qml/ChatRoomPage.qml" line="325"/>
         <source>The gateway drops the room and this phone forgets its member key.</source>
         <translation>ゲートウェイはルームを離れ、この電話はメンバーキーを破棄します。</translation>
     </message>
@@ -1337,93 +1338,93 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="68"/>
+        <location filename="../qml/Main.qml" line="70"/>
         <source>This file cannot be opened from here</source>
         <translation>このファイルはここから開けません</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="154"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Downloading %1</source>
         <translation>%1 をダウンロード中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="161"/>
+        <location filename="../qml/Main.qml" line="196"/>
         <source>Download finished: %1</source>
         <translation>ダウンロード完了: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="163"/>
+        <location filename="../qml/Main.qml" line="200"/>
         <source>Out of disk space: %1</source>
         <translation>ディスク容量不足: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
-        <location filename="../qml/Main.qml" line="296"/>
+        <location filename="../qml/Main.qml" line="213"/>
+        <location filename="../qml/Main.qml" line="336"/>
         <source>%1 in %2: %3</source>
         <translation>%2 の %1：%3</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="222"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="215"/>
+        <location filename="../qml/Main.qml" line="252"/>
         <source>Reconnecting...</source>
         <translation>再接続中...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="222"/>
+        <location filename="../qml/Main.qml" line="259"/>
         <source>via ed3k</source>
         <translation>ed3k 経由</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="226"/>
+        <location filename="../qml/Main.qml" line="263"/>
         <source>Connected over the ed3k tunnel (no direct link to the core)</source>
         <translation>ed3k トンネル経由で接続中（コアへの直接接続なし）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="261"/>
+        <location filename="../qml/Main.qml" line="301"/>
         <source>Replace the saved core %1?</source>
         <translation>保存済みのコア %1 を置き換えますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="280"/>
+        <location filename="../qml/Main.qml" line="320"/>
         <source>The pair link has another certificate or node ID than this core. Continue only if you created the link yourself, for example after reinstalling eMule Qt.</source>
         <translation>ペアリングリンクの証明書またはノード ID がこのコアと異なります。eMule Qt の再インストール後など、自分でリンクを作成した場合のみ続行してください。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="366"/>
+        <location filename="../qml/Main.qml" line="406"/>
         <source>Transfers</source>
         <translation>転送</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="367"/>
+        <location filename="../qml/Main.qml" line="407"/>
         <source>Search</source>
         <translation>検索</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="368"/>
+        <location filename="../qml/Main.qml" line="408"/>
         <source>Chat</source>
         <translation>チャット</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="369"/>
+        <location filename="../qml/Main.qml" line="409"/>
         <source>Shared</source>
         <translation>共有</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="370"/>
+        <location filename="../qml/Main.qml" line="410"/>
         <source>Core</source>
         <translation>コア</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="391"/>
+        <location filename="../qml/Main.qml" line="431"/>
         <source>Fetching file...</source>
         <translation>ファイルを取得中...</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="393"/>
+        <location filename="../qml/Main.qml" line="433"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -2022,88 +2023,90 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <translation>ニックネームを変更...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="132"/>
+        <location filename="../qml/RoomsPage.qml" line="129"/>
+        <location filename="../qml/RoomsPage.qml" line="144"/>
         <source>Loading rooms...</source>
         <translation>ルームを読み込み中...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="132"/>
+        <location filename="../qml/RoomsPage.qml" line="129"/>
+        <location filename="../qml/RoomsPage.qml" line="144"/>
         <source>The ed3k node is starting...</source>
         <translation>ed3k ノードを起動しています...</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="136"/>
+        <location filename="../qml/RoomsPage.qml" line="148"/>
         <source>No rooms yet</source>
         <translation>ルームはまだありません</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="136"/>
+        <location filename="../qml/RoomsPage.qml" line="148"/>
         <source>The ed3k node is off</source>
         <translation>ed3k ノードはオフです</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="137"/>
+        <location filename="../qml/RoomsPage.qml" line="149"/>
         <source>Join a room with its ed3k:room link, or start one.</source>
         <translation>ed3k:room リンクでルームに参加するか、新しく作成してください。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="138"/>
+        <location filename="../qml/RoomsPage.qml" line="150"/>
         <source>Turn it on under Core.</source>
         <translation>コアでオンにしてください。</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="153"/>
-        <location filename="../qml/RoomsPage.qml" line="162"/>
+        <location filename="../qml/RoomsPage.qml" line="165"/>
+        <location filename="../qml/RoomsPage.qml" line="174"/>
         <source>Join Room</source>
         <translation>ルームに参加</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="173"/>
+        <location filename="../qml/RoomsPage.qml" line="185"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="174"/>
+        <location filename="../qml/RoomsPage.qml" line="186"/>
         <source>Your nick in this room</source>
         <translation>このルームでのあなたのニックネーム</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="182"/>
+        <location filename="../qml/RoomsPage.qml" line="194"/>
         <source>New Room</source>
         <translation>新しいルーム</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="187"/>
+        <location filename="../qml/RoomsPage.qml" line="199"/>
         <source>Title</source>
         <translation>タイトル</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="188"/>
+        <location filename="../qml/RoomsPage.qml" line="200"/>
         <source>About (optional)</source>
         <translation>説明（任意）</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="189"/>
+        <location filename="../qml/RoomsPage.qml" line="201"/>
         <source>Your nick</source>
         <translation>あなたのニックネーム</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="193"/>
+        <location filename="../qml/RoomsPage.qml" line="205"/>
         <source>Public: anyone with the link reads</source>
         <translation>公開：リンクを知っている人は誰でも閲覧可能</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="194"/>
+        <location filename="../qml/RoomsPage.qml" line="206"/>
         <source>Private: secret link, sealed posts</source>
         <translation>非公開：秘密のリンク、封印された投稿</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="195"/>
+        <location filename="../qml/RoomsPage.qml" line="207"/>
         <source>Closed: admitted members only</source>
         <translation>クローズド：承認済みメンバーのみ</translation>
     </message>
     <message>
-        <location filename="../qml/RoomsPage.qml" line="197"/>
+        <location filename="../qml/RoomsPage.qml" line="209"/>
         <source>Moderated</source>
         <translation>モデレートあり</translation>
     </message>
@@ -2356,265 +2359,276 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>TransfersPage</name>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="15"/>
+        <location filename="../qml/TransfersPage.qml" line="16"/>
         <source>Paused</source>
         <translation>一時停止</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="16"/>
+        <location filename="../qml/TransfersPage.qml" line="17"/>
         <source>Verifying</source>
         <translation>検証中</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="17"/>
+        <location filename="../qml/TransfersPage.qml" line="18"/>
         <source>Complete</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="18"/>
+        <location filename="../qml/TransfersPage.qml" line="19"/>
         <source>Failed</source>
         <translation>失敗</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="18"/>
+        <location filename="../qml/TransfersPage.qml" line="19"/>
         <source>Failed: %1</source>
         <translation>失敗: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="19"/>
+        <location filename="../qml/TransfersPage.qml" line="20"/>
         <source>%1 of %2 sources</source>
         <translation>%1 / %2 ソース</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="20"/>
+        <location filename="../qml/TransfersPage.qml" line="21"/>
         <source>%1 sources</source>
         <translation>%1 ソース</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="20"/>
+        <location filename="../qml/TransfersPage.qml" line="21"/>
         <source>Looking for sources</source>
         <translation>ソースを検索中</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="24"/>
-        <location filename="../qml/TransfersPage.qml" line="329"/>
+        <location filename="../qml/TransfersPage.qml" line="25"/>
+        <location filename="../qml/TransfersPage.qml" line="330"/>
         <source>Low</source>
         <translation>低</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="24"/>
-        <location filename="../qml/TransfersPage.qml" line="329"/>
+        <location filename="../qml/TransfersPage.qml" line="25"/>
+        <location filename="../qml/TransfersPage.qml" line="330"/>
         <source>Normal</source>
         <translation>通常</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="24"/>
-        <location filename="../qml/TransfersPage.qml" line="329"/>
+        <location filename="../qml/TransfersPage.qml" line="25"/>
+        <location filename="../qml/TransfersPage.qml" line="330"/>
         <source>High</source>
         <translation>高</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="24"/>
-        <location filename="../qml/TransfersPage.qml" line="329"/>
+        <location filename="../qml/TransfersPage.qml" line="25"/>
+        <location filename="../qml/TransfersPage.qml" line="330"/>
         <source>Very high</source>
         <translation>最高</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="24"/>
-        <location filename="../qml/TransfersPage.qml" line="329"/>
+        <location filename="../qml/TransfersPage.qml" line="25"/>
+        <location filename="../qml/TransfersPage.qml" line="330"/>
         <source>Very low</source>
         <translation>最低</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="51"/>
+        <location filename="../qml/TransfersPage.qml" line="52"/>
         <source>Uploads (%1)</source>
         <translation>アップロード (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="36"/>
-        <source>Add ed3k Link...</source>
-        <translation>ed3k リンクを追加...</translation>
-    </message>
-    <message>
-        <location filename="../qml/TransfersPage.qml" line="40"/>
+        <location filename="../qml/TransfersPage.qml" line="41"/>
         <source>Pause All</source>
         <translation>すべて一時停止</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="41"/>
+        <location filename="../qml/TransfersPage.qml" line="42"/>
         <source>Resume All</source>
         <translation>すべて再開</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="72"/>
+        <location filename="../qml/TransfersPage.qml" line="73"/>
         <source>All categories</source>
         <translation>すべてのカテゴリ</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="50"/>
+        <location filename="../qml/TransfersPage.qml" line="51"/>
         <source>Downloads (%1)</source>
         <translation>ダウンロード (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="33"/>
+        <location filename="../qml/TransfersPage.qml" line="34"/>
         <source>Transfers</source>
         <translation>転送</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="42"/>
-        <location filename="../qml/TransfersPage.qml" line="134"/>
+        <location filename="../qml/TransfersPage.qml" line="37"/>
+        <source>Add Download...</source>
+        <translation>ダウンロードを追加...</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="43"/>
+        <location filename="../qml/TransfersPage.qml" line="135"/>
         <source>Clear Completed Downloads</source>
         <translation>完了したダウンロードを消去</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="85"/>
+        <location filename="../qml/TransfersPage.qml" line="86"/>
         <source>Show all downloads</source>
         <translation>すべてのダウンロードを表示</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="139"/>
+        <location filename="../qml/TransfersPage.qml" line="140"/>
         <source>Loading downloads...</source>
         <translation>ダウンロードを読み込み中...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="139"/>
+        <location filename="../qml/TransfersPage.qml" line="140"/>
         <source>The ed3k node is starting...</source>
         <translation>ed3k ノードを起動しています...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="144"/>
+        <location filename="../qml/TransfersPage.qml" line="145"/>
         <source>No match</source>
         <translation>一致なし</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="144"/>
+        <location filename="../qml/TransfersPage.qml" line="145"/>
         <source>No downloads</source>
         <translation>ダウンロードはありません</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="145"/>
+        <location filename="../qml/TransfersPage.qml" line="146"/>
         <source>Find files under Search, or add a link.</source>
         <translation>「検索」でファイルを探すか、リンクを追加してください。</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="146"/>
+        <location filename="../qml/TransfersPage.qml" line="147"/>
         <source>The ed3k node is off. Turn it on under Core.</source>
         <translation>ed3k ノードはオフです。Core でオンにしてください。</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="159"/>
+        <location filename="../qml/TransfersPage.qml" line="160"/>
         <source>Waiting</source>
         <translation>待機中</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="159"/>
+        <location filename="../qml/TransfersPage.qml" line="160"/>
         <source>Uploading</source>
         <translation>アップロード中</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="174"/>
+        <location filename="../qml/TransfersPage.qml" line="175"/>
         <source>#%1 in queue</source>
         <translation>待ち行列 %1 番目</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="183"/>
+        <location filename="../qml/TransfersPage.qml" line="184"/>
         <source>Loading uploads...</source>
         <translation>アップロードを読み込み中...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="187"/>
+        <location filename="../qml/TransfersPage.qml" line="188"/>
         <source>Nothing uploading</source>
         <translation>アップロード中のものはありません</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="249"/>
+        <location filename="../qml/TransfersPage.qml" line="250"/>
         <source>This upload has ended.</source>
         <translation>このアップロードは終了しました。</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="285"/>
+        <location filename="../qml/TransfersPage.qml" line="286"/>
         <source>Priority: %1</source>
         <translation>優先度：%1</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="289"/>
+        <location filename="../qml/TransfersPage.qml" line="290"/>
         <source>Play / Open While Downloading</source>
         <translation>ダウンロード中に再生 / 開く</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="300"/>
+        <location filename="../qml/TransfersPage.qml" line="301"/>
         <source>Share File...</source>
         <translation>ファイルを共有...</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="307"/>
+        <location filename="../qml/TransfersPage.qml" line="308"/>
         <source>Contents</source>
         <translation>内容</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="317"/>
+        <location filename="../qml/TransfersPage.qml" line="318"/>
         <source>Resume</source>
         <translation>再開</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="317"/>
+        <location filename="../qml/TransfersPage.qml" line="318"/>
         <source>Pause</source>
         <translation>一時停止</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="338"/>
+        <location filename="../qml/TransfersPage.qml" line="339"/>
         <source>Category</source>
         <translation>カテゴリ</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="352"/>
+        <location filename="../qml/TransfersPage.qml" line="353"/>
         <source>Remove from List</source>
         <translation>リストから削除</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="352"/>
+        <location filename="../qml/TransfersPage.qml" line="353"/>
         <source>Cancel Download</source>
         <translation>ダウンロードをキャンセル</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="362"/>
+        <location filename="../qml/TransfersPage.qml" line="363"/>
         <source>Cancel this download?</source>
         <translation>このダウンロードをキャンセルしますか？</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="362"/>
+        <location filename="../qml/TransfersPage.qml" line="363"/>
         <source>Remove from the list?</source>
         <translation>リストから削除しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="370"/>
+        <location filename="../qml/TransfersPage.qml" line="371"/>
         <source>Seeking is off</source>
         <translation>シークはオフです</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="375"/>
+        <location filename="../qml/TransfersPage.qml" line="376"/>
         <source>Parts not downloaded yet play as silence or garbage. Turn on &quot;Seeking in downloads&quot; under Core to fetch them first.</source>
         <translation>未ダウンロードの部分は無音またはノイズとして再生されます。コアで「ダウンロード中のシーク」をオンにすると、その部分を優先して取得します。</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="383"/>
-        <source>Add ed3k Link</source>
-        <translation>ed3k リンクを追加</translation>
+        <location filename="../qml/TransfersPage.qml" line="384"/>
+        <location filename="../qml/TransfersPage.qml" line="411"/>
+        <source>Add Download</source>
+        <translation>ダウンロードを追加</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="395"/>
+        <location filename="../qml/TransfersPage.qml" line="391"/>
+        <source>magnet, ed2k or ed3k link</source>
+        <translation>magnet、ed2k、ed3k リンク</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="400"/>
+        <source>Open File (.torrent, .dlc, .nzb)...</source>
+        <translation>ファイルを開く (.torrent, .dlc, .nzb)...</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="417"/>
+        <source>Point the camera at the link&apos;s QR code</source>
+        <translation>リンクの QR コードにカメラを向けてください</translation>
+    </message>
+    <message>
+        <location filename="../qml/TransfersPage.qml" line="396"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../qml/TransfersPage.qml" line="396"/>
+        <location filename="../qml/TransfersPage.qml" line="397"/>
         <source>Scan QR Code</source>
         <translation>QRコードをスキャン</translation>
-    </message>
-    <message>
-        <location filename="../qml/TransfersPage.qml" line="404"/>
-        <source>Point the camera at the ed3k link&apos;s QR code</source>
-        <translation>カメラをed3kリンクのQRコードに向けてください</translation>
     </message>
 </context>
 <context>
@@ -2633,13 +2647,13 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>main</name>
     <message>
+        <location filename="../src/main.cpp" line="125"/>
         <location filename="../src/app/FinishCheck.cpp" line="114"/>
-        <location filename="../src/main.cpp" line="106"/>
         <source>Download finished</source>
         <translation>ダウンロード完了</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="109"/>
+        <location filename="../src/main.cpp" line="128"/>
         <source>Out of disk space</source>
         <translation>ディスク容量不足</translation>
     </message>
@@ -2668,11 +2682,13 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="80"/>
+        <location filename="../tests/tst_Archive.cpp" line="97"/>
         <source>No table of contents found</source>
         <translation>目次が見つかりません</translation>
     </message>
     <message>
         <location filename="../src/controllers/ArchiveController.cpp" line="83"/>
+        <location filename="../tests/tst_Archive.cpp" line="69"/>
         <source>Fetching the table of contents...</source>
         <translation>目次を取得しています...</translation>
     </message>
@@ -2685,249 +2701,249 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::ChatController</name>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="167"/>
+        <location filename="../src/chat/ChatController.cpp" line="170"/>
         <source>not a valid room link or admit code</source>
         <translation>有効なルームリンクまたは参加許可コードではありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="168"/>
+        <location filename="../src/chat/ChatController.cpp" line="171"/>
         <source>not connected to the gateway, or the room key is missing</source>
         <translation>ゲートウェイに未接続、またはルームキーがありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="169"/>
+        <location filename="../src/chat/ChatController.cpp" line="172"/>
         <source>rooms are off on this phone&apos;s node</source>
         <translation>この電話のノードではルームがオフです</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="170"/>
+        <location filename="../src/chat/ChatController.cpp" line="173"/>
         <source>too many rooms or posts</source>
         <translation>ルームまたは投稿が多すぎます</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="171"/>
+        <location filename="../src/chat/ChatController.cpp" line="174"/>
         <source>error %1</source>
         <translation>エラー %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="178"/>
+        <location filename="../src/chat/ChatController.cpp" line="181"/>
         <source>the gateway is busy or the limit is reached</source>
         <translation>ゲートウェイが混雑しているか上限に達しました</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="179"/>
+        <location filename="../src/chat/ChatController.cpp" line="182"/>
         <source>not allowed (not admitted or banned)</source>
         <translation>許可されていません (未承認または追放)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="180"/>
+        <location filename="../src/chat/ChatController.cpp" line="183"/>
         <source>the gateway did not take the request</source>
         <translation>ゲートウェイが要求を受け付けませんでした</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="181"/>
+        <location filename="../src/chat/ChatController.cpp" line="184"/>
         <source>refused (%1)</source>
         <translation>拒否されました (%1)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="286"/>
+        <location filename="../src/chat/ChatController.cpp" line="295"/>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="287"/>
+        <location filename="../src/chat/ChatController.cpp" line="296"/>
         <source>Connecting to the gateway...</source>
         <translation>ゲートウェイに接続中...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="288"/>
+        <location filename="../src/chat/ChatController.cpp" line="297"/>
         <source>Solving the account puzzle (once, about %1 %)</source>
         <translation>アカウント用パズルを解いています（初回のみ、約 %1 %）</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="289"/>
+        <location filename="../src/chat/ChatController.cpp" line="298"/>
         <source>Connected</source>
         <translation>接続済み</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="290"/>
+        <location filename="../src/chat/ChatController.cpp" line="299"/>
         <source>Offline, trying again</source>
         <translation>オフライン、再試行します</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="290"/>
+        <location filename="../src/chat/ChatController.cpp" line="299"/>
         <source>Offline: %1</source>
         <translation>オフライン: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="300"/>
+        <location filename="../src/chat/ChatController.cpp" line="309"/>
         <source>Measuring this phone&apos;s speed...</source>
         <translation>この端末の速度を測定しています...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="303"/>
+        <location filename="../src/chat/ChatController.cpp" line="312"/>
         <source>%1 s</source>
         <translation>%1 秒</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="303"/>
+        <location filename="../src/chat/ChatController.cpp" line="312"/>
         <source>%1 min</source>
         <translation>%1 分</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="304"/>
+        <location filename="../src/chat/ChatController.cpp" line="313"/>
         <source>%1 tries in %2 s; usually about %3 tries, %4 on this phone</source>
         <translation>%2 秒で %1 回試行。通常は約 %3 回、この端末で %4</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="392"/>
-        <location filename="../src/chat/ChatController.cpp" line="581"/>
+        <location filename="../src/chat/ChatController.cpp" line="403"/>
+        <location filename="../src/chat/ChatController.cpp" line="590"/>
         <source>no ed3k node on this phone</source>
         <translation>この電話に ed3k ノードがありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="438"/>
-        <location filename="../src/chat/ChatController.cpp" line="506"/>
+        <location filename="../src/chat/ChatController.cpp" line="449"/>
+        <location filename="../src/chat/ChatController.cpp" line="517"/>
         <source>Not a valid admit code</source>
         <translation>有効な参加許可コードではありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="456"/>
-        <location filename="../src/chat/ChatController.cpp" line="801"/>
+        <location filename="../src/chat/ChatController.cpp" line="467"/>
+        <location filename="../src/chat/ChatController.cpp" line="810"/>
         <source>No ed3k node on this phone</source>
         <translation>この端末に ed3k ノードがありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="466"/>
-        <location filename="../src/chat/ChatController.cpp" line="706"/>
+        <location filename="../src/chat/ChatController.cpp" line="477"/>
+        <location filename="../src/chat/ChatController.cpp" line="715"/>
         <source>Not joined: %1</source>
         <translation>参加できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="512"/>
+        <location filename="../src/chat/ChatController.cpp" line="523"/>
         <source>This admit code is for a room not joined here: join it with its link and the code</source>
         <translation>この参加許可コードはここで参加していないルームのものです: リンクとコードで参加してください</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="520"/>
+        <location filename="../src/chat/ChatController.cpp" line="531"/>
         <source>Admit code taken</source>
         <translation>参加許可コードを受け付けました</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="581"/>
-        <location filename="../src/chat/ChatController.cpp" line="605"/>
+        <location filename="../src/chat/ChatController.cpp" line="590"/>
+        <location filename="../src/chat/ChatController.cpp" line="614"/>
         <source>Not sent: %1</source>
         <translation>送信できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="669"/>
-        <location filename="../src/chat/ChatController.cpp" line="676"/>
+        <location filename="../src/chat/ChatController.cpp" line="678"/>
+        <location filename="../src/chat/ChatController.cpp" line="685"/>
         <source>Not started: %1</source>
         <translation>開始できません: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="675"/>
+        <location filename="../src/chat/ChatController.cpp" line="684"/>
         <source>This member takes no private messages</source>
         <translation>このメンバーはプライベートメッセージを受け付けていません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="682"/>
+        <location filename="../src/chat/ChatController.cpp" line="691"/>
         <source>Private chat</source>
         <translation>プライベートチャット</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="682"/>
-        <location filename="../src/chat/ChatController.cpp" line="715"/>
+        <location filename="../src/chat/ChatController.cpp" line="691"/>
+        <location filename="../src/chat/ChatController.cpp" line="724"/>
         <source>%1 (private)</source>
         <translation>%1(プライベート)</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="840"/>
+        <location filename="../src/chat/ChatController.cpp" line="849"/>
         <source>%1 was not imported: %2</source>
         <translation>%1 はインポートされませんでした: %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/chat/ChatController.cpp" line="869"/>
+        <location filename="../src/chat/ChatController.cpp" line="878"/>
         <source>%n room identity(s) imported: see Chat Only</source>
         <translation>
             <numerusform>%n 件のルームIDをインポートしました: 「チャットのみ」を参照</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="920"/>
+        <location filename="../src/chat/ChatController.cpp" line="929"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="786"/>
-        <location filename="../src/chat/ChatController.cpp" line="920"/>
-        <location filename="../src/chat/ChatController.cpp" line="1035"/>
-        <location filename="../src/chat/ChatController.cpp" line="1143"/>
+        <location filename="../src/chat/ChatController.cpp" line="795"/>
+        <location filename="../src/chat/ChatController.cpp" line="929"/>
+        <location filename="../src/chat/ChatController.cpp" line="1050"/>
+        <location filename="../src/chat/ChatController.cpp" line="1161"/>
         <source>Room</source>
         <translation>ルーム</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="924"/>
+        <location filename="../src/chat/ChatController.cpp" line="933"/>
         <source>Gateway: %1</source>
         <translation>ゲートウェイ: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="929"/>
+        <location filename="../src/chat/ChatController.cpp" line="938"/>
         <source>the gateway dropped the account</source>
         <translation>ゲートウェイがアカウントを削除しました</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1143"/>
+        <location filename="../src/chat/ChatController.cpp" line="1161"/>
         <source>%1: you were banned</source>
         <translation>%1: 追放されました</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1257"/>
+        <location filename="../src/chat/ChatController.cpp" line="1275"/>
         <source>A room was not held: %1</source>
         <translation>ルームが保持されませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1275"/>
+        <location filename="../src/chat/ChatController.cpp" line="1293"/>
         <source>no gateway</source>
         <translation>ゲートウェイがありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1285"/>
+        <location filename="../src/chat/ChatController.cpp" line="1303"/>
         <source>Looking up the gateway&apos;s address...</source>
         <translation>ゲートウェイのアドレスを検索しています...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1293"/>
+        <location filename="../src/chat/ChatController.cpp" line="1311"/>
         <source>the gateway&apos;s name was not found</source>
         <translation>ゲートウェイの名前が見つかりません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1397"/>
+        <location filename="../src/chat/ChatController.cpp" line="1415"/>
         <source>no node key</source>
         <translation>ノードキーがありません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1427"/>
+        <location filename="../src/chat/ChatController.cpp" line="1445"/>
         <source>the account puzzle failed</source>
         <translation>アカウントのパズルに失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1431"/>
+        <location filename="../src/chat/ChatController.cpp" line="1449"/>
         <source>Puzzle solved, creating the account at the gateway...</source>
         <translation>パズルが解けました。ゲートウェイでアカウントを作成しています...</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1580"/>
+        <location filename="../src/chat/ChatController.cpp" line="1603"/>
         <source>Too late to change this message</source>
         <translation>このメッセージはもう変更できません</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="1581"/>
+        <location filename="../src/chat/ChatController.cpp" line="1604"/>
         <source>Not changed: %1</source>
         <translation>変更できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatController.cpp" line="344"/>
+        <location filename="../src/chat/ChatController.cpp" line="355"/>
         <source>Unnamed room</source>
         <translation>名前のないルーム</translation>
     </message>
@@ -2954,92 +2970,92 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::CoreClient</name>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="94"/>
+        <location filename="../src/core/CoreClient.cpp" line="96"/>
         <source>The core does not answer</source>
         <translation>コアが応答しません</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="117"/>
+        <location filename="../src/core/CoreClient.cpp" line="119"/>
         <source>No handshake answer</source>
         <translation>ハンドシェイクの応答がありません</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="138"/>
+        <location filename="../src/core/CoreClient.cpp" line="140"/>
         <source>Not connected</source>
         <translation>未接続</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="141"/>
+        <location filename="../src/core/CoreClient.cpp" line="143"/>
         <source>Connecting to %1 (direct and via ed3k)...</source>
         <translation>%1 に接続中（直接と ed3k 経由）...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="142"/>
+        <location filename="../src/core/CoreClient.cpp" line="144"/>
         <source>Connecting to %1...</source>
         <translation>%1 に接続中...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="142"/>
+        <location filename="../src/core/CoreClient.cpp" line="144"/>
         <source>Connecting to %1 via ed3k...</source>
         <translation>ed3k 経由で %1 に接続中...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="143"/>
+        <location filename="../src/core/CoreClient.cpp" line="145"/>
         <source>Logging in...</source>
         <translation>ログイン中...</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="145"/>
+        <location filename="../src/core/CoreClient.cpp" line="147"/>
         <source>Connected to %1</source>
         <translation>%1 に接続済み</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="145"/>
+        <location filename="../src/core/CoreClient.cpp" line="147"/>
         <source>Connected to %1 via ed3k</source>
         <translation>ed3k 経由で %1 に接続済み</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="146"/>
+        <location filename="../src/core/CoreClient.cpp" line="148"/>
         <source>The core&apos;s certificate changed</source>
         <translation>コアの証明書が変更されました</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="147"/>
+        <location filename="../src/core/CoreClient.cpp" line="149"/>
         <source>The core refused the token</source>
         <translation>コアがトークンを拒否しました</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="149"/>
+        <location filename="../src/core/CoreClient.cpp" line="151"/>
         <source>eMule Qt on the core&apos;s computer is too old (version %1). This app needs version %2 or newer. Update eMule Qt there, then connect again.</source>
         <translation>コアのコンピューターの eMule Qt が古すぎます（バージョン %1）。このアプリにはバージョン %2 以降が必要です。そのコンピューターで eMule Qt を更新してから、もう一度接続してください。</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="151"/>
+        <location filename="../src/core/CoreClient.cpp" line="153"/>
         <source>unknown</source>
         <translation>不明</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="314"/>
+        <location filename="../src/core/CoreClient.cpp" line="316"/>
         <source>Not connected to the core</source>
         <translation>コアに接続されていません</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="495"/>
+        <location filename="../src/core/CoreClient.cpp" line="510"/>
         <source>This core is only reachable through ed3k, which this build does not support</source>
         <translation>このコアには ed3k でのみ接続できますが、このビルドは対応していません</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="501"/>
+        <location filename="../src/core/CoreClient.cpp" line="516"/>
         <source>tunnel only</source>
         <translation>トンネルのみ</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="535"/>
+        <location filename="../src/core/CoreClient.cpp" line="550"/>
         <source>Connection refused</source>
         <translation>接続が拒否されました</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreClient.cpp" line="645"/>
+        <location filename="../src/core/CoreClient.cpp" line="660"/>
         <source>Connection to the core lost</source>
         <translation>コアとの接続が切れました</translation>
     </message>
@@ -3084,6 +3100,93 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
         <location filename="../src/controllers/CoreRoomFinder.cpp" line="61"/>
         <source>Asking friends...</source>
         <translation>友達に尋ねています...</translation>
+    </message>
+</context>
+<context>
+    <name>qdonkey::DownloadAdder</name>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="126"/>
+        <source>This is no magnet, eD2K or ed3k download link</source>
+        <translation>magnet、eD2K、ed3k のダウンロードリンクではありません</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="138"/>
+        <source>Already in the core&apos;s downloads</source>
+        <translation>すでにコアのダウンロードにあります</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="138"/>
+        <source>Added to the core&apos;s downloads</source>
+        <translation>コアのダウンロードに追加しました</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="144"/>
+        <source>Not added: the core has this file already, or the link is not valid</source>
+        <translation>追加されませんでした: コアにすでにこのファイルがあるか、リンクが無効です</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="145"/>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="206"/>
+        <source>The core did not do that</source>
+        <translation>コアが実行しませんでした</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="172"/>
+        <source>%1 is too large</source>
+        <translation>%1 は大きすぎます</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="181"/>
+        <source>%1 is no .torrent, .dlc or .nzb file</source>
+        <translation>%1 は .torrent、.dlc、.nzb ファイルではありません</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="198"/>
+        <source>This core cannot add the links of a DLC file for the phone yet, please update eMule Qt</source>
+        <translation>このコアはまだスマートフォンから DLC ファイルのリンクを追加できません。eMule Qt を更新してください</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/controllers/DownloadAdder.cpp" line="201"/>
+        <source>%1: %n link(s) added to the core&apos;s hoster downloads</source>
+        <extracomment>%1 file name, %n links</extracomment>
+        <translation>
+            <numerusform>%1: %n 件のリンクをコアのホスターダウンロードに追加しました</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="203"/>
+        <source>%1 added to the core&apos;s downloads</source>
+        <translation>%1 をコアのダウンロードに追加しました</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="219"/>
+        <source>The DLC key service refuses for now, try again in a few minutes</source>
+        <translation>DLC キーサービスが現在拒否しています。数分後にもう一度お試しください</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="221"/>
+        <source>This is no valid DLC file, or it holds no links</source>
+        <translation>有効な DLC ファイルではないか、リンクが含まれていません</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="223"/>
+        <source>The DLC file is protected by a password</source>
+        <translation>DLC ファイルはパスワードで保護されています</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="225"/>
+        <source>The core&apos;s hoster resolver is not ready</source>
+        <translation>コアのホスターリゾルバーの準備ができていません</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="227"/>
+        <source>Hoster downloads are off in the core</source>
+        <translation>コアでホスターダウンロードがオフになっています</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/DownloadAdder.cpp" line="228"/>
+        <source>The DLC file could not be read</source>
+        <translation>DLC ファイルを読み取れませんでした</translation>
     </message>
 </context>
 <context>
@@ -3220,6 +3323,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="169"/>
+        <location filename="../tests/tst_Friends.cpp" line="215"/>
         <source>Not delivered: refused, try again in %1 s</source>
         <translation>未送信: 拒否されました。%1 秒後に再試行してください</translation>
     </message>
@@ -3230,6 +3334,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="170"/>
+        <location filename="../tests/tst_Friends.cpp" line="213"/>
         <source>Not delivered: not reachable</source>
         <translation>未送信: 到達できません</translation>
     </message>
@@ -3265,6 +3370,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="568"/>
+        <location filename="../tests/tst_Friends.cpp" line="78"/>
         <source>ed3k %1</source>
         <translation>ed3k %1</translation>
     </message>
@@ -3300,6 +3406,7 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
     </message>
     <message>
         <location filename="../src/controllers/FriendsController.cpp" line="588"/>
+        <location filename="../tests/tst_Live.cpp" line="364"/>
         <source>This is your own ed3k link.</source>
         <translation>これはあなた自身の ed3k リンクです。</translation>
     </message>
@@ -3379,49 +3486,38 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::RoomMediaController</name>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="120"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="121"/>
         <source>The file is not loaded yet</source>
         <translation>ファイルはまだ読み込まれていません</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="150"/>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="218"/>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="267"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="193"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="242"/>
         <source>The link to the core dropped</source>
         <translation>コアとの接続が切れました</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="153"/>
-        <source>%1: the links go to the core&apos;s hoster downloads</source>
-        <translation>%1: リンクはコアのホスターダウンロードに送られます</translation>
-    </message>
-    <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="154"/>
-        <source>%1 added to the core&apos;s downloads</source>
-        <translation>%1 をコアのダウンロードに追加しました</translation>
-    </message>
-    <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="166"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="141"/>
         <source>Cannot read this file</source>
         <translation>このファイルを読み取れません</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="171"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="146"/>
         <source>This room takes no files</source>
         <translation>このルームではファイルを送れません</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="175"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="150"/>
         <source>Too large for this room: at most %1 MiB</source>
         <translation>このルームには大きすぎます: 最大 %1 MiB</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="196"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="171"/>
         <source>This room takes pictures and videos only</source>
         <translation>このルームでは画像と動画のみ送れます</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomMediaController.cpp" line="235"/>
+        <location filename="../src/controllers/RoomMediaController.cpp" line="210"/>
         <source>Cannot write the app cache</source>
         <translation>アプリのキャッシュに書き込めません</translation>
     </message>
@@ -3429,62 +3525,62 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::RoomsController</name>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="86"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="85"/>
         <source>The message was not sent</source>
         <translation>メッセージは送信されませんでした</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="86"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="85"/>
         <source>Not sent: %1</source>
         <translation>送信できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="617"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="608"/>
         <source>Not changed: %1</source>
         <translation>変更できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="686"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="684"/>
         <source>You re-joined the room as %1</source>
         <translation>%1 としてルームに再参加しました</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="686"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="684"/>
         <source>You joined the room as %1</source>
         <translation>%1 としてルームに参加しました</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="689"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="687"/>
         <source>%1 was banned</source>
         <translation>%1 がBANされました</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="691"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="689"/>
         <source>Room key of generation %1 taken</source>
         <translation>世代 %1 のルーム鍵を受け取りました</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="693"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="691"/>
         <source>The room key of generation %1 is missing: posting waits for a moderator</source>
         <translation>世代 %1 のルーム鍵がありません：投稿はモデレーターを待っています</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="695"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="693"/>
         <source>A moderator&apos;s room key (generation %1) does not open</source>
         <translation>モデレーターのルーム鍵（世代 %1）を開けません</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="699"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="697"/>
         <source>This room is closed and you are not admitted yet. Send your member key (room menu › Copy My Member Key) to a moderator</source>
         <translation>このルームは非公開で、まだ参加が承認されていません。メンバー鍵（ルームメニュー › 自分のメンバー鍵をコピー）をモデレーターに送ってください</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="702"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="700"/>
         <source>A member refused us: banned in this room</source>
         <translation>メンバーに拒否されました：このルームでBANされています</translation>
     </message>
     <message>
-        <location filename="../src/controllers/RoomsController.cpp" line="705"/>
+        <location filename="../src/controllers/RoomsController.cpp" line="703"/>
         <source>A member sent a bad item</source>
         <translation>メンバーが不正な項目を送信しました</translation>
     </message>
@@ -3596,9 +3692,41 @@ Other clients hide it, but anyone who already received it can keep it. Older cli
 <context>
     <name>qdonkey::TransfersController</name>
     <message>
-        <location filename="../src/controllers/TransfersController.cpp" line="158"/>
+        <location filename="../src/controllers/TransfersController.cpp" line="164"/>
         <source>No category</source>
         <translation>カテゴリなし</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/controllers/TransfersController.cpp" line="353"/>
+        <source>%n link(s) added to the core&apos;s downloads</source>
+        <translation>
+            <numerusform>%n 件のリンクをコアのダウンロードに追加しました</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="355"/>
+        <source>%1 of %2 links added. %3</source>
+        <translation>%2 件中 %1 件のリンクを追加しました。%3</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="368"/>
+        <source>Cannot read this file</source>
+        <translation>このファイルを読み取れません</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="379"/>
+        <source>%1 is too large</source>
+        <translation>%1 は大きすぎます</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="691"/>
+        <source>The core reads %1...</source>
+        <translation>コアが %1 を読み込んでいます...</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/TransfersController.cpp" line="718"/>
+        <source>Will be added as soon as the core is connected</source>
+        <translation>コアに接続され次第、追加されます</translation>
     </message>
 </context>
 <context>

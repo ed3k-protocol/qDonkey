@@ -92,7 +92,7 @@ ApplicationWindow {
         tabs.currentStack().push(Qt.resolvedUrl("ArchivePage.qml"), { fileId: id, fileName: name })
     }
 
-    // ed3k link from another app: a room joins, a file downloads
+    // link from another app: a room joins, a file downloads
     function handleLink(link) {
         if (link.startsWith("ed3k:member?")) {
             identities.offer(link)
@@ -126,6 +126,10 @@ ApplicationWindow {
     Connections {
         target: Core
         function onExternalLink(link) { window.handleLink(link) }
+        function onExternalFile(file) {
+            Transfers.addFile(file)
+            bar.currentIndex = 0
+        }
         function onChatRequested(kind, id) { window.openChat(kind, id) }
         function onSessionStarted() {
             // another core: a page over a list shows something of the last one
@@ -191,6 +195,8 @@ ApplicationWindow {
             if (Settings.notifyFinished)
                 toast.show(qsTr("Download finished: %1").arg(name))
         }
+        function onNotice(text) { toast.show(text) }
+        function onOtherLink(link) { window.handleLink(link) }
         function onDiskFull(name) { toast.show(qsTr("Out of disk space: %1").arg(name)) }
     }
     Connections {

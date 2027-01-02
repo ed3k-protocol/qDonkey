@@ -28,6 +28,7 @@
 #include "IpcProtocol.h"
 
 #include <QDesktopServices>
+#include <QFileOpenEvent>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
@@ -47,6 +48,24 @@ Q_IMPORT_QML_PLUGIN(MaterialYouPlugin)
 #endif
 
 using namespace qdonkey;
+
+#ifndef Q_OS_ANDROID
+/// Files opened with the app: iOS (and macOS) send an event, no URL handler
+class FileOpenFilter : public QObject {
+public:
+    FileOpenFilter(CoreClient* client, QObject* parent) : QObject(parent), m_client(client) {}
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() != QEvent::FileOpen)
+            return QObject::eventFilter(watched, event);
+        m_client->openUrl(static_cast<QFileOpenEvent*>(event)->url());
+        return true;
+    }
+
+private:
+    CoreClient* m_client;
+};
+#endif
 
 int main(int argc, char* argv[])
 {
@@ -132,10 +151,16 @@ int main(int argc, char* argv[])
         check->run(25'000, std::move(finished));   // iOS gives about 30 s
     });
 
-    // pair links (QR code / share) and ed3k links from other apps
+    // pair links (QR code / share), ed3k and magnet links from other apps; eD2K ones come as qdonkey:
     // a pair link asks only when it would change a saved core's identity (2026-12-22)
     QDesktopServices::setUrlHandler(QStringLiteral("qdonkey"), client, "openUrl");
     QDesktopServices::setUrlHandler(QStringLiteral("ed3k"), client, "openUrl");
+    QDesktopServices::setUrlHandler(QStringLiteral("magnet"), client, "openUrl");
+#ifdef Q_OS_ANDROID
+    QDesktopServices::setUrlHandler(QStringLiteral("content"), client, "openUrl");   // .torrent, .dlc, .nzb
+#else
+    app.installEventFilter(new FileOpenFilter(client, &app));
+#endif
 
     // QML singletons (QML_SINGLETON + QmlInstance)
     CoreProfiles::s_instance = profiles;

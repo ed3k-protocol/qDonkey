@@ -30,7 +30,7 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
-    <!-- pair links from the desktop and ed3k links from other apps -->
+    <!-- pair links from the desktop; ed3k, eD2K and magnet links from other apps -->
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -40,7 +40,89 @@
             <array>
                 <string>qdonkey</string>
                 <string>ed3k</string>
+                <string>ed2k</string>
+                <string>magnet</string>
             </array>
+        </dict>
+    </array>
+    <!-- "Open in" / share sheet: download list files, a copy each (Documents/Inbox) -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Download list</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>org.bittorrent.torrent</string>
+                <string>org.emule-qt.qdonkey.dlc</string>
+                <string>org.emule-qt.qdonkey.nzb</string>
+            </array>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.bittorrent.torrent</string>
+            <key>UTTypeDescription</key>
+            <string>BitTorrent file</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>torrent</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-bittorrent</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.emule-qt.qdonkey.dlc</string>
+            <key>UTTypeDescription</key>
+            <string>DLC link container</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>dlc</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.emule-qt.qdonkey.nzb</string>
+            <key>UTTypeDescription</key>
+            <string>NZB file</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.xml</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>nzb</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-nzb</string>
+                </array>
+            </dict>
         </dict>
     </array>
     <!-- QR scanner (pair code) and pictures for room posts -->

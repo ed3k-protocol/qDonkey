@@ -1,5 +1,6 @@
 #include "controllers/RoomMediaController.h"
 
+#include "controllers/DownloadAdder.h"
 #include "core/CoreClient.h"
 #include "core/FileTypes.h"
 #include "core/Log.h"
@@ -120,38 +121,12 @@ void RoomMediaController::addToCore(const QString& root, const QString& name)
         emit failed(tr("The file is not loaded yet"));
         return;
     }
-    const QByteArray data = f.readAll();
-    const QString k = kind(QString(), name);
-    IpcMessage msg(IpcMsgType::Ping);
-    if (k == u"nzb") {
-        msg = IpcMessage(IpcMsgType::AddNzb);
-        msg.append(QCborValue(data));
-        msg.append(name);
-        msg.append(false);
-    } else if (k == u"torrent") {
-        msg = IpcMessage(IpcMsgType::AddTorrentFile);
-        msg.append(QCborValue(data));
-        msg.append(QString());   // the core's BitTorrent folder
-        msg.append(false);
-    } else if (k == u"dlc") {
-        msg = IpcMessage(IpcMsgType::OpenHosterContainer);
-        msg.append(name);
-        msg.append(QCborValue(data));
-    } else {
-        return;
-    }
-    m_client->request(std::move(msg), [self = QPointer(this), name, k](const IpcMessage& r) {
-        if (!self)
-            return;
-        // AddTorrentFile answers {outcome, id, message}: 0 added, 1 duplicate
-        const QCborMap m = CoreClient::data(r).toMap();
-        if (!CoreClient::ok(r) || (k == u"torrent" && m.value(QStringLiteral("outcome")).toInteger() > 1)) {
-            const QString why = m.value(QStringLiteral("message")).toString();
-            emit self->failed(!why.isEmpty() ? why : r.isValid() ? CoreClient::errorText(r) : tr("The link to the core dropped"));
-            return;
-        }
-        emit self->added(k == u"dlc" ? tr("%1: the links go to the core's hoster downloads").arg(name)
-                                     : tr("%1 added to the core's downloads").arg(name));
+    // was: a .dlc only read, its links never added without a desktop GUI
+    DownloadAdder::addFile(m_client, this, name, f.readAll(), 0, [this](const DownloadAdder::Result& r) {
+        if (r.ok)
+            emit added(r.text);
+        else
+            emit failed(r.text);
     });
 }
 

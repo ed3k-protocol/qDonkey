@@ -8,6 +8,7 @@ import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
 
+import org.qtproject.qt.android.bindings.QtActivity;
 import org.qtproject.qt.android.bindings.QtApplication;
 
 public class App extends QtApplication implements Application.ActivityLifecycleCallbacks {
@@ -26,6 +27,8 @@ public class App extends QtApplication implements Application.ActivityLifecycleC
 
     /// Runs in Activity.onCreate, before Qt's own restart
     @Override public void onActivityCreated(Activity activity, Bundle state) {
+        if (!(activity instanceof QtActivity))   // LinkActivity
+            return;
         final boolean again = created;
         created = true;
         final Intent start = activity.getIntent();
@@ -33,6 +36,7 @@ public class App extends QtApplication implements Application.ActivityLifecycleC
             return;
         final Intent restart = Intent.makeRestartActivityTask(activity.getComponentName());
         restart.setAction(Intent.ACTION_VIEW).setData(start.getData());
+        restart.addFlags(start.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION);   // a file
         activity.startActivity(restart);
         activity.finish();
         Runtime.getRuntime().exit(0);

@@ -30,6 +30,20 @@ is on. ToDo: a turtle toggle in the desktop tray menu and speed limit widget.
   streaming. The push carries ed3k rows only: the jobs last seen stay until the next poll. Clear
   Completed Downloads (menu, and under the list while there is something to clear) takes finished eD2K, ed3k and
   Usenet rows off; files stay. Torrents and hoster rows stay, as on the desktop.
+- **+ (Add Download):** a pasted or scanned link, or several: `ed3k:file` (1142), `ed2k://` (155), magnet
+  (802; one with an eD2K hash goes to eD2K), or a `.torrent`, `.dlc` or `.nzb` file. `DownloadAdder` picks the
+  request, also for files in room posts. A DLC goes as OpenHosterContainer with `add`: the core adds the
+  links and answers then; a core that does not know `add` is told apart by its answer. Adding a job of another network turns
+  "Show all downloads" on. Room, friend and member links open as if they came from another app.
+- **From other apps:** `ed3k:`, `ed2k:` and `magnet:` links, and `.torrent`, `.dlc`, `.nzb` files, end in
+  `CoreClient::openUrl` → `externalLink` / `externalFile` → the same `addLink` / `addFile`. Without a core (the link just
+  started the app) they wait in memory for the next session; a wrong link or file is told at once.
+  - `QUrl` refuses `ed2k://|file|...`, encoded or not, and Qt then drops the link. It travels wrapped as
+    `qdonkey://add?link=<encoded>`: by `LinkActivity.java` on Android, by `QDonkeyLinks` on iOS (in front of Qt's scene
+    delegate, `Platform_ios.mm`).
+  - Android: `LinkActivity` also takes magnets and files and passes them to the one Qt activity. Files are matched by type;
+    `.dlc` has none, so qDonkey is offered for every `application/octet-stream` file and says so when it is no download list.
+  - iOS: the types are in `Info.plist.in`; the file arrives as a copy in `Documents/Inbox`, deleted once read.
 - **Files:** `FileTypes::viewer` picks player, picture view, text view (UTF-8, UTF-16 by its mark, else
   Latin-1; first 2 MiB) or `UnsupportedPage`: "Open in Another App" copies the file to the cache and
   hands it over (iOS share sheet, Android openUrl). A file the player or picture view fails on gets

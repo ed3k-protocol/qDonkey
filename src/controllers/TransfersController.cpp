@@ -1,6 +1,7 @@
 #include "controllers/TransfersController.h"
 #include "app/FinishWatch.h"
 
+#include "controllers/DownloadAdder.h"
 #include "core/CoreClient.h"
 #include "core/FileTypes.h"
 #include "models/RowModel.h"
@@ -9,12 +10,15 @@
 
 #include <QCborArray>
 #include <QCborMap>
+#include <QFile>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace qdonkey {
@@ -28,6 +32,8 @@ namespace {
 constexpr int kPollMs = 2000;
 /// off the Transfers page: the ed3k list this often (finish news; pushes may be off)
 constexpr int kBackgroundMs = 60000;
+/// .torrent, .nzb, .dlc: nothing of that kind is larger
+constexpr qint64 kMaxListFile = 32 << 20;
 constexpr int kStateComplete = 3;
 constexpr int kStateFailed = 4;
 
@@ -169,6 +175,7 @@ TransfersController::TransfersController(CoreClient* client, QObject* parent)
     connect(client, &CoreClient::sessionStarted, this, [this] {
         if (!isActive())
             backgroundCheck();
+        addWaiting();
     });
 }
 
@@ -296,16 +303,88 @@ void TransfersController::clearCompleted()
     call(std::move(msg), [this](const QCborValue&) { refresh(); });
 }
 
-void TransfersController::addLink(const QString& link)
+void TransfersController::addLink(const QString& text)
 {
-    IpcMessage msg(IpcMsgType::AddEd3kDownloadLink);
-    msg.append(link.trimmed());
-    msg.append(qint64(m_categoryFilter > 0 ? m_categoryFilter : 0));
-    msg.append(false);
-    call(std::move(msg), [this](const QCborValue& v) {
-        emit linkAdded(v.toMap().value(QStringLiteral("root")).toString());
-        refresh();
-    });
+    QStringList links;
+    for (const QString& link : DownloadAdder::splitLinks(text)) {
+        static const QRegularExpression other(QStringLiteral("^ed3k:(room|friend|member)\\b"), QRegularExpression::CaseInsensitiveOption);
+        if (other.match(link).hasMatch())
+            emit otherLink(link);
+        else
+            links.append(link);
+    }
+    // a wrong link is told at once, not when the core is back
+    const auto valid = [](const QString& l) { return DownloadAdder::linkRequest(l, 0).has_value(); };
+    if (!coreReady() && std::ranges::any_of(links, valid)) {
+        for (const QString& link : std::as_const(links))
+            if (valid(link) && !m_waitingLinks.contains(link))
+                m_waitingLinks.append(link);
+        emit notice(waitingText());
+        return;
+    }
+    struct Sum {
+        bool lost = false;
+        qsizetype left = 0;
+        int added = 0;
+        bool otherNetwork = false;
+        QString error;
+    };
+    auto sum = std::make_shared<Sum>(Sum{.left = links.size()});
+    for (const QString& link : std::as_const(links))
+        DownloadAdder::addLink(client(), this, link, std::max(m_categoryFilter, 0),
+                               [this, sum, link, count = links.size()](const DownloadAdder::Result& r) {
+            if (r.lost) {
+                sum->lost = true;
+                if (!m_waitingLinks.contains(link))
+                    m_waitingLinks.append(link);
+            } else if (r.ok) {
+                ++sum->added;
+                sum->otherNetwork |= r.otherNetwork;
+            } else {
+                sum->error = r.text;
+            }
+            if (--sum->left > 0)
+                return;
+            if (sum->lost)
+                emit notice(waitingText());
+            else if (count == 1)
+                emit notice(r.text);
+            else if (sum->error.isEmpty())
+                emit notice(tr("%n link(s) added to the core's downloads", nullptr, sum->added));
+            else
+                emit notice(tr("%1 of %2 links added. %3").arg(QString::number(sum->added), QString::number(count), sum->error));
+            if (sum->added > 0)
+                showAdded(sum->otherNetwork);
+        });
+}
+
+void TransfersController::addFile(const QUrl& file)
+{
+    // Android: content:// URLs open as they are, and their QFileInfo gives the display name
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    const QString name = QFileInfo(path).fileName();
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        emit notice(tr("Cannot read this file"));
+        return;
+    }
+    const QByteArray data = f.read(kMaxListFile + 1);
+    f.close();
+#ifdef Q_OS_IOS
+    // "Open in": a copy of ours that nobody else deletes
+    if (path.contains(QLatin1StringView("/Documents/Inbox/")))
+        QFile::remove(path);
+#endif
+    if (data.size() > kMaxListFile) {
+        emit notice(tr("%1 is too large").arg(name));
+        return;
+    }
+    if (!coreReady() && !DownloadAdder::fileKind(name, data).isEmpty()) {
+        m_waitingFiles.append({name, data});
+        emit notice(waitingText());
+        return;
+    }
+    sendFile(name, data);
 }
 
 QString TransfersController::categoryTitle(int index) const
@@ -604,6 +683,47 @@ void TransfersController::updateHasCompleted()
         return;
     m_hasCompleted = any;
     emit hasCompletedChanged();
+}
+
+void TransfersController::sendFile(const QString& name, const QByteArray& data)
+{
+    if (DownloadAdder::fileKind(name, data) == u"dlc")   // asks a key service first
+        emit notice(tr("The core reads %1...").arg(name));
+    DownloadAdder::addFile(client(), this, name, data, std::max(m_categoryFilter, 0), [this, name, data](const DownloadAdder::Result& r) {
+        if (r.lost)
+            m_waitingFiles.append({name, data});
+        emit notice(r.lost ? waitingText() : r.text);
+        if (r.ok)
+            showAdded(r.otherNetwork);
+    });
+}
+
+void TransfersController::addWaiting()
+{
+    if (!coreReady())
+        return;
+    if (const QStringList links = std::exchange(m_waitingLinks, {}); !links.isEmpty())
+        addLink(links.join(u'\n'));
+    for (const WaitingFile& f : std::exchange(m_waitingFiles, {}))
+        sendFile(f.name, f.data);
+}
+
+bool TransfersController::coreReady() const
+{
+    return client()->isConnected() && !client()->coreLoading();
+}
+
+QString TransfersController::waitingText()
+{
+    return tr("Will be added as soon as the core is connected");
+}
+
+void TransfersController::showAdded(bool otherNetwork)
+{
+    if (otherNetwork && !m_allNetworks)
+        setAllNetworks(true);   // refreshes
+    else
+        refresh();
 }
 
 void TransfersController::controlAll(int state, Action action)

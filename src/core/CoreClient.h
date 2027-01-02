@@ -130,13 +130,16 @@ public:
 public slots:
     /// QGuiApplication::applicationStateChanged (tests call it)
     void onAppStateChanged(Qt::ApplicationState s);
-    /// QDesktopServices handler: qdonkey://pair connects, ed3k: goes to externalLink
+    /// From other apps: qdonkey://pair connects, ed3k:, magnet: and qdonkey://add?link= (eD2K) go to
+    /// externalLink, files to externalFile
     void openUrl(const QUrl& url);
     Q_INVOKABLE void openLink(const QString& link) { openUrl(QUrl(link)); }
 
 signals:
-    /// an ed3k: link opened from another app (room or file)
+    /// an ed3k, eD2K or magnet link opened from another app
     void externalLink(const QString& link);
+    /// a file opened with this app
+    void externalFile(const QUrl& file);
     /// a chat notification was tapped (ChatNotices::Target)
     void chatRequested(const QString& kind, const QString& id);
     void stateChanged();

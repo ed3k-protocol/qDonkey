@@ -7,12 +7,16 @@
 <p align="center">
   <img src="docs/screens/ios.png" alt="qDonkey on iOS: transfers, search and chat" width="800">
 </p>
+<p align="center">
+  <img src="docs/screens/android.png" alt="qDonkey on Android: transfers, search and chat" width="800">
+</p>
 
 ## Features
 
 - **Pair by QR code**: scan the code of *Options › General › Core › Pair Phone...* in eMule Qt; several cores can be saved
 - **No port forwarding**: away from home the app finds your core by its key and reaches it through the ed3k network
 - **Transfers**: downloads and uploads of all networks (ed3k, eD2K, BitTorrent, Usenet, file hosters) in one list; pause, resume, priority, categories
+- **Add downloads**: magnet, eD2K and ed3k links and `.torrent`, `.dlc` or `.nzb` files, with the + button or opened from the browser and other apps
 - **Search**: all networks at once, equal results merged, with type filter and sorting
 - **Streaming**: play videos and music from your core, also while they download; pictures, text files and archive contents open in the app
 - **Chat**: public and private ed3k rooms with pictures and files, room search, invites, and messages to friends

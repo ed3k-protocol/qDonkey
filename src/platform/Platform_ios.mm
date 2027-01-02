@@ -7,10 +7,13 @@
 #import <Security/Security.h>
 #import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
+#import <objc/runtime.h>
 
+#include <QDesktopServices>
 #include <QGuiApplication>
 #include <QInputMethod>
 #include <QInputMethodQueryEvent>
+#include <QUrl>
 #include <QWindow>
 
 #include <atomic>
@@ -68,6 +71,37 @@ NSString* const kChatKey = @"chat";
 
 } // namespace
 } // namespace qdonkey::platform
+
+/// eD2K links: Qt's scene delegate turns them into a QUrl, which refuses "ed2k://|file|...", and the
+/// link is gone. They are taken out before it and go on wrapped (CoreClient::openUrl)
+@interface QDonkeyLinks : NSObject
+@end
+
+@implementation QDonkeyLinks
++ (void)load
+{
+    const SEL sel = @selector(scene:openURLContexts:);
+    const Method method = class_getInstanceMethod(objc_getClass("QIOSWindowSceneDelegate"), sel);
+    if (!method)
+        return;   // another Qt: only eD2K links are lost
+    using Open = void (*)(id, SEL, UIScene*, NSSet<UIOpenURLContext*>*);
+    static const Open qtOpen = reinterpret_cast<Open>(method_getImplementation(method));
+    method_setImplementation(method, imp_implementationWithBlock(^(id self, UIScene* scene, NSSet<UIOpenURLContext*>* contexts) {
+        NSMutableSet<UIOpenURLContext*>* rest = [NSMutableSet set];
+        for (UIOpenURLContext* c in contexts) {
+            if ([c.URL.scheme caseInsensitiveCompare:@"ed2k"] != NSOrderedSame) {
+                [rest addObject:c];
+                continue;
+            }
+            const QString link = QString::fromNSString(c.URL.absoluteString);
+            QDesktopServices::openUrl(QUrl(QStringLiteral("qdonkey://add?link=")
+                                           + QString::fromLatin1(QUrl::toPercentEncoding(link))));
+        }
+        if (rest.count > 0)
+            qtOpen(self, sel, scene, rest);
+    }));
+}
+@end
 
 /// Taps on notifications
 @interface QDonkeyNotificationDelegate : NSObject <UNUserNotificationCenterDelegate>
